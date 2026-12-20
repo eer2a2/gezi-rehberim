@@ -106,7 +106,7 @@ label.f{display:block;margin-bottom:10px}label.f>span{display:block;font-size:13
 .ib{min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:12px;background:var(--br2);color:var(--ink)}
 .ib.on{color:var(--st)}.ib.play{background:var(--br);color:#fff}
 .fe{font-weight:400;color:var(--ink)}
-.fl{display:flex;flex-wrap:wrap;gap:8px}.fl button{background:var(--br2);color:var(--ink);min-height:40px;border-radius:99px;padding:0 12px 0 8px;display:flex;align-items:center;gap:6px;font-size:14px}.fl button .fe{font-size:22px}.fl button.on{outline:2px solid var(--br)}
+.fl{display:flex;flex-wrap:wrap;gap:8px}.fl button{background:var(--br2);color:var(--ink);min-height:40px;border-radius:99px;padding:0 12px 0 8px;display:flex;align-items:center;gap:6px;font-size:14px}.fl button .fe{font-size:22px}.fl button svg.i{margin-right:-2px}.fl button.on{outline:2px solid var(--br)}
 .pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .pgi{position:relative;padding:0;min-height:0;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--br2)}
 .pgi img{width:100%;height:100%;object-fit:cover;display:block}.pgi.on{outline:3px solid var(--ac);outline-offset:-3px}.pgi.on img{opacity:.8}
@@ -127,6 +127,15 @@ label.f{display:block;margin-bottom:10px}label.f>span{display:block;font-size:13
 .cr{display:flex;align-items:center;gap:12px;width:100%;background:none;color:var(--ink);padding:10px 0;border-radius:0;border-top:1px solid var(--line);text-align:start;font-weight:400;min-height:56px}
 .cr:first-child,h3+.cr{border-top:0}.cr .tx{flex:1;display:flex;flex-direction:column}.cr b{font-size:16px}
 .cov2{width:48px;height:48px;border-radius:10px;background:var(--br2);color:var(--br);display:grid;place-items:center;font-weight:800;flex:none}
+.al{border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:14.5px;font-weight:500}.al.bad{background:#fde8e8;color:#8a1c1c}.al.ac{background:#fff0ea;color:#8a3416}.al.info{background:var(--br2);color:var(--ink)}
+:root[data-theme=dark] .al.bad{background:#3a1717;color:#ffb4b4}:root[data-theme=dark] .al.ac{background:#3a2117;color:#ffc2a8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .al.bad{background:#3a1717;color:#ffb4b4}:root:not([data-theme=light]) .al.ac{background:#3a2117;color:#ffc2a8}}
+.dn{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.dn summary{font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;min-height:32px;display:flex;align-items:center}.dn textarea{margin-top:6px}
+.jd{padding:12px 0;border-top:1px solid var(--line)}.jd:first-of-type{border-top:0}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.dc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--br2);color:var(--ink);padding:8px;border-radius:14px;text-align:start;font-weight:400;min-height:0}.dc img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:4px}.dc b{font-size:14px}
+.oz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.oz div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px}.oz b{display:block;font-size:24px;font-weight:800;line-height:1.1}.oz span{font-size:12.5px;opacity:.85}
+.wm g.rt path{fill:none;stroke:var(--ac);stroke-width:1.2;stroke-dasharray:3 2;pointer-events:none}.wm g.rt circle{fill:var(--ac);pointer-events:none}.wm g.rt circle.home{fill:#fff;stroke:var(--ac);stroke-width:1.5}
+.seg button{font-size:15px;padding:0 6px}
 .srch{position:relative;margin-bottom:10px}.srch svg{position:absolute;left:12px;top:13px;color:var(--mut)}.srch input{padding-left:40px}
 </style>
 
@@ -159,6 +168,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <div class="row"><label class="f"><span>Gidiş</span><input id="fStart" type="date" required></label><label class="f"><span>Dönüş</span><input id="fEnd" type="date" required></label></div>
   <div class="row"><label class="f"><span>Para birimi</span><input id="fCur" placeholder="EUR" maxlength="4"></label><label class="f"><span>1 birim kaç TL?</span><input id="fRate" type="number" step="0.01" inputmode="decimal"></label></div>
   <label class="f"><span>Toplam bütçe (TL)</span><input id="fBud" type="number" inputmode="decimal"></label>
+  <div class="row"><label class="f"><span>Gidiş uçuşu (tarih, saat)</span><input id="fDep" type="datetime-local"></label><label class="f"><span>Dönüş uçuşu</span><input id="fRet" type="datetime-local"></label></div>
   <div class="f up-only"><span class="sm" style="font-weight:600">Kapak fotoğrafı</span><div class="thumbs" id="fCov"></div></div>
   <button type="submit" style="width:100%;margin-top:8px">Kaydet</button>
   </div>
@@ -169,7 +179,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <div class="db">
   <label class="f"><span>Neresi?</span><input id="mName" required placeholder="Örn. Louvre Müzesi"></label>
   <div class="row"><label class="f"><span>Tür</span><select id="mType"></select></label><label class="f"><span>Tarih</span><input id="mDate" type="date"></label></div>
-  <label class="f"><span>Şehir, ülke <b id="mFlag" class="fe"></b></span><input id="mCity" placeholder="Örn. Paris, Fransa"></label>
+  <div class="row"><label class="f"><span>Ülke</span><select id="mCC"><option value="">Seç…</option></select></label><label class="f"><span>Şehir</span><input id="mCity" list="mCityDL" placeholder="Örn. Paris"><datalist id="mCityDL"></datalist></label></div>
   <div class="f"><span class="sm" style="font-weight:600">Puanım</span><div class="ss" id="mStars"></div></div>
   <label class="f"><span>Yorumum</span><textarea id="mNote" rows="4" placeholder="Neyi sevdin, neyi sevmedin, bir dahakine ne yapardın?"></textarea></label>
   <div class="f up-only"><span class="sm" style="font-weight:600">Fotoğraflar</span><div class="thumbs" id="mPh"></div></div>
@@ -244,7 +254,7 @@ function cc(text){const t=norm(text);if(!t)return'';if(t in fcache)return fcache
   return fcache[t]=r}
 const tcase=s=>s.replace(/(^|[\s,(/-])(\S)/g,(m,a,b)=>a+b.toLocaleUpperCase('tr'));
 const flag=c=>c?String.fromCodePoint(...[...c].map(x=>0x1F1E6+x.charCodeAt(0)-65)):'';
-const memCC=m=>cc(m.city)||cc(m.n);
+const memCC=m=>m.cc||cc(m.city)||cc(m.n);
 const KEY='gezi-rehberim-v1',KEY2='gezi-rehberim-v2';
 const CATS=['Görülecek','Müze','Yemek','Alışveriş','Konaklama','Diğer'];
 const ECATS=['Yemek','Ulaşım','Konaklama','Müze/Bilet','Alışveriş','Diğer'];
@@ -344,7 +354,7 @@ const sample=()=>{const t=mkTrip('Roma, İtalya','2027-04-10','2027-04-14','EUR'
   t.places=[{id:uid(),n:'Kolezyum',c:'Görülecek',no:'Online bilet al',ph:[],d:false},{id:uid(),n:'Vatikan Müzeleri',c:'Müze',no:'Sabah erken saat',ph:[],d:false},{id:uid(),n:'Campo de’ Fiori',c:'Yemek',no:'Sabah pazarı',ph:[],d:false}];
   t.exp=[{id:uid(),a:18,c:'Ulaşım',no:'Havalimanı treni',dt:'2027-04-10'},{id:uid(),a:32,c:'Yemek',no:'Akşam yemeği',dt:'2027-04-10'}];return t};
 
-let S={trips:[],mems:[],prefs:{fav:[],custom:[],vis:[],want:[]},cur:null,tab:'plan',sub:'para',pf:'Hepsi',mf:'Hepsi',ms:'new',cf:'',ys:'rehber',gs:'kayit',reg:'dunya',pc:'Favoriler',q:'',slow:false};
+let S={trips:[],mems:[],prefs:{fav:[],custom:[],vis:[],want:[],cities:{}},cur:null,tab:'plan',sub:'para',pf:'Hepsi',mf:'Hepsi',ms:'new',cf:'',ys:'rehber',gs:'kayit',reg:'dunya',pc:'Favoriler',q:'',slow:false};
 let cols={},assets=null,tts=null,dl=null,smp=null,live=false,speakingId=null;
 const trip=()=>S.trips.find(t=>t.id===S.cur)||S.trips[0];
 
@@ -407,11 +417,13 @@ function renderHead(){const hd=$('hd'),t=trip();let top='',T='',sub='',st=[],cov
 
 /* views */
 function dayList(t){const days=[];for(let d=pd(t.start),i=0;d<=pd(t.end)&&i<60;d.setDate(d.getDate()+1),i++)days.push(ymd(d));return days}
-function vPlan(t){const days=dayList(t);
-  return `<div class="sh"><h2>Gün gün plan</h2>${t.sample?'<span class="badge">örnek</span>':''}</div>`+days.map((k,i)=>{const L=(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99'));
+function vPlan(t){const days=dayList(t);t.notes=t.notes||{};t.dayph=t.dayph||{};
+  return alerts(t)+`<div class="row" style="margin-bottom:12px"><button class="g" data-a="journal">${ic('gez')} Anı defteri</button><button class="g" data-a="cal">${ic('plan')} Takvime ekle</button></div><div class="sh"><h2>Gün gün plan</h2>${t.sample?'<span class="badge">örnek</span>':''}</div>`+days.map((k,i)=>{const L=(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99'));
     return `<div class="card"${k===today()?' style="border-color:var(--ac);border-width:2px"':''}><h3>${i+1}. gün <span class="sm" style="font-weight:500">· ${esc(dayLbl(k))}</span></h3>`+
     (L.length?L.map(x=>`<div class="it${x.d?' done':''}"><input type="checkbox" data-a="pTog" data-k="${k}" data-i="${esc(x.id)}"${x.d?' checked':''} aria-label="Yapıldı"><span class="tm">${esc(x.tm||'')}</span><span class="tx" data-a="pEdit" data-k="${k}" data-i="${esc(x.id)}" style="cursor:pointer">${esc(x.t)}</span><button class="x" data-a="pDel" data-k="${k}" data-i="${esc(x.id)}" aria-label="Sil">×</button></div>`).join(''):'<div class="empty">Henüz plan yok.</div>')+
-    `<form class="row" data-f="pAdd" data-k="${k}" style="margin-top:8px"><input name="tm" type="time" style="flex:0 0 112px" aria-label="Saat"><input name="t" placeholder="Ne yapacaksın?" required aria-label="Plan"><button>Ekle</button></form></div>`}).join('')}
+    `<form class="row" data-f="pAdd" data-k="${k}" style="margin-top:8px"><input name="tm" type="time" style="flex:0 0 112px" aria-label="Saat"><input name="t" placeholder="Ne yapacaksın?" required aria-label="Plan"><button>Ekle</button></form>
+    <details class="dn"${t.notes[k]||(t.dayph[k]||[]).length?' open':''}><summary>Günün notu ve fotoğrafları</summary><textarea data-dn="${k}" rows="3" placeholder="Bugün neler oldu? Aklında kalanlar…" aria-label="Günün notu">${esc(t.notes[k]||'')}</textarea>
+    ${assets?`<div class="thumbs">${(t.dayph[k]||[]).map((id,j)=>`<img src="${IMG(id)}" alt="" data-a="dPhV" data-k="${k}" data-v="${j}">`).join('')}<button type="button" class="add" data-a="dPh" data-k="${k}" aria-label="Fotoğraf ekle">${ic('plus')}</button></div>`:''}</details></div>`}).join('')}
 
 function vYer(t){return `<div class="seg"><button data-a="ys" data-c="rehber" class="${S.ys==='rehber'?'on':''}">${ic('spark')} Şehir rehberi</button><button data-a="ys" data-c="liste" class="${S.ys==='liste'?'on':''}">Listem · ${t.places.length}</button></div>`+(S.ys==='rehber'?vRehber(t):vListe(t))}
 function vListe(t){const f=S.pf,L=t.places.filter(x=>f==='Hepsi'||x.c===f);
@@ -469,8 +481,8 @@ async function gGen(t){if(!smp||gBusy)return;gBusy=t.id;render();const prompt=gu
   render()}
 
 const stars=n=>`<span class="stars" aria-label="${n||0} yıldız">${[1,2,3,4,5].map(i=>i<=(n||0)?'★':'<span class="o">★</span>').join('')}</span>`;
-function vGez(){const seg=`<div class="seg">${[['kayit','Kayıtlar'],['ulke','Ülkeler'],['harita','Harita']].map(([k,l])=>`<button data-a="gs" data-c="${k}" class="${S.gs===k?'on':''}">${l}</button>`).join('')}</div>`;
-  if(S.gs==='ulke')return seg+vUlke();if(S.gs==='harita')return seg+vHarita();return seg+vKayit()}
+function vGez(){const seg=`<div class="seg">${[['kayit','Kayıtlar'],['ulke','Ülkeler'],['harita','Harita'],['ozet','Özet']].map(([k,l])=>`<button data-a="gs" data-c="${k}" class="${S.gs===k?'on':''}">${l}</button>`).join('')}</div>`;
+  if(S.gs==='ulke')return seg+vUlke();if(S.gs==='ozet')return seg+vOzet();if(S.gs==='harita')return seg+vHarita();return seg+vKayit()}
 function vKayit(){const q=S.q.trim().toLocaleLowerCase('tr');let L=S.mems.filter(m=>(S.mf==='Hepsi'||m.type===S.mf)&&(!S.cf||memCC(m)===S.cf)&&(!q||(m.n+' '+(m.city||'')+' '+(m.note||'')).toLocaleLowerCase('tr').includes(q)));
   L.sort(S.ms==='top'?(a,b)=>(b.r||0)-(a.r||0)||(b.dt||'').localeCompare(a.dt||''):(a,b)=>(b.dt||'').localeCompare(a.dt||''));
   const types=MTYPES.filter(t=>S.mems.some(m=>m.type===t));
@@ -499,11 +511,31 @@ function vPara(t){const sp=t.exp.reduce((x,y)=>x+(+y.a||0),0),tl=sp*t.rate,pc=t.
   const by=ECATS.map(c=>[c,t.exp.filter(x=>x.c===c).reduce((a,b)=>a+(+b.a||0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   return `<div class="grid2"><div class="card"><div class="sm">Harcanan</div><div class="big">${money(tl,0)} ₺</div><div class="sm">${money(sp)} ${esc(t.cur)}</div></div><div class="card"><div class="sm">${left>=0?'Kalan':'Bütçe aşıldı'}</div><div class="big" style="color:${left<0?'var(--bad)':'inherit'}">${money(Math.abs(left),0)} ₺</div><div class="sm">${t.rate?money(Math.abs(left)/t.rate)+' '+esc(t.cur):'kur girilmedi'}</div></div></div>
   ${t.budget?`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="sm">Bütçenin %${money(tl/t.budget*100,0)}’i kullanıldı</span><span class="sm">${money(t.budget,0)} ₺</span></div><div class="bar"><i class="${left<0?'over':''}" style="width:${pc}%"></i></div></div>`:''}
-  <div class="card"><h3>Harcama ekle</h3><form data-f="eAdd"><div class="row"><input name="a" type="number" step="0.01" inputmode="decimal" required placeholder="Tutar (${esc(t.cur)})" aria-label="Tutar"><select name="c" aria-label="Kategori">${ECATS.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><input name="no" placeholder="Not" aria-label="Not"><button>Ekle</button></div></form></div>
+  <div class="card"><h3>Harcama ekle</h3><form data-f="eAdd"><div class="row"><input name="a" type="number" step="0.01" inputmode="decimal" required placeholder="Tutar (${esc(t.cur)})" aria-label="Tutar"><select name="c" aria-label="Kategori">${ECATS.map(c=>`<option>${c}</option>`).join('')}</select></div>${(t.people||[]).length>1?`<div class="row" style="margin-top:8px"><label class="f" style="margin:0"><span>Ödeyen</span><select name="by">${t.people.map(p=>`<option>${esc(p)}</option>`).join('')}</select></label></div>`:''}<div class="row" style="margin-top:8px"><input name="no" placeholder="Not" aria-label="Not"><button>Ekle</button></div></form></div>
+  ${vSplit(t)}
   ${by.length?`<div class="card"><h3>Kategoriye göre</h3>${by.map(([c,v])=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${c}</span><span class="sm">${money(v)} ${esc(t.cur)} · ${money(v*t.rate,0)} ₺</span></div><div class="bar"><i style="width:${v/by[0][1]*100}%"></i></div></div>`).join('')}</div>`:''}
-  <div class="card"><h3>Tüm harcamalar</h3>${t.exp.length?t.exp.slice().reverse().map(x=>`<div class="it"><div class="tx" data-a="eEdit" data-i="${esc(x.id)}" style="cursor:pointer"><b>${money(x.a)} ${esc(t.cur)}</b> <span class="sm">· ${money(x.a*t.rate,0)} ₺ · ${esc(x.c)}</span><div class="sm">${esc(x.no||'')} ${esc(x.dt?dayLbl(x.dt):'')}</div></div><button class="x" data-a="eDel" data-i="${esc(x.id)}" aria-label="Sil">×</button></div>`).join(''):'<div class="empty">Henüz harcama yok.</div>'}</div>
+  <div class="card"><h3>Tüm harcamalar</h3>${t.exp.length?t.exp.slice().reverse().map(x=>`<div class="it"><div class="tx" data-a="eEdit" data-i="${esc(x.id)}" style="cursor:pointer"><b>${money(x.a)} ${esc(t.cur)}</b> <span class="sm">· ${money(x.a*t.rate,0)} ₺ · ${esc(x.c)}</span><div class="sm">${x.by&&(t.people||[]).length>1?esc(x.by)+' ödedi · ':''}${esc(x.no||'')} ${esc(x.dt?dayLbl(x.dt):'')}</div></div><button class="x" data-a="eDel" data-i="${esc(x.id)}" aria-label="Sil">×</button></div>`).join(''):'<div class="empty">Henüz harcama yok.</div>'}</div>
   <div class="card"><h3>Hızlı çevirici</h3><div class="row"><input id="cvA" type="number" inputmode="decimal" placeholder="${esc(t.cur)}" aria-label="${esc(t.cur)} tutar"><input id="cvB" type="number" inputmode="decimal" placeholder="TL" aria-label="TL tutar"></div><div class="sm" style="margin-top:6px">1 ${esc(t.cur)} = ${money(t.rate)} ₺ · kuru gezi ayarlarından güncelle</div></div>`}
 
+
+const DTYPES=['Pasaport','Vize','Uçak bileti','Otel','Sigorta','Kimlik / ehliyet','Diğer'];
+function vBelge(t){t.docs=t.docs||[];const pe=S.prefs.passExp||'';
+  return `<div class="card"><h3>Pasaport</h3><label class="f"><span>Pasaportunun bitiş tarihi</span><input type="date" id="passExp" value="${esc(pe)}"></label>
+  ${pe?`<div class="row"><span class="sm" style="flex:1">${pd(pe)<new Date()?'Süresi dolmuş!':'Bitişe yaklaşık '+Math.round((pd(pe)-new Date())/864e5/30)+' ay var'}</span><button class="g" data-a="passCal">${ic('plan')} 6 ay önce hatırlat</button></div>`:''}</div>
+  <div class="card"><h3>${esc(t.name)} belgeleri</h3>${t.docs.length?`<div class="dg">${t.docs.map(x=>`<button class="dc" data-a="docV" data-i="${esc(x.id)}"><img src="${IMG(x.ph)}" alt=""><b>${esc(x.ty)}</b>${x.n?`<span class="sm">${esc(x.n)}</span>`:''}</button>`).join('')}</div>`:'<div class="empty">Pasaport, vize, bilet, otel rezervasyonu ve sigorta poliçesinin fotoğrafını ekle; internetsiz yerde de açılır.</div>'}
+  ${assets?`<form class="row" data-f="docAdd" style="margin-top:10px"><select name="ty" aria-label="Belge türü">${DTYPES.map(x=>`<option>${x}</option>`).join('')}</select><input name="n" placeholder="Not (ör. PNR, oda no)" aria-label="Not"><button>${ic('cam')} Fotoğrafla ekle</button></form>`:''}</div>
+  <p class="sm">Belgelerin yalnızca senin hesabında ya da telefonunda saklanır.</p>`}
+
+function settle(t){const P=t.people||[];if(P.length<2)return null;const bal=Object.fromEntries(P.map(p=>[p,0]));
+  t.exp.forEach(x=>{const a=+x.a||0,by=P.includes(x.by)?x.by:P[0];bal[by]+=a;P.forEach(p=>bal[p]-=a/P.length)});
+  const cr=P.filter(p=>bal[p]>.01).map(p=>[p,bal[p]]).sort((a,b)=>b[1]-a[1]),db=P.filter(p=>bal[p]<-.01).map(p=>[p,-bal[p]]).sort((a,b)=>b[1]-a[1]),out=[];
+  let i=0,j=0;while(i<db.length&&j<cr.length){const m=Math.min(db[i][1],cr[j][1]);out.push([db[i][0],cr[j][0],m]);db[i][1]-=m;cr[j][1]-=m;if(db[i][1]<.01)i++;if(cr[j][1]<.01)j++}
+  return{bal,out}}
+function vSplit(t){const P=t.people||[],st=settle(t);
+  return `<div class="card"><h3>Ortak harcama</h3><p class="sm" style="margin:0 0 8px">Arkadaşlarla gidiyorsan kişileri ekle; her harcamada kimin ödediğini seç, kim kime ne kadar borçlu ben hesaplayayım. Harcamalar herkese eşit bölünür.</p>
+  ${P.length?`<div class="fl" style="margin-bottom:8px">${P.map(p=>`<button data-a="pplDel" data-v="${esc(p)}">${esc(p)} ×</button>`).join('')}</div>`:''}
+  <form class="row" data-f="pplAdd"><input name="n" required placeholder="${P.length?'Kişi ekle':'Önce kendini ekle (ör. Ben)'}" aria-label="Kişi adı"><button>Ekle</button></form>
+  ${st?`<div style="margin-top:12px">${st.out.length?st.out.map(([a,b,m])=>`<div class="it"><span class="tx"><b>${esc(a)}</b> → <b>${esc(b)}</b></span><b>${money(m)} ${esc(t.cur)}</b><span class="sm">${money(m*t.rate,0)} ₺</span></div>`).join(''):'<div class="sm">Herkes ödeşmiş görünüyor.</div>'}</div>`:''}</div>`}
 function vValiz(t){const n=t.pack.filter(x=>x.d).length;
   return `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${n} / ${t.pack.length} hazır</b><button class="g" data-a="kReset">Sıfırla</button></div><div class="bar"><i style="width:${t.pack.length?n/t.pack.length*100:0}%"></i></div></div>
   <div class="card">${t.pack.map(x=>`<div class="it${x.d?' done':''}"><input type="checkbox" data-a="kTog" data-i="${esc(x.id)}"${x.d?' checked':''} aria-label="Hazır"><span class="tx">${esc(x.t)}</span><button class="x" data-a="kDel" data-i="${esc(x.id)}" aria-label="Sil">×</button></div>`).join('')}
@@ -517,7 +549,7 @@ function vBilgi(t){const I=t.info,F=[['emerg','Acil durum numarası'],['embassy'
   <details style="margin-top:12px"><summary class="sm" style="cursor:pointer">Metin olarak yedek (fotoğrafsız)</summary><div class="row" style="margin-top:8px"><button class="g" data-a="bak">Kopyala</button></div><label class="f" style="margin-top:8px"><span>Kopyalanmış yedeği yapıştır</span><textarea id="imp" rows="3"></textarea></label><button class="g" data-a="imp">Geri yükle</button></details>
   <div class="sm" style="margin-top:8px">${live?'Her şey hesabına kaydediliyor; başka cihazdan açınca da gelir.':'Veriler bu telefonda saklanıyor. Ayda bir “Yedeği dosyaya kaydet” ile yedek al.'}</div></div>`}
 
-function vArac(t){return `<div class="seg">${[['para','Bütçe'],['valiz','Valiz'],['bilgi','Bilgi']].map(([k,l])=>`<button data-a="sub" data-c="${k}" class="${S.sub===k?'on':''}">${l}</button>`).join('')}</div>`+({para:vPara,valiz:vValiz,bilgi:vBilgi}[S.sub])(t)}
+function vArac(t){return `<div class="seg">${[['para','Bütçe'],['belge','Belgeler'],['valiz','Valiz'],['bilgi','Bilgi']].map(([k,l])=>`<button data-a="sub" data-c="${k}" class="${S.sub===k?'on':''}">${l}</button>`).join('')}</div>`+({para:vPara,belge:vBelge,valiz:vValiz,bilgi:vBilgi}[S.sub])(t)}
 
 function render(){const t0=trip();if(S.tab==='ig'&&t0&&IG.t!==t0.id)igInit(t0);renderNav();renderHead();const t=trip(),v=$('view');
   document.querySelectorAll('.up-only').forEach(e=>e.style.display=assets?'':'none');
@@ -533,7 +565,7 @@ const STY={baslik:'Başlıklı',kart:'Kartpostal',polaroid:'Polaroid',film:'Film
 const FIL={dogal:['Doğal','none'],canli:['Canlı','saturate(1.35) contrast(1.08)'],sicak:['Sıcak','sepia(.22) saturate(1.25) brightness(1.03)'],soguk:['Serin','saturate(.9) hue-rotate(-10deg) brightness(1.04)'],vintage:['Vintage','sepia(.4) contrast(.9) brightness(1.06) saturate(.85)'],sb:['Siyah-beyaz','grayscale(1) contrast(1.15)']};
 let IG={t:null,sel:[],fmt:'post',style:'baslik',filt:'dogal',title:'',sub:'',allText:false,all:false,cap:'',capN:0,sig:'',urls:[],blobs:[],busy:0};
 function pool(t,all){const a=[],add=(id,l)=>{if(id&&!a.some(x=>x.id===id))a.push({id,l})};
-  add(t.cover,'Kapak');(t.gal||[]).forEach(id=>add(id,'Galeri'));t.places.forEach(p=>(p.ph||[]).forEach(id=>add(id,p.n)));
+  add(t.cover,'Kapak');(t.gal||[]).forEach(id=>add(id,'Galeri'));Object.values(t.dayph||{}).flat().forEach(id=>add(id,'Gün'));t.places.forEach(p=>(p.ph||[]).forEach(id=>add(id,p.n)));
   const tc=cc(t.name),city=norm(t.name.split(',')[0]);
   S.mems.filter(m=>all||(tc&&memCC(m)===tc)||(city&&(norm(m.city||'').includes(city)||norm(m.n).includes(city)))).forEach(m=>(m.ph||[]).forEach(id=>add(id,m.n)));return a}
 function igInit(t){const c=cc(t.name),city=t.name.split(',')[0].trim(),mo=pd(t.start).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
@@ -631,44 +663,153 @@ function openEdit(title,fields,onSave){edSave=onSave;$('edT').textContent=title;
 let DN=null;try{DN=new Intl.DisplayNames(['tr'],{type:'region'})}catch(_){}
 const cname=c=>CN[c]||(DN?DN.of(c):'')||(WM?.locations.find(l=>l.id===c.toLowerCase())?.name)||c;
 const PV=()=>Array.isArray(S.prefs.vis)?S.prefs.vis:(S.prefs.vis=[]),PW=()=>Array.isArray(S.prefs.want)?S.prefs.want:(S.prefs.want=[]);
-function visited(){const m=new Map();S.mems.forEach(x=>{const c=memCC(x);if(c){if(!m.has(c))m.set(c,[]);m.get(c).push(x)}});PV().forEach(c=>{if(!m.has(c))m.set(c,[])});return m}
+
+const ISO='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG KP MK NO OM PK PW PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW XK PS TW HK MO PR GL'.split(' ');
+const CITYD={TR:'İstanbul,Ankara,İzmir,Antalya,Kapadokya,Bodrum,Trabzon,Mardin,Bursa,Fethiye',IT:'Roma,Milano,Venedik,Floransa,Napoli,Pisa,Verona,Bologna,Torino,Como,Amalfi,Palermo',FR:'Paris,Nice,Lyon,Marsilya,Strazburg,Bordo,Cannes,Annecy',ES:'Barselona,Madrid,Sevilla,Valensiya,Malaga,Granada,Mallorca,İbiza',DE:'Berlin,Münih,Hamburg,Köln,Frankfurt,Dresden,Stuttgart',GB:'Londra,Edinburgh,Manchester,Liverpool,Oxford,Cambridge',NL:'Amsterdam,Rotterdam,Lahey,Utrecht',BE:'Brüksel,Brugge,Anvers,Gent',CH:'Zürih,Cenevre,Luzern,Bern,Interlaken',AT:'Viyana,Salzburg,Innsbruck,Hallstatt',PT:'Lizbon,Porto,Madeira,Algarve',GR:'Atina,Selanik,Santorini,Mikonos,Rodos,Girit,Kos',CZ:'Prag,Brno,Český Krumlov',HU:'Budapeşte',PL:'Varşova,Krakov,Gdańsk',HR:'Dubrovnik,Split,Zagreb',BG:'Sofya,Filibe,Varna,Burgaz',RO:'Bükreş,Braşov',RS:'Belgrad,Novi Sad',BA:'Saraybosna,Mostar',MK:'Üsküp,Ohri',AL:'Tiran,Saranda',ME:'Kotor,Budva',GE:'Tiflis,Batum,Kutaisi',AZ:'Bakü,Gence',AM:'Erivan',RU:'Moskova,St. Petersburg',UA:'Kiev,Lviv',DK:'Kopenhag',SE:'Stockholm,Göteborg',NO:'Oslo,Bergen',FI:'Helsinki,Rovaniemi',IS:'Reykjavik',IE:'Dublin',US:'New York,Los Angeles,San Francisco,Las Vegas,Miami,Chicago,Washington,Boston',CA:'Toronto,Vancouver,Montreal',EG:'Kahire,Hurgada,Şarm El-Şeyh,Luksor',MA:'Marakeş,Kazablanka,Fes',AE:'Dubai,Abu Dabi',QA:'Doha',JP:'Tokyo,Kyoto,Osaka',CN:'Pekin,Şanghay',KR:'Seul,Busan',TH:'Bangkok,Phuket,Chiang Mai',ID:'Bali,Cakarta',MY:'Kuala Lumpur',SG:'Singapur',IN:'Delhi,Mumbai,Goa',MV:'Male',AU:'Sidney,Melbourne',BR:'Rio de Janeiro,São Paulo',AR:'Buenos Aires',MX:'Meksiko,Cancún',UZ:'Taşkent,Semerkant,Buhara',KZ:'Almatı,Astana',TN:'Tunus,Hammamet',JO:'Amman,Petra',CY:'Lefkoşa,Girne,Gazimağusa',MT:'Valletta',LU:'Lüksemburg',EE:'Tallinn',LV:'Riga',LT:'Vilnius',SI:'Ljubljana,Bled',SK:'Bratislava',VA:'Vatikan',MC:'Monako'};
+const cityList=c=>{const s=new Set((CITYD[c]||'').split(',').filter(Boolean));S.mems.forEach(m=>{if(memCC(m)===c){const k=cityOf(m);if(k!=='Şehir belirtilmemiş')s.add(k)}});(PC()[c]||[]).forEach(x=>s.add(x));return[...s]};
+const PC=()=>S.prefs.cities&&typeof S.prefs.cities==='object'?S.prefs.cities:(S.prefs.cities={});
+const ctryOpts=sel=>{const L=[...new Set([...ISO,...Object.keys(CN)])].map(c=>[c,cname(c)]).sort((a,b)=>a[1].localeCompare(b[1],'tr'));return L.map(([c,n])=>`<option value="${c}"${c===sel?' selected':''}>${flag(c)} ${esc(n)}</option>`).join('')};
+function pbox(d){let x=0,y=0,sx=0,sy=0,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,i=0,cmd='';const t=d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g)||[];
+  const L=v=>/[a-zA-Z]/.test(v),n=()=>parseFloat(t[i++]),ad=(a,b)=>{if(isNaN(a)||isNaN(b))return;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b};
+  while(i<t.length){if(L(t[i]))cmd=t[i++];const r=cmd!==cmd.toUpperCase(),C=cmd.toUpperCase();
+    if(C==='Z'){x=sx;y=sy;if(i<t.length&&!L(t[i]))i++;continue}
+    if(C==='M'||C==='L'||C==='T'){const a=n(),b=n();x=r?x+a:a;y=r?y+b:b;ad(x,y);if(C==='M'){sx=x;sy=y;cmd=r?'l':'L'}}
+    else if(C==='H'){const a=n();x=r?x+a:a;ad(x,y)}else if(C==='V'){const b=n();y=r?y+b:b;ad(x,y)}
+    else if(C==='C'){const v=[n(),n(),n(),n(),n(),n()];if(r){ad(x+v[0],y+v[1]);ad(x+v[2],y+v[3]);x+=v[4];y+=v[5]}else{ad(v[0],v[1]);ad(v[2],v[3]);x=v[4];y=v[5]}ad(x,y)}
+    else if(C==='S'||C==='Q'){const v=[n(),n(),n(),n()];if(r){ad(x+v[0],y+v[1]);x+=v[2];y+=v[3]}else{ad(v[0],v[1]);x=v[2];y=v[3]}ad(x,y)}
+    else if(C==='A'){const v=[n(),n(),n(),n(),n(),n(),n()];x=r?x+v[5]:v[5];y=r?y+v[6]:v[6];ad(x,y)}else i++}
+  return[x0,y0,x1,y1]}
+const bbC={};
+function visited(){const m=new Map();S.mems.forEach(x=>{const c=memCC(x);if(c){if(!m.has(c))m.set(c,[]);m.get(c).push(x)}});PV().forEach(c=>{if(!m.has(c))m.set(c,[])});Object.entries(PC()).forEach(([c,a])=>{if(a?.length&&!m.has(c))m.set(c,[])});S.trips.forEach(t=>{if(t.sample||t.end>=today())return;const c=cc(t.name);if(c&&!m.has(c))m.set(c,[])});return m}
 function planned(){const v=visited(),s=new Set(PW().filter(c=>!v.has(c)));S.trips.forEach(t=>{const c=cc(t.name);if(c&&!v.has(c)&&t.end>=today())s.add(c)});return s}
 const cityOf=m=>(m.city||'').split(',')[0].trim()||(m.type==='Şehir'?m.n:'')||'Şehir belirtilmemiş';
 let WM=null,WMp=null,WMerr=false,mapEl=null;
 function loadMap(){if(WM||WMp)return;WMp=import('https://cdn.jsdelivr.net/npm/@svg-maps/world@2.0.0/index.js').then(m=>{WM=m.default;render()}).catch(()=>{WMerr=true;WMp=null;render()})}
-const REG={dunya:['Dünya',null],avrupa:['Avrupa',['pt','is','no','fi','gr','es','ie','it','ua','cy']],asya:['Asya',['tr','jp','id','in','sa','kz','ph','cn','mn']],afrika:['Afrika',['ma','za','eg','so','sn','mg','tn']],kamerika:['K. Amerika',['ca','us','mx','pa','cu']],gamerika:['G. Amerika',['co','br','ar','cl','pe','ve']],okyanusya:['Okyanusya',['au','nz','pg','fj']]};
-function mapBox(){const r=REG[S.reg]?.[1];if(!r||!mapEl)return WM.viewBox;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  r.forEach(id=>{const p=mapEl.querySelector(`[data-c="${id.toUpperCase()}"]`);if(!p)return;try{const b=p.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}catch(_){}});
+const REG={dunya:['Dünya',null],avrupa:['Avrupa',['ie','gb','is','se','fi','gr','it','pl','ua','by','de','cy']],asya:['Asya',['tr','jp','id','in','sa','kz','cn','mn','ph','th']],afrika:['Afrika',['ma','za','eg','so','sn','mg','tn','dz']],kamerika:['K. Amerika',['ca','us','mx','pa','cu','gl']],gamerika:['G. Amerika',['co','br','ar','cl','pe','ve']],okyanusya:['Okyanusya',['au','nz','pg']]};
+function mapBox(){const r=REG[S.reg]?.[1];if(!r||!WM)return WM.viewBox;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  r.forEach(id=>{const l=WM.locations.find(q=>q.id===id);if(!l)return;const b=bbC[id]||(bbC[id]=pbox(l.path));if(b[0]>b[2])return;x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])});
   if(x0>x1)return WM.viewBox;const px=(x1-x0)*.06,py=(y1-y0)*.06;return `${x0-px} ${y0-py} ${x1-x0+2*px} ${y1-y0+2*py}`}
+
+const mbC={};
+function mainBox(d){const key=d.length+'|'+d.slice(0,30);if(mbC[key])return mbC[key];
+  const subs=[];let cur=null,x=0,y=0,sx=0,sy=0,i=0,cmd='';const t=d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g)||[];
+  const L=v=>/[a-zA-Z]/.test(v),n=()=>parseFloat(t[i++]),ad=(a,b)=>{if(!cur||isNaN(a)||isNaN(b))return;if(a<cur[0])cur[0]=a;if(a>cur[2])cur[2]=a;if(b<cur[1])cur[1]=b;if(b>cur[3])cur[3]=b};
+  while(i<t.length){if(L(t[i]))cmd=t[i++];const r=cmd!==cmd.toUpperCase(),C=cmd.toUpperCase();
+    if(C==='Z'){x=sx;y=sy;if(i<t.length&&!L(t[i]))i++;continue}
+    if(C==='M'){const a=n(),b=n();x=r?x+a:a;y=r?y+b:b;sx=x;sy=y;cur=[1e9,1e9,-1e9,-1e9];subs.push(cur);ad(x,y);cmd=r?'l':'L'}
+    else if(C==='L'||C==='T'){const a=n(),b=n();x=r?x+a:a;y=r?y+b:b;ad(x,y)}
+    else if(C==='H'){const a=n();x=r?x+a:a;ad(x,y)}else if(C==='V'){const b=n();y=r?y+b:b;ad(x,y)}
+    else if(C==='C'){const v=[n(),n(),n(),n(),n(),n()];if(r){x+=v[4];y+=v[5]}else{x=v[4];y=v[5]}ad(x,y)}
+    else if(C==='S'||C==='Q'){const v=[n(),n(),n(),n()];if(r){x+=v[2];y+=v[3]}else{x=v[2];y=v[3]}ad(x,y)}
+    else if(C==='A'){const v=[n(),n(),n(),n(),n(),n(),n()];x=r?x+v[5]:v[5];y=r?y+v[6]:v[6];ad(x,y)}else i++}
+  let best=null,ba=-1;subs.forEach(b=>{if(b[0]>b[2])return;const a=(b[2]-b[0])*(b[3]-b[1]);if(a>ba){ba=a;best=b}});
+  return mbC[key]=best||pbox(d)}
 function mountMap(){const h=$('wmHost');if(!h||!WM)return;
   if(!mapEl){const ns='http://www.w3.org/2000/svg';mapEl=document.createElementNS(ns,'svg');mapEl.setAttribute('class','wm');mapEl.setAttribute('role','img');mapEl.setAttribute('aria-label','Dünya haritası');
     WM.locations.forEach(l=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',l.path);p.dataset.a='cty';p.dataset.c=l.id.toUpperCase();const tt=document.createElementNS(ns,'title');tt.textContent=l.name;p.appendChild(tt);mapEl.appendChild(p)})}
   h.appendChild(mapEl);const v=visited(),w=planned();
   mapEl.querySelectorAll('path').forEach(p=>{const c=p.dataset.c;p.setAttribute('class',v.has(c)?'v':w.has(c)?'w':'');p.firstChild.textContent=cname(c)});
+  mapEl.querySelector('g.rt')?.remove();
+  if(S.routes!==false){const ns='http://www.w3.org/2000/svg',ctr=id=>{const l=WM.locations.find(q=>q.id===id);if(!l)return null;const b=mainBox(l.path);return[(b[0]+b[2])/2,(b[1]+b[3])/2]},o=ctr('tr');
+    if(o){const g=document.createElementNS(ns,'g');g.setAttribute('class','rt');[...v.keys()].filter(c=>c!=='TR').forEach(c=>{const p=ctr(c.toLowerCase());if(!p)return;const mx=(o[0]+p[0])/2,my=(o[1]+p[1])/2-Math.hypot(p[0]-o[0],p[1]-o[1])*.22;
+      const e=document.createElementNS(ns,'path');e.setAttribute('d',`M${o[0]} ${o[1]}Q${mx} ${my} ${p[0]} ${p[1]}`);g.appendChild(e);const d=document.createElementNS(ns,'circle');d.setAttribute('cx',p[0]);d.setAttribute('cy',p[1]);d.setAttribute('r',2.2);g.appendChild(d)});
+      const h=document.createElementNS(ns,'circle');h.setAttribute('cx',o[0]);h.setAttribute('cy',o[1]);h.setAttribute('r',3.2);h.setAttribute('class','home');g.appendChild(h);mapEl.appendChild(g)}}
   mapEl.setAttribute('viewBox',mapBox())}
-function vUlke(){const v=visited(),L=[...v.entries()].sort((a,b)=>b[1].length-a[1].length||cname(a[0]).localeCompare(cname(b[0]),'tr'));const w=[...planned()];
-  return `<div class="card">${L.length?L.map(([c,ms])=>{const cities=new Set(ms.map(cityOf).filter(x=>x!=='Şehir belirtilmemiş')).size,r=ms.filter(m=>m.r),avg=r.length?r.reduce((a,m)=>a+m.r,0)/r.length:0;
-    return `<button class="cr" data-a="cty" data-c="${c}"><span class="fe" style="font-size:30px">${flag(c)}</span><span class="tx"><b>${esc(cname(c))}</b><span class="sm">${ms.length?`${cities} şehir · ${ms.length} yer${avg?' · ★ '+money(avg,1):''}`:'Haritadan işaretlendi'}</span></span><span style="color:var(--mut)">›</span></button>`}).join(''):'<div class="empty">Henüz ülke yok. Gezdiklerim’e kayıt ekle ya da haritadan gittiğin ülkeleri işaretle.</div>'}</div>
-  ${w.length?`<div class="card"><h3>Gitmek istediklerim · ${w.length}</h3><div class="fl">${w.map(c=>`<button data-a="cty" data-c="${c}"><span class="fe">${flag(c)}</span><span>${esc(cname(c))}</span></button>`).join('')}</div></div>`:''}`}
+
+let OZ={y:null,url:'',blob:null,for:null};
+function yearData(y){const ys=String(y),ms=S.mems.filter(m=>(m.dt||'').startsWith(ys)),tr=pastTrips().filter(t=>t.start.startsWith(ys)||t.end.startsWith(ys));
+  const cs=new Set(ms.map(memCC).filter(Boolean));tr.forEach(t=>{const c=cc(t.name);if(c)cs.add(c)});
+  const cities=new Set(ms.map(m=>cityOf(m)).filter(x=>x!=='Şehir belirtilmemiş'));tr.forEach(t=>cities.add(t.name.split(',')[0].trim()));
+  const ph=ms.reduce((a,m)=>a+(m.ph||[]).length,0),top=ms.filter(m=>m.r).sort((a,b)=>b.r-a.r||(b.ph?.length||0)-(a.ph?.length||0)).slice(0,3),f=flightsOf(tr);
+  const days=tr.reduce((a,t)=>a+Math.round((pd(t.end)-pd(t.start))/864e5)+1,0);
+  return{y,ms,cs:[...cs],cities:[...cities],ph,top,f,days}}
+function vOzet(){const ys=[...new Set([...S.mems.map(m=>(m.dt||'').slice(0,4)),...pastTrips().map(t=>t.start.slice(0,4))].filter(Boolean))].sort().reverse();
+  if(!OZ.y)OZ.y=ys[0]||String(new Date().getFullYear());const D=yearData(OZ.y),all=flightsOf(pastTrips()),ready=OZ.url&&OZ.y===OZ.for;
+  return `<div class="chips">${(ys.length?ys:[OZ.y]).map(y=>`<button data-a="ozY" data-c="${y}" class="${y===OZ.y?'on':''}">${y}</button>`).join('')}</div>
+  <div class="card" style="background:var(--br);color:#fff;border:0"><div style="opacity:.85;font-weight:600">${esc(OZ.y)} gezi özetim</div>
+  <div class="oz">${[[D.cs.length,'ülke'],[D.cities.length,'şehir'],[D.ms.length,'yer'],[D.ph,'fotoğraf'],[D.days,'gün yolda'],[money(D.f.k,0),'km uçuş']].map(([a,b])=>`<div><b>${esc(a)}</b><span>${b}</span></div>`).join('')}</div>
+  ${D.cs.length?`<div style="font-size:28px;letter-spacing:2px">${D.cs.map(flag).join(' ')}</div>`:''}</div>
+  ${D.top.length?`<div class="card"><h3>En sevdiklerin</h3>${D.top.map((m,i)=>`<button class="cr" data-a="memView" data-i="${esc(m.id)}"><span class="big" style="font-size:22px;color:var(--ac);width:24px">${i+1}</span><span class="tx"><b>${esc(m.n)}</b><span class="sm">${esc(m.city||'')}</span></span>${stars(m.r)}</button>`).join('')}</div>`:''}
+  <div class="card"><h3>Tüm zamanlar</h3><div class="it"><span class="tx">Uçuş (Türkiye’den gidiş-dönüş)</span><b>${all.n}</b></div><div class="it"><span class="tx">Uçulan mesafe</span><b>${money(all.k,0)} km</b></div><div class="it"><span class="tx">Dünyanın çevresi</span><b>${money(all.k/40075,1)} tur</b></div><div class="sm" style="margin-top:6px">Geçmiş gezilerindeki ülkelere göre kuş uçuşu, yaklaşık hesap.</div></div>
+  <div class="card"><h3>Instagram için özet görseli</h3>${ready?`<img src="${OZ.url}" alt="Özet görseli" style="width:100%;max-width:360px;border-radius:12px;display:block;margin:0 auto 10px">`:''}
+  <div class="row"><button class="g" data-a="ozMake">${ready?'Yeniden oluştur':'Görseli oluştur'}</button>${ready&&dl?`<button class="o" data-a="ozSave">Paylaş / kaydet</button>`:''}</div></div>`}
+async function ozMake(){const D=yearData(OZ.y),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),J='"Plus Jakarta Sans",system-ui,sans-serif';
+  try{await document.fonts.load('800 80px "Plus Jakarta Sans"')}catch(_){}
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0e4a46');g.addColorStop(1,'#062624');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const cov=D.ms.find(m=>m.ph?.length);if(cov){try{const im=await loadImg(cov.ph[0]);x.save();x.globalAlpha=.3;cover(x,im,0,0,W,H*.42);x.restore();const g2=x.createLinearGradient(0,H*.2,0,H*.42);g2.addColorStop(0,'rgba(12,64,60,0)');g2.addColorStop(1,'#0c403c');x.fillStyle=g2;x.fillRect(0,H*.2,W,H*.22)}catch(_){}}
+  x.fillStyle='#ff6a3d';x.font=`700 40px ${J}`;x.fillText('GEZİ ÖZETİM',80,130);x.fillStyle='#fff';x.font=`800 190px ${J}`;x.fillText(String(OZ.y),72,320);
+  const st=[[D.cs.length,'ülke'],[D.cities.length,'şehir'],[D.ms.length,'yer'],[D.ph,'fotoğraf'],[D.days,'gün yolda'],[money(D.f.k,0),'km']];
+  st.forEach(([a,b],i)=>{const cx=80+(i%3)*320,cy=470+Math.floor(i/3)*190;x.fillStyle='rgba(255,255,255,.1)';x.beginPath();if(x.roundRect)x.roundRect(cx,cy,290,160,26);else x.rect(cx,cy,290,160);x.fill();
+    x.fillStyle='#fff';fit(x,String(a),`800 $px ${J}`,80,250);x.fillText(String(a),cx+26,cy+92);x.font=`600 32px ${J}`;x.fillStyle='rgba(255,255,255,.75)';x.fillText(b,cx+26,cy+138)});
+  if(D.cs.length){x.font='64px system-ui';x.fillStyle='#fff';x.fillText(D.cs.slice(0,11).map(flag).join(' '),80,920)}
+  D.top.forEach((m,i)=>{const yy=1020+i*72;x.fillStyle='#ff6a3d';x.font=`700 38px ${J}`;x.fillText(String(i+1),80,yy);x.fillStyle='#fff';fit(x,m.n,`700 $px ${J}`,38,600);x.fillText(m.n,130,yy);x.fillStyle='#f5a623';x.font=`36px ${J}`;x.fillText('★'.repeat(m.r||0),770,yy)});
+  x.fillStyle='rgba(255,255,255,.55)';x.font=`600 28px ${J}`;x.fillText('Gezi Rehberim',80,H-60);
+  OZ.blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(OZ.url)URL.revokeObjectURL(OZ.url);OZ.url=URL.createObjectURL(OZ.blob);OZ.for=OZ.y;render()}
+function vUlke(){const pick=`<div class="card"><h3>Ülke ekle</h3><select id="ctyPick" aria-label="Ülke seç"><option value="">Gittiğin ülkeyi seç…</option>${ctryOpts('')}</select><p class="sm" style="margin:8px 0 0">Seçtiğin ülke açılır; oradan gittiğin şehirleri eklersin.</p></div>`;
+  const v=visited(),L=[...v.entries()].sort((a,b)=>b[1].length-a[1].length||cname(a[0]).localeCompare(cname(b[0]),'tr'));const w=[...planned()];
+  return pick+`<div class="card">${L.length?L.map(([c,ms])=>{const cities=new Set([...ms.map(cityOf),...(PC()[c]||[])].filter(x=>x!=='Şehir belirtilmemiş')).size,r=ms.filter(m=>m.r),avg=r.length?r.reduce((a,m)=>a+m.r,0)/r.length:0;
+    return `<button class="cr" data-a="cty" data-c="${c}"><span class="fe" style="font-size:30px">${flag(c)}</span><span class="tx"><b>${esc(cname(c))}</b><span class="sm">${cities||ms.length?`${cities} şehir${ms.length?' · '+ms.length+' yer':''}${avg?' · ★ '+money(avg,1):''}`:'İşaretlendi'}</span></span><span style="color:var(--mut)">›</span></button>`}).join(''):'<div class="empty">Henüz ülke yok. Gezdiklerim’e kayıt ekle ya da haritadan gittiğin ülkeleri işaretle.</div>'}</div>
+  ${w.length?`<div class="card"><h3>Gitmek istediklerim · ${w.length}</h3>${w.map(c=>{const wi=(S.prefs.wantInfo||{})[c]||{};return `<button class="cr" data-a="cty" data-c="${c}"><span class="fe" style="font-size:30px">${flag(c)}</span><span class="tx"><b>${esc(cname(c))}</b><span class="sm">${[wi.bud?money(wi.bud,0)+' ₺ bütçe':'',wi.when||'',wi.note||''].filter(Boolean).map(esc).join(' · ')||'Bütçe ve not ekle'}</span></span><span style="color:var(--mut)">›</span></button>`}).join('')}${w.some(c=>(S.prefs.wantInfo||{})[c]?.bud)?`<div class="sm" style="margin-top:8px">Toplam tahmini bütçe: <b>${money(w.reduce((a,c)=>a+(+(S.prefs.wantInfo||{})[c]?.bud||0),0),0)} ₺</b></div>`:''}</div>`:''}`}
 function vHarita(){loadMap();const v=visited(),n=v.size;
   return `<div class="card" style="padding:12px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div><span class="big">${n}</span> <span class="sm">ülke · dünyanın %${money(n/195*100,0)}’i</span></div></div>
   <div class="chips">${Object.entries(REG).map(([k,[l]])=>`<button data-a="reg" data-c="${k}" class="${S.reg===k?'on':''}">${l}</button>`).join('')}</div>
   <div id="wmHost" class="wmh">${WM?'':WMerr?'<div class="empty" style="padding:30px;text-align:center">Harita yüklenemedi. İnternet bağlantını kontrol edip <button class="g" data-a="mapRetry">Tekrar dene</button></div>':'<div style="padding:60px 0"><div class="spin"></div></div>'}</div>
+  <div class="row" style="justify-content:space-between;margin:2px 0 8px"><span class="sm">Türkiye’den toplam ~<b>${money(flightsOf(pastTrips()).k,0)} km</b> uçuş</span><button class="lnk" data-a="routes">${S.routes===false?'Rotaları göster':'Rotaları gizle'}</button></div>
   <div class="lg"><span><i style="background:var(--br)"></i>Gittiğim</span><span><i style="background:var(--ac)"></i>Gideceğim / istiyorum</span><span><i style="background:var(--mapo)"></i>Henüz değil</span></div>
   <p class="sm" style="margin:8px 0 0">Bir ülkeye dokun: gittiğin şehirleri gör ya da ülkeyi işaretle.</p></div>`}
-function ctyView(c){const v=visited(),ms=v.get(c)||[],man=PV().includes(c),want=PW().includes(c);const by=new Map();
+function ctyView(c){const v=visited(),ms=v.get(c)||[],man=PV().includes(c),want=PW().includes(c),mc=PC()[c]||[];const by=new Map();
+  mc.forEach(k=>by.set(k,[]));
   ms.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')).forEach(m=>{const k=cityOf(m);if(!by.has(k))by.set(k,[]);by.get(k).push(m)});
-  const ph=ms.reduce((a,m)=>a+(m.ph||[]).length,0);
+  const ph=ms.reduce((a,m)=>a+(m.ph||[]).length,0),nc=[...by.keys()].filter(k=>k!=='Şehir belirtilmemiş').length,vis=v.has(c);
+  const sugg=cityList(c).filter(x=>!by.has(x));
   $('viewBody').innerHTML=`<div class="dh"><h2><span class="fe">${flag(c)}</span> ${esc(cname(c))}</h2><button class="x" data-close="viewDlg" aria-label="Kapat">×</button></div><div class="db">
-  ${ms.length?`<div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${[...by.keys()].filter(k=>k!=='Şehir belirtilmemiş').length}</div><div class="sm">şehir</div></div><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${ms.length}</div><div class="sm">yer</div></div><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${ph}</div><div class="sm">fotoğraf</div></div></div>
-  ${[...by.entries()].map(([city,L])=>`<div class="card"><h3>${esc(city)} <span class="sm" style="font-weight:500">· ${L.length} yer</span></h3>${L.map(m=>`<button class="cr" data-a="memView" data-i="${esc(m.id)}">${m.ph?.length?`<img src="${IMG(m.ph[0])}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none">`:`<span class="cov2">${ini(m.n)}</span>`}<span class="tx"><b>${esc(m.n)}</b><span class="sm">${esc(m.type)}${m.dt?' · '+esc(dateLbl(m.dt)):''}</span></span>${stars(m.r)}</button>`).join('')}</div>`).join('')}`
-  :`<p class="sm" style="margin-top:0">${man?'Bu ülkeyi gittiğin ülke olarak işaretledin. Gezdiğin yerleri eklersen burada şehir şehir listelenir.':'Bu ülke için henüz kayıt yok.'}</p>`}
-  <div class="row" style="margin-top:6px">${ms.length?'':`<button class="${man?'g':''}" data-a="ctyVis" data-c="${c}">${man?'İşareti kaldır':'Gittim olarak işaretle'}</button>`}${ms.length||man?'':`<button class="g" data-a="ctyWant" data-c="${c}">${want?'İstek listesinden çıkar':'Gitmek istiyorum'}</button>`}<button class="g" data-a="ctyAdd" data-c="${c}">${ic('plus')} Yer ekle</button></div></div>`;
+  ${vis?`<div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${nc}</div><div class="sm">şehir</div></div><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${ms.length}</div><div class="sm">yer</div></div><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${ph}</div><div class="sm">fotoğraf</div></div></div>`:''}
+  ${[...by.entries()].map(([city,L])=>`<div class="card"><div class="sh" style="margin:0 0 4px"><h3 style="margin:0">${esc(city)}${L.length?` <span class="sm" style="font-weight:500">· ${L.length} yer</span>`:''}</h3>${!L.length&&mc.includes(city)?`<button class="x" data-a="cityDel" data-c="${c}" data-v="${esc(city)}" aria-label="Şehri kaldır" style="min-height:32px">×</button>`:''}</div>
+    ${L.map(m=>`<button class="cr" data-a="memView" data-i="${esc(m.id)}">${m.ph?.length?`<img src="${IMG(m.ph[0])}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none">`:`<span class="cov2">${ini(m.n)}</span>`}<span class="tx"><b>${esc(m.n)}</b><span class="sm">${esc(m.type)}${m.dt?' · '+esc(dateLbl(m.dt)):''}</span></span>${stars(m.r)}</button>`).join('')}
+    ${city!=='Şehir belirtilmemiş'?`<button class="lnk" data-a="cityMem" data-c="${c}" data-v="${esc(city)}">${ic('plus')}${L.length?'Bu şehre yer ekle':'Gezdiğin bir yer ekle (isteğe bağlı)'}</button>`:''}</div>`).join('')}
+  <div class="card"><h3>Şehir ekle</h3><form class="row" data-f="cityAdd" data-c="${c}"><input name="n" list="cityDL" required placeholder="Şehir adı" aria-label="Şehir adı"><button>Ekle</button></form><datalist id="cityDL">${sugg.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+  ${sugg.length?`<div class="fl" style="margin-top:10px">${sugg.slice(0,12).map(x=>`<button data-a="cityQuick" data-c="${c}" data-v="${esc(x)}">${ic('plus','style="width:16px;height:16px"')}${esc(x)}</button>`).join('')}</div>`:''}</div>
+  ${!vis&&(want||planned().has(c))?`<div class="card"><h3>Gitmek istiyorum</h3><form data-f="wantSave" data-c="${c}"><div class="row"><label class="f"><span>Tahmini bütçe (TL)</span><input name="bud" type="number" inputmode="decimal" value="${esc((S.prefs.wantInfo||{})[c]?.bud||'')}"></label><label class="f"><span>Ne zaman?</span><input name="when" placeholder="ör. 2027 yazı" value="${esc((S.prefs.wantInfo||{})[c]?.when||'')}"></label></div><label class="f"><span>Not</span><textarea name="note" rows="2" placeholder="Görmek istediklerin, fikirler…">${esc((S.prefs.wantInfo||{})[c]?.note||'')}</textarea></label><button>Kaydet</button></form></div>`:''}
+  <div class="row" style="margin-top:6px">${ms.length||mc.length?'':`<button class="${man?'g':''}" data-a="ctyVis" data-c="${c}">${man?'İşareti kaldır':'Gittim olarak işaretle'}</button>`}${vis?'':`<button class="g" data-a="ctyWant" data-c="${c}">${want?'İstek listesinden çıkar':'Gitmek istiyorum'}</button>`}</div></div>`;
+  const d=$('viewDlg');if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
+
+/* extras: geo, km, ics, alerts */
+const LL=Object.fromEntries('TR:39.93,32.86;IT:41.9,12.5;FR:48.86,2.35;ES:40.42,-3.7;DE:52.52,13.4;GB:51.5,-0.12;NL:52.37,4.9;BE:50.85,4.35;CH:46.95,7.45;AT:48.2,16.37;PT:38.72,-9.14;GR:37.98,23.73;CZ:50.08,14.43;HU:47.5,19.04;PL:52.23,21.01;HR:45.81,15.98;SI:46.05,14.5;SK:48.15,17.1;RO:44.43,26.1;BG:42.7,23.32;RS:44.8,20.46;BA:43.86,18.41;ME:42.44,19.26;MK:42,21.43;AL:41.33,19.82;XK:42.66,21.17;GE:41.72,44.79;AZ:40.41,49.87;AM:40.18,44.51;UA:50.45,30.52;RU:55.75,37.62;BY:53.9,27.56;MD:47.01,28.86;DK:55.68,12.57;SE:59.33,18.07;NO:59.91,10.75;FI:60.17,24.94;IS:64.15,-21.94;IE:53.35,-6.26;LU:49.61,6.13;MT:35.9,14.51;EE:59.44,24.75;LV:56.95,24.1;LT:54.69,25.28;MC:43.74,7.42;VA:41.9,12.45;SM:43.94,12.45;AD:42.51,1.52;LI:47.14,9.52;US:40.71,-74.01;CA:43.65,-79.38;MX:19.43,-99.13;BR:-22.91,-43.17;AR:-34.6,-58.38;CL:-33.45,-70.67;PE:-12.05,-77.04;CO:4.71,-74.07;CU:23.11,-82.37;EG:30.04,31.24;MA:31.63,-7.99;TN:36.81,10.18;DZ:36.75,3.06;ZA:-33.92,18.42;KE:-1.29,36.82;TZ:-6.16,39.2;AE:25.2,55.27;QA:25.29,51.53;SA:24.71,46.68;JO:31.95,35.93;LB:33.89,35.5;IR:35.69,51.39;IQ:33.31,44.36;OM:23.59,58.41;KW:29.38,47.99;BH:26.23,50.59;JP:35.68,139.69;CN:39.9,116.4;KR:37.57,126.98;TH:13.76,100.5;VN:21.03,105.85;ID:-8.65,115.22;MY:3.14,101.69;SG:1.35,103.82;PH:14.6,120.98;IN:28.61,77.21;LK:6.93,79.85;MV:4.18,73.51;NP:27.72,85.32;PK:33.68,73.05;KZ:43.24,76.89;UZ:41.3,69.24;KG:42.87,74.59;TM:37.96,58.33;MN:47.89,106.91;HK:22.32,114.17;AU:-33.87,151.21;NZ:-36.85,174.76;CY:35.19,33.38'.split(';').map(r=>{const[c,v]=r.split(':');return[c,v.split(',').map(Number)]}));
+function km(a,b){const[l1,o1]=a,[l2,o2]=b,R=6371,r=x=>x*Math.PI/180,d=Math.sin(r(l2-l1)/2)**2+Math.cos(r(l1))*Math.cos(r(l2))*Math.sin(r(o2-o1)/2)**2;return 2*R*Math.asin(Math.sqrt(d))}
+function flightsOf(trips){let n=0,k=0;trips.forEach(t=>{const c=cc(t.name);if(!c||c==='TR'||!LL[c])return;n+=2;k+=2*km(LL.TR,LL[c])});return{n,k:Math.round(k)}}
+const pastTrips=()=>S.trips.filter(t=>!t.sample&&t.start<=today());
+function icsText(evs){const f=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),fd=s=>s.replace(/-/g,''),cl=v=>String(v).replace(/[,;]/g,' ').replace(/\n/g,'\\n');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gezi Rehberim//TR','CALSCALE:GREGORIAN'];
+  evs.forEach((e,i)=>{L.push('BEGIN:VEVENT','UID:'+uid()+i+'@gezirehberim','DTSTAMP:'+f(new Date()));
+    if(e.day){L.push('DTSTART;VALUE=DATE:'+fd(e.day),'DTEND;VALUE=DATE:'+fd(ymd(new Date(pd(e.day).getTime()+864e5))))}else{L.push('DTSTART:'+f(e.start),'DTEND:'+f(new Date(e.start.getTime()+(e.dur||120)*6e4)))}
+    L.push('SUMMARY:'+cl(e.title));if(e.desc)L.push('DESCRIPTION:'+cl(e.desc));
+    (e.alarms||[]).forEach(m=>L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+cl(e.title),'TRIGGER:-PT'+m+'M','END:VALARM'));L.push('END:VEVENT')});
+  L.push('END:VCALENDAR');return L.join('\r\n')}
+async function saveCal(name,evs){if(!evs.length){toast('Eklenecek tarih yok');return}const b=new Blob([icsText(evs)],{type:'text/calendar'});let ok=false;
+  try{if(CL&&dl){await dl.save({filename:name,data:b});ok=true}else ok=await saveFile(name,b)}catch(e){}toast(ok?'Takvim dosyası hazır; açıp “Tümünü ekle”ye dokun':'Kaydedilemedi')}
+function tripCal(t){const e=[],dt=s=>{const d=new Date(s);return s&&!isNaN(d)?d:null};
+  const dep=dt(t.dep),ret=dt(t.ret);
+  if(dep){e.push({title:`✈️ ${t.name} uçuşu`,start:dep,dur:180,alarms:[180],desc:t.info?.flight||''});e.push({title:`Online check-in: ${t.name}`,start:new Date(dep.getTime()-24*36e5),dur:30,alarms:[0],desc:'Check-in genelde uçuştan 24 saat önce açılır'})}
+  if(ret){e.push({title:`✈️ Dönüş: ${t.name}`,start:ret,dur:180,alarms:[180]});e.push({title:`Online check-in (dönüş)`,start:new Date(ret.getTime()-24*36e5),dur:30,alarms:[0]})}
+  if(!dep)e.push({title:`🧳 ${t.name} gezisi başlıyor`,day:t.start,alarms:[24*60]});return e}
+function alerts(t){const A=[],now=new Date(),pe=S.prefs.passExp;
+  if(pe){const lim=pd(t.end);lim.setMonth(lim.getMonth()+6);if(pd(pe)<lim&&t.end>=today())A.push(['bad',`Pasaportun ${dateLbl(pe)} tarihinde bitiyor. Birçok ülke dönüşten sonra en az 6 ay geçerlilik ister; gitmeden yenilemeyi düşün.`])}
+  else if(t.end>=today())A.push(['info','Pasaport bitiş tarihini Araçlar › Belgeler’e yazarsan geçerlilik süresini senin için kontrol ederim.']);
+  const dep=t.dep?new Date(t.dep):null;if(dep&&!isNaN(dep)){const h=(dep-now)/36e5;if(h>0&&h<=48)A.push(['ac',`Uçuşa ${Math.round(h)} saat kaldı. Online check-in genelde uçuştan 24 saat önce açılır.`])}
+  const ret=t.ret?new Date(t.ret):null;if(ret&&!isNaN(ret)){const h=(ret-now)/36e5;if(h>0&&h<=48)A.push(['ac',`Dönüş uçuşuna ${Math.round(h)} saat kaldı; check-in’i unutma.`])}
+  const days=Math.round((pd(t.start)-pd(today()))/864e5),np=t.pack.filter(x=>!x.d).length;if(days>=0&&days<=3&&np)A.push(['ac',`Gezine ${days?days+' gün':'bugün'}! Valizde ${np} eksik var.`]);
+  return A.map(([k,m])=>`<div class="al ${k}">${esc(m)}</div>`).join('')}
+
+
+function journalView(t){const days=dayList(t),fl=flag(cc(t.name));
+  const body=days.map((k,i)=>{const n=(t.notes||{})[k]||'',ph=(t.dayph||{})[k]||[],done=(t.days[k]||[]).filter(x=>x.d);if(!n&&!ph.length&&!done.length)return'';
+    return `<div class="jd"><div class="sm" style="font-weight:700;color:var(--ac)">${i+1}. GÜN · ${esc(dayLbl(k))}</div>${ph.length?`<div class="gal" style="border-radius:12px;margin:8px 0">${ph.map((id,j)=>`<img src="${IMG(id)}" alt="" data-a="dPhV" data-k="${k}" data-v="${j}">`).join('')}</div>`:''}${n?`<p style="white-space:pre-wrap;margin:6px 0">${esc(n)}</p>`:''}${done.length?`<div class="sm">Yapılanlar: ${done.map(x=>esc(x.t)).join(' · ')}</div>`:''}</div>`}).join('');
+  $('viewBody').innerHTML=`<div class="dh"><h2>${fl} ${esc(t.name)} · anı defteri</h2><button class="x" data-close="viewDlg" aria-label="Kapat">×</button></div><div class="db"><div class="sm" style="margin-bottom:10px">${esc(dayLbl(t.start))} – ${esc(dayLbl(t.end))}</div>${body||'<p class="sm">Henüz not yok. Plan’daki her günün altındaki “Günün notu ve fotoğrafları”na yazdıkların burada birleşir.</p>'}</div>`;
   const d=$('viewDlg');if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
 
 /* backup file */
 let bakBlob=null;
-function photoIds(){const s=new Set();S.trips.forEach(t=>{if(t.cover)s.add(t.cover);(t.gal||[]).forEach(x=>s.add(x));t.places.forEach(p=>(p.ph||[]).forEach(x=>s.add(x)))});S.mems.forEach(m=>(m.ph||[]).forEach(x=>s.add(x)));return[...s]}
+function photoIds(){const s=new Set();S.trips.forEach(t=>{if(t.cover)s.add(t.cover);(t.gal||[]).forEach(x=>s.add(x));Object.values(t.dayph||{}).flat().forEach(x=>s.add(x));(t.docs||[]).forEach(x=>s.add(x.ph));t.places.forEach(p=>(p.ph||[]).forEach(x=>s.add(x)))});S.mems.forEach(m=>(m.ph||[]).forEach(x=>s.add(x)));return[...s]}
 async function bakPrep(){const ids=photoIds(),photos={};let i=0;
   for(const id of ids){i++;toast(`Yedek hazırlanıyor ${i}/${ids.length}…`);try{const r=await fetch(IMG(id));if(r.ok)photos[id]=await b2d(await r.blob())}catch(e){}}
   bakBlob=new Blob([JSON.stringify({app:'gezi-rehberim',v:2,at:today(),trips:S.trips.filter(x=>!x.sample),mems:S.mems,prefs:S.prefs,photos})],{type:'application/json'});
@@ -683,18 +824,19 @@ async function bakLoad(j){if(!j||!Array.isArray(j.trips))throw 0;const ph=j.phot
   const d=JSON.parse(txt);
   d.trips.forEach(x=>{x.places=x.places||[];x.places.forEach(p=>p.ph=p.ph||[]);const o=S.trips.findIndex(y=>y.id===x.id);o>=0?S.trips[o]=x:S.trips.push(x);saveTrip(x)});
   d.mems.forEach(x=>{const o=S.mems.findIndex(y=>y.id===x.id);o>=0?S.mems[o]=x:S.mems.push(x);saveMem(x)});
-  if(j.prefs){S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[]},j.prefs,{rr:1});savePrefs()}
+  if(j.prefs){S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[],cities:{}},j.prefs,{rr:1});savePrefs()}
   if(d.trips.length){S.trips=S.trips.filter(x=>!x.sample);S.cur=d.trips[0].id}saveLocal();
   toast(`Yedek yüklendi: ${d.trips.length} gezi, ${d.mems.length} kayıt`+(miss?`, ${miss} fotoğraf aktarılamadı`:''));render()}
 /* memory editor */
 let E=null;
 function memOpen(m,prefill){E={m:m?clone(m):Object.assign({id:uid(),n:'',type:'Şehir',city:'',dt:today(),r:0,note:'',ph:[]},prefill||{}),isNew:!m,added:[],removed:[]};
   $('mdT').textContent=m?'Kaydı düzenle':'Gezdiğim yer';$('mType').innerHTML=MTYPES.map(t=>`<option${t===E.m.type?' selected':''}>${t}</option>`).join('');
-  $('mName').value=E.m.n;$('mCity').value=E.m.city||'';upFlags();$('mDate').value=E.m.dt||'';$('mNote').value=E.m.note||'';memDraw();
+  const c0=E.m.cc||cc(E.m.city)||cc(E.m.n)||'';$('mCC').innerHTML='<option value="">Seç…</option>'+ctryOpts(c0);
+  $('mName').value=E.m.n;$('mCity').value=(E.m.city||'').split(',')[0].trim()===cname(c0)?'':(E.m.city||'').split(',')[0].trim();mCityDL();$('mDate').value=E.m.dt||'';$('mNote').value=E.m.note||'';memDraw();
   const d=$('memDlg');try{d.showModal()}catch(e){d.setAttribute('open','')}}
 function memDraw(){$('mStars').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-a="mStar" data-v="${i}" class="${i<=E.m.r?'on':''}" aria-label="${i} yıldız">★</button>`).join('');
   $('mPh').innerHTML=E.m.ph.map((id,i)=>`<img src="${IMG(id)}" alt="" data-a="mPhView" data-v="${i}">`).join('')+`<button type="button" class="add" data-a="mPhAdd" aria-label="Fotoğraf ekle">${ic('plus')}</button>`}
-function memClose(save){if(!E)return;if(save){const m=E.m;m.n=$('mName').value.trim();m.type=$('mType').value;m.city=tcase($('mCity').value.trim());m.dt=$('mDate').value;m.note=$('mNote').value.trim();
+function memClose(save){if(!E)return;if(save){const m=E.m;m.n=$('mName').value.trim();m.type=$('mType').value;{const c=$('mCC').value,cn=tcase($('mCity').value.trim());m.cc=c||cc(cn)||'';m.city=cn?(m.cc?cn+', '+cname(m.cc):cn):(m.cc?cname(m.cc):'')}m.dt=$('mDate').value;m.note=$('mNote').value.trim();
     const i=S.mems.findIndex(x=>x.id===m.id);i>=0?S.mems[i]=m:S.mems.push(m);saveMem(m);delAssets(E.removed);
     if(E.place){const t=trip(),p=t?.places.find(x=>x.id===E.place);if(p){p.d=true;saveTrip(t)}}toast('Kaydedildi')}
   else delAssets(E.added);
@@ -711,7 +853,7 @@ function memView(m){const ph=m.ph||[];
 /* trip dialog */
 let editing=null,tripCover='';
 function tripOpen(t){editing=t||null;tripCover=t?.cover||'';$('tdT').textContent=t?'Geziyi düzenle':'Yeni gezi';
-  $('fName').value=t?.name||'';$('fStart').value=t?.start||'';$('fEnd').value=t?.end||'';$('fCur').value=t?.cur||'';$('fRate').value=t?.rate||'';$('fBud').value=t?.budget||'';covDraw();upFlags();
+  $('fName').value=t?.name||'';$('fStart').value=t?.start||'';$('fEnd').value=t?.end||'';$('fCur').value=t?.cur||'';$('fRate').value=t?.rate||'';$('fBud').value=t?.budget||'';$('fDep').value=t?.dep||'';$('fRet').value=t?.ret||'';covDraw();upFlags();
   const d=$('tripDlg');try{d.showModal()}catch(e){d.setAttribute('open','')}}
 function covDraw(){$('fCov').innerHTML=(tripCover?`<img src="${IMG(tripCover)}" alt="">`:'')+`<button type="button" class="add" data-a="covAdd" aria-label="Kapak fotoğrafı seç">${ic(tripCover?'cam':'plus')}</button>`}
 
@@ -751,7 +893,7 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'imp':try{const j=JSON.parse($('imp').value);if(!Array.isArray(j.trips))throw 0;
     j.trips.forEach(x=>{const o=S.trips.findIndex(y=>y.id===x.id);o>=0?S.trips[o]=x:S.trips.push(x);saveTrip(x)});
     (j.mems||[]).forEach(x=>{const o=S.mems.findIndex(y=>y.id===x.id);o>=0?S.mems[o]=x:S.mems.push(x);saveMem(x)});
-    if(j.prefs){S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[]},j.prefs);savePrefs()}
+    if(j.prefs){S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[],cities:{}},j.prefs);savePrefs()}
     S.trips=S.trips.filter(x=>!x.sample||S.trips.length===1);S.cur=j.trips[0]?.id||S.cur;toast('Yedek yüklendi');render()}catch(_){toast('Bu metin geçerli bir yedek değil')}return;
   case'tripNew':tripOpen(null);return;
   case'tripEdit':tripOpen(t);return;
@@ -770,13 +912,26 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'igCap':IG.capN++;IG.cap=capLocal(t,IG.capN);$('igC').value=IG.cap;return;
   case'igAI':igAI();return;
   case'ys':S.ys=b.dataset.c;render();return;
+  case'routes':S.routes=S.routes===false;render();return;
+  case'journal':journalView(t);return;
+  case'cal':saveCal((norm(t.name.split(',')[0]).replace(/ /g,'-')||'gezi')+'.ics',tripCal(t));return;
+  case'passCal':{const pe=S.prefs.passExp;if(!pe)return;const r=pd(pe);r.setMonth(r.getMonth()-6);saveCal('pasaport.ics',[{title:'Pasaport yenileme zamanı',day:ymd(r),alarms:[0],desc:'Pasaportun '+dateLbl(pe)+' tarihinde bitiyor'},{title:'Pasaport bitiyor',day:pe,alarms:[0]}]);return}
+  case'dPh':{const ids=await addPhotos();if(!ids.length)return;t.dayph=t.dayph||{};t.dayph[k]=[...(t.dayph[k]||[]),...ids];break}
+  case'dPhV':{const L=(t.dayph||{})[k]||[];openLB(L,+b.dataset.v,id=>{t.dayph[k]=t.dayph[k].filter(x=>x!==id);delAssets([id]);saveTrip(t);render()});return}
+  case'docV':{const x=(t.docs||[]).find(y=>y.id===i);if(!x)return;openLB([x.ph],0,()=>{t.docs=t.docs.filter(y=>y.id!==i);delAssets([x.ph]);saveTrip(t);render()});$('lbN').textContent=x.ty+(x.n?' · '+x.n:'');return}
+  case'pplDel':t.people=(t.people||[]).filter(p=>p!==b.dataset.v);break;
+  case'ozY':OZ.y=b.dataset.c;render();return;
+  case'ozMake':toast('Görsel hazırlanıyor…');ozMake();return;
+  case'ozSave':{if(!OZ.blob)return;const n=`gezi-ozetim-${OZ.y}.jpg`;if(!CL){saveFile(n,OZ.blob)}else if(dl){dl.save({filename:n,data:OZ.blob}).then(()=>toast('Kaydedildi'),()=>toast('Kaydedilemedi; görsele basılı tutup kaydet'))}return}
   case'gs':S.gs=b.dataset.c;render();return;
   case'reg':S.reg=b.dataset.c;render();return;
   case'mapRetry':WMerr=false;loadMap();render();return;
   case'cty':ctyView(b.dataset.c);return;
   case'ctyVis':{const c=b.dataset.c,a=PV(),j=a.indexOf(c);j>=0?a.splice(j,1):(a.push(c),S.prefs.want=PW().filter(x=>x!==c));savePrefs();ctyView(c);render();toast(j>=0?'İşaret kaldırıldı':cname(c)+' gittiğin ülkelere eklendi');return}
   case'ctyWant':{const c=b.dataset.c,a=PW(),j=a.indexOf(c);j>=0?a.splice(j,1):a.push(c);savePrefs();ctyView(c);render();return}
-  case'ctyAdd':{const c=b.dataset.c;$('viewDlg').close();memOpen(null,{city:cname(c)});return}
+  case'cityQuick':{const c=b.dataset.c,n=b.dataset.v,p=PC();p[c]=[...new Set([...(p[c]||[]),n])];S.prefs.want=PW().filter(x=>x!==c);savePrefs();ctyView(c);render();toast(n+' eklendi');return}
+  case'cityDel':{const c=b.dataset.c,p=PC();p[c]=(p[c]||[]).filter(x=>x!==b.dataset.v);savePrefs();ctyView(c);render();return}
+  case'cityMem':{const c=b.dataset.c;$('viewDlg').close();memOpen(null,{cc:c,city:b.dataset.v+', '+cname(c),type:'Şehir'});return}
   case'bakPrep':bakPrep();return;
   case'bakSave':bakSave();return;
   case'bakOpen':$('bakFile').value='';$('bakFile').click();return;
@@ -803,15 +958,19 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
   if(f.id==='memForm'){memClose(true);return}
   if(f.id==='editForm'){const d=Object.fromEntries(new FormData(f));edSave?.(d);$('editDlg').close();saveTrip(trip());render();toast('Güncellendi');return}
   if(f.id==='tripForm'){let s=$('fStart').value,en=$('fEnd').value;if(en<s)[s,en]=[en,s];let t=editing;
-    const v={name:tcase($('fName').value.trim()),start:s,end:en,cur:($('fCur').value.trim()||'EUR').toUpperCase(),rate:+String($('fRate').value).replace(',','.')||0,budget:+$('fBud').value||0,cover:tripCover};
+    const v={name:tcase($('fName').value.trim()),start:s,end:en,cur:($('fCur').value.trim()||'EUR').toUpperCase(),rate:+String($('fRate').value).replace(',','.')||0,budget:+$('fBud').value||0,cover:tripCover,dep:$('fDep').value,ret:$('fRet').value};
     if(t)Object.assign(t,v);else{t=Object.assign(mkTrip(v.name,s,en,v.cur,v.rate,v.budget),{cover:tripCover});S.trips.filter(x=>x.sample).forEach(x=>saveTrip(x));S.trips.push(t)}
     S.cur=t.id;if(!editing)S.tab='plan';saveTrip(t);$('tripDlg').close();render();return}
   if(!f.dataset.f)return;const t=trip(),d=Object.fromEntries(new FormData(f)),k=f.dataset.k;
   switch(f.dataset.f){
     case'pAdd':(t.days[k]=t.days[k]||[]).push({id:uid(),tm:d.tm,t:d.t.trim(),d:false});break;
     case'yAdd':t.places.push({id:uid(),n:d.n.trim(),c:d.c,no:d.no.trim(),ph:[],d:false});break;
-    case'eAdd':{const dt=today();t.exp.push({id:uid(),a:+String(d.a).replace(',','.'),c:d.c,no:d.no.trim(),dt:(dt>=t.start&&dt<=t.end)?dt:''});break}
+    case'eAdd':{const dt=today();t.exp.push({id:uid(),a:+String(d.a).replace(',','.'),c:d.c,no:d.no.trim(),by:d.by||'',dt:(dt>=t.start&&dt<=t.end)?dt:''});break}
+    case'pplAdd':{const n=tcase(d.n.trim());t.people=[...new Set([...(t.people||[]),n])];break}
+    case'docAdd':{(async()=>{const ids=await addPhotos();if(!ids.length)return;const tt=S.trips.find(x=>x.id===t.id)||t;tt.docs=tt.docs||[];ids.forEach(id=>tt.docs.push({id:uid(),ph:id,ty:d.ty,n:d.n.trim()}));saveTrip(tt);render()})();return}
     case'kAdd':t.pack.push({id:uid(),t:d.t.trim(),d:false});break;
+    case'cityAdd':{const c=f.dataset.c,n=tcase(d.n.trim());if(!n)return;const p=PC();p[c]=[...new Set([...(p[c]||[]),n])];S.prefs.want=PW().filter(x=>x!==c);savePrefs();ctyView(c);render();toast(n+' eklendi');return}
+    case'wantSave':{const c=f.dataset.c;S.prefs.wantInfo=S.prefs.wantInfo||{};S.prefs.wantInfo[c]={bud:+d.bud||0,when:d.when.trim(),note:d.note.trim()};if(!PW().includes(c))PW().push(c);savePrefs();toast('Kaydedildi');ctyView(c);render();return}
     case'cAdd':{const id=uid();S.prefs.custom.push({id,en:d.en.trim(),tr:d.tr.trim()});savePrefs();render();toast('Eklendi');return}}
   saveTrip(t);render();
   const nf=document.querySelector(`[data-f="${f.dataset.f}"]${k?`[data-k="${k}"]`:''} input:not([type=time])`);nf?.focus()});
@@ -819,10 +978,16 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
 document.addEventListener('change',e=>{const el=e.target,t=trip();
   if(el.id==='tripSel'){S.cur=el.value;saveLocal();render();return}
   if(el.id==='igA'){IG.allText=el.checked;render();return}
-  if(!t)return;if(el.dataset.i2){t.info[el.dataset.i2]=el.value;saveTrip(t);toast('Kaydedildi')}});
-function upFlags(){const a=cc($('fName').value);$('fFlag').textContent=a?flag(a)+' '+CN[a]:'';const b=cc($('mCity').value)||cc($('mName').value);$('mFlag').textContent=b?flag(b)+' '+CN[b]:''}
+  if(el.id==='ctyPick'&&el.value){const c=el.value;if(!visited().has(c)&&!PV().includes(c)){PV().push(c);savePrefs()}ctyView(c);render();return}
+  if(el.id==='mCC'){upFlags();mCityDL();return}
+  if(el.id==='passExp'){S.prefs.passExp=el.value;savePrefs();render();return}
+  if(!t)return;if(el.dataset.dn){t.notes=t.notes||{};t.notes[el.dataset.dn]=el.value;saveTrip(t);toast('Not kaydedildi');return}
+  if(el.dataset.i2){t.info[el.dataset.i2]=el.value;saveTrip(t);toast('Kaydedildi')}});
+function upFlags(){const a=cc($('fName').value);$('fFlag').textContent=a?flag(a)+' '+cname(a):''}
+function mCityDL(){const c=$('mCC').value;$('mCityDL').innerHTML=c?cityList(c).map(x=>`<option value="${esc(x)}">`).join(''):''}
 document.addEventListener('input',e=>{const el=e.target,t=trip();
-  if(['fName','mCity','mName'].includes(el.id)){upFlags();return}
+  if(el.id==='fName'){upFlags();return}
+  if(el.id==='mCity'||el.id==='mName'){const sel=$('mCC');if(!sel.value){const g=cc(el.value);if(g){sel.value=g;mCityDL()}}return}
   if(el.id==='igT'||el.id==='igS'){IG[el.id==='igT'?'title':'sub']=el.value;igLater();return}
   if(el.id==='igC'){IG.cap=el.value;return}
   if(el.id==='q'){S.q=el.value;const pos=el.selectionStart;render();const n=$('q');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}return}
@@ -864,7 +1029,7 @@ if(!CL){assets={upload:async b=>{const id='p'+uid()+uid();await idb.put(id,b);pu
   const base='data/users/'+id;cols.trips=db.collection(base);cols.mems=db.collection(base+'/lists/mems');cols.prefs=db.collection(base+'/lists/prefs');
   sync('trips',cols.trips,()=>S.trips,v=>{S.trips=v.length?v:[sample()];if(!S.trips.some(t=>t.id===S.cur))S.cur=S.trips[0].id;S.trips.forEach(t=>t.places.forEach(p=>p.ph=p.ph||[]))});
   sync('mems',cols.mems,()=>S.mems,v=>{S.mems=v});
-  sync('prefs',cols.prefs,()=>S.prefs.id?[S.prefs]:((S.prefs.fav.length||S.prefs.custom.length||PV().length||PW().length)?[Object.assign(S.prefs,{id:'p'})]:[]),v=>{if(v[0])S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[]},v[0])});
+  sync('prefs',cols.prefs,()=>S.prefs.id?[S.prefs]:((S.prefs.fav.length||S.prefs.custom.length||PV().length||PW().length||Object.keys(PC()).length)?[Object.assign(S.prefs,{id:'p'})]:[]),v=>{if(v[0])S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[],cities:{}},v[0])});
  }catch(_){}})();
 }
 </script>
