@@ -137,7 +137,7 @@ label.f{display:block;margin-bottom:10px}label.f>span{display:block;font-size:13
 .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.dc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--br2);color:var(--ink);padding:8px;border-radius:14px;text-align:start;font-weight:400;min-height:0}.dc img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:4px}.dc b{font-size:14px}
 .oz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.oz div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px}.oz b{display:block;font-size:24px;font-weight:800;line-height:1.1}.oz span{font-size:12.5px;opacity:.85}
 .wm g.rt path{fill:none;stroke:var(--ac);stroke-width:1.2;stroke-dasharray:3 2;pointer-events:none}.wm g.rt circle{fill:var(--ac);pointer-events:none}.wm g.rt circle.home{fill:#fff;stroke:var(--ac);stroke-width:1.5}
-.seg button{font-size:15px;padding:0 6px}
+.seg button{font-size:15px;padding:0 6px}.seg button:disabled{opacity:.4}
 .srch{position:relative;margin-bottom:10px}.srch svg{position:absolute;left:12px;top:13px;color:var(--mut)}.srch input{padding-left:40px}
 </style>
 
@@ -713,7 +713,7 @@ function mountMap(){const h=$('wmHost');if(!h||!WM)return;
   mapEl.querySelector('g.rt')?.remove();mapEl.querySelectorAll('path[data-c]').forEach(p=>{const c=p.dataset.c;p.setAttribute('class',v.has(c)?'v':w.has(c)?'w':'');if(p.firstChild)p.firstChild.textContent=cname(c)});
   mapEl.querySelector('g.rt')?.remove();
   if(S.routes!==false){const ns='http://www.w3.org/2000/svg',ctr=id=>{const l=WM.locations.find(q=>q.id===id);if(!l)return null;const b=mainBox(l.path);return[(b[0]+b[2])/2,(b[1]+b[3])/2]},o=ctr('tr');
-    if(o){const g=document.createElementNS(ns,'g');g.setAttribute('class','rt');[...v.keys()].filter(c=>c!=='TR').forEach(c=>{const p=ctr(c.toLowerCase());if(!p)return;const mx=(o[0]+p[0])/2,my=(o[1]+p[1])/2-Math.hypot(p[0]-o[0],p[1]-o[1])*.22;
+    if(o){const g=document.createElementNS(ns,'g');g.setAttribute('class','rt');[...new Set(S.trips.filter(t=>t.end>=today()).map(t=>cc(t.name)).filter(c=>c&&c!=='TR'))].forEach(c=>{const p=ctr(c.toLowerCase());if(!p)return;const mx=(o[0]+p[0])/2,my=(o[1]+p[1])/2-Math.hypot(p[0]-o[0],p[1]-o[1])*.22;
       const e=document.createElementNS(ns,'path');e.setAttribute('d',`M${o[0]} ${o[1]}Q${mx} ${my} ${p[0]} ${p[1]}`);g.appendChild(e);const d=document.createElementNS(ns,'circle');d.setAttribute('cx',p[0]);d.setAttribute('cy',p[1]);d.setAttribute('r',2.2);g.appendChild(d)});
       const h=document.createElementNS(ns,'circle');h.setAttribute('cx',o[0]);h.setAttribute('cy',o[1]);h.setAttribute('r',3.2);h.setAttribute('class','home');g.appendChild(h);mapEl.appendChild(g)}}
   mapEl.setAttribute('viewBox',mapBox())}
@@ -747,7 +747,7 @@ async function ozMake(){const D=yearData(OZ.y),W=1080,H=1350,c=document.createEl
   D.top.forEach((m,i)=>{const yy=1020+i*72;x.fillStyle='#ff6a3d';x.font=`700 38px ${J}`;x.fillText(String(i+1),80,yy);x.fillStyle='#fff';fit(x,m.n,`700 $px ${J}`,38,600);x.fillText(m.n,130,yy);x.fillStyle='#f5a623';x.font=`36px ${J}`;x.fillText('★'.repeat(m.r||0),770,yy)});
   x.fillStyle='rgba(255,255,255,.55)';x.font=`600 28px ${J}`;x.fillText('Gezi Rehberim',80,H-60);
   OZ.blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(OZ.url)URL.revokeObjectURL(OZ.url);OZ.url=URL.createObjectURL(OZ.blob);OZ.for=OZ.y;render()}
-function vUlke(){const pick=`<div class="card"><h3>Ülke ekle</h3><select id="ctyPick" aria-label="Ülke seç"><option value="">Gittiğin ülkeyi seç…</option>${ctryOpts('')}</select><p class="sm" style="margin:8px 0 0">Seçtiğin ülke açılır; oradan gittiğin şehirleri eklersin.</p></div>`;
+function vUlke(){const pick=`<div class="card"><h3>Ülke ekle</h3><select id="ctyPick" aria-label="Ülke seç"><option value="">Ülke seç…</option>${ctryOpts('')}</select><p class="sm" style="margin:8px 0 0">Seçtiğin ülke açılır; “Gittim” ya da “Gitmek istiyorum” diye işaretlersin.</p></div>`;
   const v=visited(),L=[...v.entries()].sort((a,b)=>b[1].length-a[1].length||cname(a[0]).localeCompare(cname(b[0]),'tr'));const w=[...planned()];
   return pick+`<div class="card">${L.length?L.map(([c,ms])=>{const cities=new Set([...ms.map(cityOf),...(PC()[c]||[])].filter(x=>x!=='Şehir belirtilmemiş')).size,r=ms.filter(m=>m.r),avg=r.length?r.reduce((a,m)=>a+m.r,0)/r.length:0;
     return `<button class="cr" data-a="cty" data-c="${c}"><span class="fe" style="font-size:30px">${flag(c)}</span><span class="tx"><b>${esc(cname(c))}</b><span class="sm">${cities||ms.length?`${cities} şehir${ms.length?' · '+ms.length+' yer':''}${avg?' · ★ '+money(avg,1):''}`:'İşaretlendi'}</span></span><span style="color:var(--mut)">›</span></button>`}).join(''):'<div class="empty">Henüz ülke yok. Gezdiklerim’e kayıt ekle ya da haritadan gittiğin ülkeleri işaretle.</div>'}</div>
@@ -756,23 +756,26 @@ function vHarita(){loadMap();const v=visited(),n=v.size;
   return `<div class="card" style="padding:12px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div><span class="big">${n}</span> <span class="sm">ülke · dünyanın %${money(n/195*100,0)}’i</span></div></div>
   <div class="chips">${Object.entries(REG).map(([k,[l]])=>`<button data-a="reg" data-c="${k}" class="${S.reg===k?'on':''}">${l}</button>`).join('')}</div>
   <div id="wmHost" class="wmh">${WM?'':WMerr?'<div class="empty" style="padding:30px;text-align:center">Harita yüklenemedi. İnternet bağlantını kontrol edip <button class="g" data-a="mapRetry">Tekrar dene</button></div>':'<div style="padding:60px 0"><div class="spin"></div></div>'}</div>
-  <div class="row" style="justify-content:space-between;margin:2px 0 8px"><span class="sm">Türkiye’den toplam ~<b>${money(flightsOf(pastTrips()).k,0)} km</b> uçuş</span><button class="lnk" data-a="routes">${S.routes===false?'Rotaları göster':'Rotaları gizle'}</button></div>
+  <div class="row" style="justify-content:space-between;margin:2px 0 8px"><span class="sm">Türkiye’den toplam ~<b>${money(flightsOf(pastTrips()).k,0)} km</b> uçuş</span><button class="lnk" data-a="routes">${S.routes===false?'Plan rotalarını göster':'Plan rotalarını gizle'}</button></div>
   <div class="lg"><span><i style="background:var(--br)"></i>Gittiğim</span><span><i style="background:var(--ac)"></i>Gideceğim / istiyorum</span><span><i style="background:var(--mapo)"></i>Henüz değil</span></div>
-  <p class="sm" style="margin:8px 0 0">Bir ülkeye dokun: gittiğin şehirleri gör ya da ülkeyi işaretle.</p></div>`}
+  <p class="sm" style="margin:8px 0 0">Bir ülkeye dokun: gittiğin şehirleri gör ya da ülkeyi “Gittim” / “Gitmek istiyorum” olarak işaretle. Kesik çizgiler planladığın gezileri gösterir.</p></div>`}
 function ctyView(c){const v=visited(),ms=v.get(c)||[],man=PV().includes(c),want=PW().includes(c),mc=PC()[c]||[];const by=new Map();
   mc.forEach(k=>by.set(k,[]));
   ms.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')).forEach(m=>{const k=cityOf(m);if(!by.has(k))by.set(k,[]);by.get(k).push(m)});
   const ph=ms.reduce((a,m)=>a+(m.ph||[]).length,0),nc=[...by.keys()].filter(k=>k!=='Şehir belirtilmemiş').length,vis=v.has(c);
   const sugg=cityList(c).filter(x=>!by.has(x));
+  const locked=ms.length>0||S.trips.some(t=>!t.sample&&t.end<today()&&cc(t.name)===c),stt=vis?'git':(want||planned().has(c))?'iste':'yok';
   $('viewBody').innerHTML=`<div class="dh"><h2><span class="fe">${flag(c)}</span> ${esc(cname(c))}</h2><button class="x" data-close="viewDlg" aria-label="Kapat">×</button></div><div class="db">
+  <div class="seg st">${[['git','Gittim'],['iste','Gitmek istiyorum'],['yok','Hiçbiri']].map(([k,l])=>`<button data-a="ctySt" data-c="${c}" data-v="${k}" class="${stt===k?'on':''}"${locked&&k!=='git'?' disabled':''}>${l}</button>`).join('')}</div>
+  ${locked?'<p class="sm" style="margin:-6px 0 12px">Bu ülkede gezi kayıtların olduğu için “Gittim” olarak duruyor.</p>':''}
   ${vis?`<div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${nc}</div><div class="sm">şehir</div></div><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${ms.length}</div><div class="sm">yer</div></div><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${ph}</div><div class="sm">fotoğraf</div></div></div>`:''}
   ${[...by.entries()].map(([city,L])=>`<div class="card"><div class="sh" style="margin:0 0 4px"><h3 style="margin:0">${esc(city)}${L.length?` <span class="sm" style="font-weight:500">· ${L.length} yer</span>`:''}</h3>${!L.length&&mc.includes(city)?`<button class="x" data-a="cityDel" data-c="${c}" data-v="${esc(city)}" aria-label="Şehri kaldır" style="min-height:32px">×</button>`:''}</div>
     ${L.map(m=>`<button class="cr" data-a="memView" data-i="${esc(m.id)}">${m.ph?.length?`<img src="${IMG(m.ph[0])}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none">`:`<span class="cov2">${ini(m.n)}</span>`}<span class="tx"><b>${esc(m.n)}</b><span class="sm">${esc(m.type)}${m.dt?' · '+esc(dateLbl(m.dt)):''}</span></span>${stars(m.r)}</button>`).join('')}
     ${city!=='Şehir belirtilmemiş'?`<button class="lnk" data-a="cityMem" data-c="${c}" data-v="${esc(city)}">${ic('plus')}${L.length?'Bu şehre yer ekle':'Gezdiğin bir yer ekle (isteğe bağlı)'}</button>`:''}</div>`).join('')}
-  <div class="card"><h3>Şehir ekle</h3><form class="row" data-f="cityAdd" data-c="${c}"><input name="n" list="cityDL" required placeholder="Şehir adı" aria-label="Şehir adı"><button>Ekle</button></form><datalist id="cityDL">${sugg.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
-  ${sugg.length?`<div class="fl" style="margin-top:10px">${sugg.slice(0,12).map(x=>`<button data-a="cityQuick" data-c="${c}" data-v="${esc(x)}">${ic('plus','style="width:16px;height:16px"')}${esc(x)}</button>`).join('')}</div>`:''}</div>
-  ${!vis&&(want||planned().has(c))?`<div class="card"><h3>Gitmek istiyorum</h3><form data-f="wantSave" data-c="${c}"><div class="row"><label class="f"><span>Tahmini bütçe (TL)</span><input name="bud" type="number" inputmode="decimal" value="${esc((S.prefs.wantInfo||{})[c]?.bud||'')}"></label><label class="f"><span>Ne zaman?</span><input name="when" placeholder="ör. 2027 yazı" value="${esc((S.prefs.wantInfo||{})[c]?.when||'')}"></label></div><label class="f"><span>Not</span><textarea name="note" rows="2" placeholder="Görmek istediklerin, fikirler…">${esc((S.prefs.wantInfo||{})[c]?.note||'')}</textarea></label><button>Kaydet</button></form></div>`:''}
-  <div class="row" style="margin-top:6px">${ms.length||mc.length?'':`<button class="${man?'g':''}" data-a="ctyVis" data-c="${c}">${man?'İşareti kaldır':'Gittim olarak işaretle'}</button>`}${vis?'':`<button class="g" data-a="ctyWant" data-c="${c}">${want?'İstek listesinden çıkar':'Gitmek istiyorum'}</button>`}</div></div>`;
+  ${vis?`<div class="card"><h3>Gittiğin şehri ekle</h3><form class="row" data-f="cityAdd" data-c="${c}"><input name="n" list="cityDL" required placeholder="Şehir adı" aria-label="Şehir adı"><button>Ekle</button></form><datalist id="cityDL">${sugg.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+  ${sugg.length?`<div class="fl" style="margin-top:10px">${sugg.slice(0,12).map(x=>`<button data-a="cityQuick" data-c="${c}" data-v="${esc(x)}">${ic('plus','style="width:16px;height:16px"')}${esc(x)}</button>`).join('')}</div>`:''}</div>`:''}
+  ${stt==='iste'?`<div class="card"><h3>Planım</h3><form data-f="wantSave" data-c="${c}"><div class="row"><label class="f"><span>Tahmini bütçe (TL)</span><input name="bud" type="number" inputmode="decimal" value="${esc((S.prefs.wantInfo||{})[c]?.bud||'')}"></label><label class="f"><span>Ne zaman?</span><input name="when" placeholder="ör. 2027 yazı" value="${esc((S.prefs.wantInfo||{})[c]?.when||'')}"></label></div><label class="f"><span>Not</span><textarea name="note" rows="2" placeholder="Görmek istediklerin, fikirler…">${esc((S.prefs.wantInfo||{})[c]?.note||'')}</textarea></label><button>Kaydet</button></form></div>`:''}
+  </div>`;
   const d=$('viewDlg');if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
 
 /* extras: geo, km, ics, alerts */
@@ -929,6 +932,12 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'reg':S.reg=b.dataset.c;render();return;
   case'mapRetry':WMerr=false;loadMap();render();return;
   case'cty':ctyView(b.dataset.c);return;
+  case'ctySt':{const c=b.dataset.c,v=b.dataset.v,pv=PV(),pw=PW(),pc=PC();
+    const rm=(a,x)=>{const j=a.indexOf(x);if(j>=0)a.splice(j,1)};
+    if(v==='git'){if(!pv.includes(c))pv.push(c);rm(pw,c);toast(cname(c)+' gittiğin ülkelere eklendi')}
+    else if(v==='iste'){rm(pv,c);if(pc[c]?.length){S.prefs.wantInfo=S.prefs.wantInfo||{};const wi=S.prefs.wantInfo[c]=S.prefs.wantInfo[c]||{};wi.note=[wi.note,'Şehirler: '+pc[c].join(', ')].filter(Boolean).join(' · ');delete pc[c]}if(!pw.includes(c))pw.push(c);toast(cname(c)+' gitmek istediklerine eklendi')}
+    else{rm(pv,c);rm(pw,c);delete pc[c];toast('İşaret kaldırıldı')}
+    savePrefs();ctyView(c);render();return}
   case'ctyVis':{const c=b.dataset.c,a=PV(),j=a.indexOf(c);j>=0?a.splice(j,1):(a.push(c),S.prefs.want=PW().filter(x=>x!==c));savePrefs();ctyView(c);render();toast(j>=0?'İşaret kaldırıldı':cname(c)+' gittiğin ülkelere eklendi');return}
   case'ctyWant':{const c=b.dataset.c,a=PW(),j=a.indexOf(c);j>=0?a.splice(j,1):a.push(c);savePrefs();ctyView(c);render();return}
   case'cityQuick':{const c=b.dataset.c,n=b.dataset.v,p=PC();p[c]=[...new Set([...(p[c]||[]),n])];S.prefs.want=PW().filter(x=>x!==c);savePrefs();ctyView(c);render();toast(n+' eklendi');return}
@@ -980,7 +989,7 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
 document.addEventListener('change',e=>{const el=e.target,t=trip();
   if(el.id==='tripSel'){S.cur=el.value;saveLocal();render();return}
   if(el.id==='igA'){IG.allText=el.checked;render();return}
-  if(el.id==='ctyPick'&&el.value){const c=el.value;if(!visited().has(c)&&!PV().includes(c)){PV().push(c);savePrefs()}ctyView(c);render();return}
+  if(el.id==='ctyPick'&&el.value){const c=el.value;el.value='';ctyView(c);return}
   if(el.id==='mCC'){upFlags();mCityDL();return}
   if(el.id==='passExp'){S.prefs.passExp=el.value;savePrefs();render();return}
   if(!t)return;if(el.dataset.dn){t.notes=t.notes||{};t.notes[el.dataset.dn]=el.value;saveTrip(t);toast('Not kaydedildi');return}
