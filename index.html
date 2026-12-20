@@ -670,7 +670,7 @@ const cityList=c=>{const s=new Set((CITYD[c]||'').split(',').filter(Boolean));S.
 const PC=()=>S.prefs.cities&&typeof S.prefs.cities==='object'?S.prefs.cities:(S.prefs.cities={});
 const ctryOpts=sel=>{const L=[...new Set([...ISO,...Object.keys(CN)])].map(c=>[c,cname(c)]).sort((a,b)=>a[1].localeCompare(b[1],'tr'));return L.map(([c,n])=>`<option value="${c}"${c===sel?' selected':''}>${flag(c)} ${esc(n)}</option>`).join('')};
 function pbox(d){let x=0,y=0,sx=0,sy=0,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,i=0,cmd='';const t=d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g)||[];
-  const L=v=>/[a-zA-Z]/.test(v),n=()=>parseFloat(t[i++]),ad=(a,b)=>{if(isNaN(a)||isNaN(b))return;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b};
+  const L=v=>/^[a-zA-Z]$/.test(v),n=()=>parseFloat(t[i++]),ad=(a,b)=>{if(isNaN(a)||isNaN(b))return;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b};
   while(i<t.length){if(L(t[i]))cmd=t[i++];const r=cmd!==cmd.toUpperCase(),C=cmd.toUpperCase();
     if(C==='Z'){x=sx;y=sy;if(i<t.length&&!L(t[i]))i++;continue}
     if(C==='M'||C==='L'||C==='T'){const a=n(),b=n();x=r?x+a:a;y=r?y+b:b;ad(x,y);if(C==='M'){sx=x;sy=y;cmd=r?'l':'L'}}
@@ -693,7 +693,7 @@ function mapBox(){const r=REG[S.reg]?.[1];if(!r||!WM)return WM.viewBox;let x0=1e
 const mbC={};
 function mainBox(d){const key=d.length+'|'+d.slice(0,30);if(mbC[key])return mbC[key];
   const subs=[];let cur=null,x=0,y=0,sx=0,sy=0,i=0,cmd='';const t=d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g)||[];
-  const L=v=>/[a-zA-Z]/.test(v),n=()=>parseFloat(t[i++]),ad=(a,b)=>{if(!cur||isNaN(a)||isNaN(b))return;if(a<cur[0])cur[0]=a;if(a>cur[2])cur[2]=a;if(b<cur[1])cur[1]=b;if(b>cur[3])cur[3]=b};
+  const L=v=>/^[a-zA-Z]$/.test(v),n=()=>parseFloat(t[i++]),ad=(a,b)=>{if(!cur||isNaN(a)||isNaN(b))return;if(a<cur[0])cur[0]=a;if(a>cur[2])cur[2]=a;if(b<cur[1])cur[1]=b;if(b>cur[3])cur[3]=b};
   while(i<t.length){if(L(t[i]))cmd=t[i++];const r=cmd!==cmd.toUpperCase(),C=cmd.toUpperCase();
     if(C==='Z'){x=sx;y=sy;if(i<t.length&&!L(t[i]))i++;continue}
     if(C==='M'){const a=n(),b=n();x=r?x+a:a;y=r?y+b:b;sx=x;sy=y;cur=[1e9,1e9,-1e9,-1e9];subs.push(cur);ad(x,y);cmd=r?'l':'L'}
