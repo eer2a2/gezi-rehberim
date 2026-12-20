@@ -663,7 +663,7 @@ function openEdit(title,fields,onSave){edSave=onSave;$('edT').textContent=title;
 
 /* countries & world map */
 let DN=null;try{DN=new Intl.DisplayNames(['tr'],{type:'region'})}catch(_){}
-const cname=c=>CN[c]||(DN?DN.of(c):'')||(WM?.locations.find(l=>l.id===c.toLowerCase())?.name)||c;
+const cname=c=>{if(!c)return'';if(CN[c])return CN[c];let n='';try{if(DN&&/^[A-Z]{2}$/.test(c))n=DN.of(c)}catch(_){}return(n&&n!==c?n:'')||(WM?.locations.find(l=>l.id===String(c).toLowerCase())?.name)||c};
 const PV=()=>Array.isArray(S.prefs.vis)?S.prefs.vis:(S.prefs.vis=[]),PW=()=>Array.isArray(S.prefs.want)?S.prefs.want:(S.prefs.want=[]);
 
 const ISO='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG KP MK NO OM PK PW PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW XK PS TW HK MO PR GL'.split(' ');
@@ -710,7 +710,7 @@ function mountMap(){const h=$('wmHost');if(!h||!WM)return;
   if(!mapEl){const ns='http://www.w3.org/2000/svg';mapEl=document.createElementNS(ns,'svg');mapEl.setAttribute('class','wm');mapEl.setAttribute('role','img');mapEl.setAttribute('aria-label','Dünya haritası');
     WM.locations.forEach(l=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',l.path);p.dataset.a='cty';p.dataset.c=l.id.toUpperCase();const tt=document.createElementNS(ns,'title');tt.textContent=l.name;p.appendChild(tt);mapEl.appendChild(p)})}
   h.appendChild(mapEl);const v=visited(),w=planned();
-  mapEl.querySelectorAll('path').forEach(p=>{const c=p.dataset.c;p.setAttribute('class',v.has(c)?'v':w.has(c)?'w':'');p.firstChild.textContent=cname(c)});
+  mapEl.querySelector('g.rt')?.remove();mapEl.querySelectorAll('path[data-c]').forEach(p=>{const c=p.dataset.c;p.setAttribute('class',v.has(c)?'v':w.has(c)?'w':'');if(p.firstChild)p.firstChild.textContent=cname(c)});
   mapEl.querySelector('g.rt')?.remove();
   if(S.routes!==false){const ns='http://www.w3.org/2000/svg',ctr=id=>{const l=WM.locations.find(q=>q.id===id);if(!l)return null;const b=mainBox(l.path);return[(b[0]+b[2])/2,(b[1]+b[3])/2]},o=ctr('tr');
     if(o){const g=document.createElementNS(ns,'g');g.setAttribute('class','rt');[...v.keys()].filter(c=>c!=='TR').forEach(c=>{const p=ctr(c.toLowerCase());if(!p)return;const mx=(o[0]+p[0])/2,my=(o[1]+p[1])/2-Math.hypot(p[0]-o[0],p[1]-o[1])*.22;
