@@ -1,5 +1,5 @@
 // Gezi Rehberim - çevrimdışı çalışma için önbellek
-const CACHE = 'gezi-rehberim-v4';
+const CACHE = 'gezi-rehberim-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './banner.jpg'];
 
 self.addEventListener('install', e => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Uygulama dosyaları ve yazı tipleri: önbellekten, yoksa internetten alıp sakla
-  if (url.origin === location.origin || url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com' || url.host === 'cdn.jsdelivr.net') {
+  if (url.origin === location.origin || url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com' || url.host === 'cdn.jsdelivr.net' || url.host === 'upload.wikimedia.org') {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
       if (r.ok || r.type === 'opaque') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return r;
