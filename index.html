@@ -140,6 +140,7 @@ label.f{display:block;margin-bottom:10px}label.f>span{display:block;font-size:13
 .oz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.oz div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px}.oz b{display:block;font-size:24px;font-weight:800;line-height:1.1}.oz span{font-size:12.5px;opacity:.85}
 .wm g.rt path{fill:none;stroke:var(--ac);stroke-width:1.2;stroke-dasharray:3 2;pointer-events:none}.wm g.rt circle{fill:var(--ac);pointer-events:none}.wm g.rt circle.home{fill:#fff;stroke:var(--ac);stroke-width:1.5}
 .seg button{font-size:15px;padding:0 6px}.seg button:disabled{opacity:.4}
+.eat{background:#fff0ea;color:#7a2e12;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}:root[data-theme=dark] .eat{background:#3a2117;color:#ffc2a8}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .eat{background:#3a2117;color:#ffc2a8}}
 .srch{position:relative;margin-bottom:10px}.srch svg{position:absolute;left:12px;top:13px;color:var(--mut)}.srch input{padding-left:40px}
 </style>
 
@@ -358,7 +359,7 @@ const sample=()=>{const t=mkTrip('Roma, İtalya','2027-04-10','2027-04-14','EUR'
   t.places=[{id:uid(),n:'Kolezyum',c:'Görülecek',no:'Online bilet al',ph:[],d:false},{id:uid(),n:'Vatikan Müzeleri',c:'Müze',no:'Sabah erken saat',ph:[],d:false},{id:uid(),n:'Campo de’ Fiori',c:'Yemek',no:'Sabah pazarı',ph:[],d:false}];
   t.exp=[{id:uid(),a:18,c:'Ulaşım',no:'Havalimanı treni',dt:'2027-04-10'},{id:uid(),a:32,c:'Yemek',no:'Akşam yemeği',dt:'2027-04-10'}];return t};
 
-let S={trips:[],mems:[],prefs:{fav:[],custom:[],vis:[],want:[],cities:{}},cur:null,tab:'plan',sub:'para',pf:'Hepsi',mf:'Hepsi',ms:'new',cf:'',ys:'rehber',gs:'kayit',reg:'dunya',pc:'Favoriler',q:'',slow:false};
+let S={trips:[],mems:[],prefs:{fav:[],custom:[],vis:[],want:[],cities:{},food:{}},cur:null,tab:'plan',sub:'para',pf:'Hepsi',mf:'Hepsi',ms:'new',cf:'',ys:'rehber',gs:'kayit',reg:'dunya',pc:'Favoriler',q:'',slow:false};
 let cols={},assets=null,tts=null,dl=null,smp=null,live=false,speakingId=null;
 const trip=()=>S.trips.find(t=>t.id===S.cur)||S.trips[0];
 
@@ -444,6 +445,14 @@ function vListe(t){const f=S.pf,L=t.places.filter(x=>f==='Hepsi'||x.c===f);
 
 
 /* city guide */
+function foodHTML(d,add,map){const gi=(a,b,c)=>`<div class="gi"><b>${a}</b>${b}<div class="acts">${c}</div></div>`,sec=(title,items,fn)=>items.length?`<div class="card"><h3 style="font-size:18px">${title}</h3>${items.map(fn).join('')}</div>`:'';add=add||(()=>'');map=map||(()=>'');
+  return `  ${arr(d.restoran).length&&!arr(d.restoran).some(x=>x.neyenir)&&smp!==undefined?'<div class="al info">Bu rehber eski biçimde hazırlandı. Restoranlarda ne yenmesi gerektiği ve daha fazla yemek önerisi için en alttaki “Rehberi yenile”ye dokun.</div>':''}
+  ${sec('Restoranlar',arr(d.restoran),x=>gi(`${esc(str(x.ad))} <span class="sm" style="font-weight:600">${esc(str(x.fiyat))}</span>`,`<div class="sm">${esc([x.mutfak,x.semt,x.kisi?'kişi başı '+str(x.kisi):''].map(str).filter(Boolean).join(' · '))}</div>${x.neyenir?`<div class="eat">🍽 <b>Ne yenir:</b> ${esc(str(x.neyenir))}</div>`:''}<div>${esc(str(x.neden))}</div>`,add(str(x.ad),'Yemek',[x.neyenir?'Ne yenir: '+str(x.neyenir):'',x.fiyat].map(str).filter(Boolean).join(' · '))+map(str(x.ad))))}
+  ${(()=>{const Y=arr(d.yemek);if(!Y.length)return'';const groups=[...new Set(Y.map(x=>str(x.tur)||'Lezzetler'))];
+    return `<div class="card"><h3 style="font-size:18px">Mutlaka ye · ${Y.length}</h3>${groups.map(gname=>`<div class="sm" style="font-weight:700;color:var(--ac);margin:10px 0 2px;text-transform:capitalize">${esc(gname)}</div>${Y.filter(x=>(str(x.tur)||'Lezzetler')===gname).map(x=>gi(`${esc(str(x.ad))}${x.fiyat?` <span class="sm" style="font-weight:600">${esc(str(x.fiyat))}</span>`:''}${x.domuz===true||x.domuz==='true'?' <span class="badge">domuz eti içerebilir</span>':''}`,`<div>${esc(str(x.aciklama))}</div>${x.nerede?`<div class="sm">📍 Nerede: ${esc(str(x.nerede))}</div>`:''}`,'')).join('')}`).join('')}</div>`})()}
+  ${sec('Ne içilir',arr(d.icecek),x=>gi(`${esc(str(x.ad))}${x.alkol===true||x.alkol==='true'?' <span class="badge">alkollü</span>':x.alkol===false||x.alkol==='false'?' <span class="badge ok">alkolsüz</span>':''}`,`<div>${esc(str(x.aciklama))}</div>${x.nerede?`<div class="sm">📍 ${esc(str(x.nerede))}</div>`:''}`,''))}
+  ${Array.isArray(d.yemeipucu)&&d.yemeipucu.length?`<div class="card"><h3 style="font-size:18px">Yeme-içme ipuçları</h3><ul style="margin:0;padding-left:20px">${d.yemeipucu.map(x=>`<li style="margin:6px 0">${esc(str(x))}</li>`).join('')}</ul></div>`:''}`}
+
 let gBusy=null;
 const arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
 const str=v=>typeof v==='string'?v:(v==null?'':String(v));
@@ -459,9 +468,7 @@ function vRehber(t){const g=t.guide,city=t.name.split(',')[0].trim(),fl=flag(cc(
   const src=arr(d.kaynaklar).filter(s=>/^https:\/\//.test(str(s.url))).slice(0,8);
   return `${str(d.ozet)?`<div class="card" style="background:var(--br);color:#fff;border:0"><div style="font-weight:700;margin-bottom:4px">${fl} ${esc(city)} hakkında</div><div style="opacity:.92">${esc(str(d.ozet))}</div></div>`:''}
   ${sec('Görülecek yerler',arr(d.gorulecek),x=>gi(esc(str(x.ad)),`<div>${esc(str(x.aciklama))}</div>${x.sure||x.ipucu?`<div class="sm">${x.sure?'⏱ '+esc(str(x.sure)):''}${x.sure&&x.ipucu?' · ':''}${esc(str(x.ipucu))}</div>`:''}`,add(str(x.ad),'Görülecek',str(x.ipucu))+map(str(x.ad))))}
-  ${sec('Restoranlar',arr(d.restoran),x=>gi(`${esc(str(x.ad))} <span class="sm" style="font-weight:600">${esc(str(x.fiyat))}</span>`,`<div class="sm">${esc([x.mutfak,x.semt].map(str).filter(Boolean).join(' · '))}</div><div>${esc(str(x.neden))}</div>`,add(str(x.ad),'Yemek',[x.mutfak,x.fiyat].map(str).filter(Boolean).join(', '))+map(str(x.ad))))}
-  ${sec('Mutlaka ye',arr(d.yemek),x=>gi(esc(str(x.ad)),`<div>${esc(str(x.aciklama))}</div>${x.nerede?`<div class="sm">Nerede: ${esc(str(x.nerede))}</div>`:''}`,''))}
-  ${sec('Ne içilir',arr(d.icecek),x=>gi(esc(str(x.ad)),`<div>${esc(str(x.aciklama))}</div>`,''))}
+  ${foodHTML(d,add,map)}
   ${Array.isArray(d.ipuclari)&&d.ipuclari.length?`<div class="card"><h3 style="font-size:18px">Pratik ipuçları</h3><ul style="margin:0;padding-left:20px">${d.ipuclari.map(x=>`<li style="margin:6px 0">${esc(str(x))}</li>`).join('')}</ul></div>`:''}
   <div class="card"><div class="sm">${esc(dateLbl(g.at))} tarihinde hazırlandı${g.web?', güncel web kaynaklarına bakılarak':', web araması olmadan (bilgiler eski olabilir)'}. Restoranların açık olup olmadığını gitmeden haritadan kontrol et.</div>
   ${src.length?`<div class="sm" style="margin-top:8px;font-weight:600">Kaynaklar</div>${src.map(s=>`<div><a class="lnk" style="min-height:28px" href="${esc(str(s.url))}" target="_blank" rel="noopener">${esc(str(s.baslik||s.title)||str(s.url))}</a></div>`).join('')}`:''}
@@ -471,12 +478,13 @@ function guidePrompt(t){const mo=pd(t.start).toLocaleDateString('tr-TR',{month:'
 Yanıtın YALNIZCA şu yapıda tek bir JSON nesnesi olsun, tüm metinler Türkçe:
 {"ozet":"şehri 1-2 cümlede anlatan özet",
 "gorulecek":[{"ad":"yerin bilinen adı (haritada aranabilecek şekilde)","aciklama":"1-2 cümle neden görülmeli","sure":"ör. 2 saat","ipucu":"bilet/saat/kalabalık ipucu"}],
-"restoran":[{"ad":"restoranın tam adı","mutfak":"ör. Roma mutfağı, pizza","fiyat":"€, €€ veya €€€","semt":"semt","neden":"ne ile ünlü, ne sipariş edilmeli (1 cümle)"}],
-"yemek":[{"ad":"yerel adı","aciklama":"Türkçe ne olduğu, 1 cümle","nerede":"nerede iyi yenir"}],
-"icecek":[{"ad":"yerel adı","aciklama":"1 cümle"}],
+"restoran":[{"ad":"restoranın tam adı","mutfak":"ör. Roma mutfağı, pizza","fiyat":"€, €€ veya €€€","kisi":"kişi başı yaklaşık tutar, ör. 25-35 €","semt":"semt","neyenir":"orada mutlaka sipariş edilecek 2-3 yemek, virgülle","neden":"neden gidilmeli, 1 cümle"}],
+"yemek":[{"ad":"yerel adı","tur":"ana yemek, makarna/pizza, tatlı, sokak lezzeti, kahvaltı veya meze","aciklama":"Türkçe ne olduğu ve tadı, 1 cümle","nerede":"iyi yendiği somut restoran ya da semt","fiyat":"ortalama fiyat, ör. 12-15 €","domuz":"domuz eti içerebiliyorsa true, yoksa false"}],
+"icecek":[{"ad":"yerel adı","aciklama":"1 cümle","alkol":"alkollüyse true","nerede":"nerede içilir"}],
+"yemeipucu":["yeme-içme kültürü: öğün saatleri, bahşiş, servis/kuver ücreti, rezervasyon, sipariş ipuçları"],
 "ipuclari":["ulaşım, bahşiş, güvenlik, para gibi kısa pratik ipuçları"],
 "kaynaklar":[{"baslik":"kaynak başlığı","url":"https://..."}]}
-8 görülecek yer, 8 restoran (farklı fiyat seviyelerinden, turist tuzağı olmayan), 6-8 yemek, 4-5 içecek (alkolsüzleri de dahil), 5 ipucu ver. Kaynaklarda yalnızca gerçekten kullandığın sayfaların adreslerini yaz.`}
+8 görülecek yer, 8 restoran (farklı fiyat seviyelerinden, turist tuzağı olmayan; her birinde ne yenmesi gerektiğini mutlaka yaz), 12 yemek (ana yemekler, tatlılar ve sokak lezzetleri karışık), 6 içecek (en az 3 alkolsüz), 4 yeme-içme ipucu ve 5 genel ipucu ver. Kaynaklarda yalnızca gerçekten kullandığın sayfaların adreslerini yaz.`}
 async function gGen(t){if(!smp||gBusy)return;gBusy=t.id;render();const prompt=guidePrompt(t);
   let web=false;try{const lim=await smp.limits?.().catch(()=>null);web=!!lim?.webSearch}catch(_){}
   try{const d=await smp.json(prompt,Object.assign({modelTier:'default',cache:false,onText:({text})=>{const p=$('gProg');if(p)p.textContent='Yazılıyor… '+Math.min(99,Math.round(text.length/60))+'%'}},web?{webSearch:true}:{}));
@@ -763,20 +771,25 @@ function vHarita(){loadMap();const v=visited(),n=v.size;
   <div class="lg"><span><i style="background:var(--br)"></i>Gittiğim</span><span><i style="background:var(--ac)"></i>Gideceğim / istiyorum</span><span><i style="background:var(--mapo)"></i>Henüz değil</span></div>
   <p class="sm" style="margin:8px 0 0">Bir ülkeye dokun: gittiğin şehirleri gör ya da ülkeyi “Gittim” / “Gitmek istiyorum” olarak işaretle. Kesik çizgiler planladığın gezileri gösterir.</p></div>`}
 function ctyView(c){const v=visited(),ms=v.get(c)||[],man=PV().includes(c),want=PW().includes(c),mc=PC()[c]||[];const by=new Map();
-  mc.forEach(k=>by.set(k,[]));
-  ms.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')).forEach(m=>{const k=cityOf(m);if(!by.has(k))by.set(k,[]);by.get(k).push(m)});
+  const nm=new Map(),key=x=>norm(x),get=x=>{const k=key(x);if(!nm.has(k))nm.set(k,x);return nm.get(k)};
+  const isCM=(m,city)=>norm(m.n)===norm(city);
+  mc.forEach(k=>by.set(get(k),[]));
+  ms.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')).forEach(m=>{const k=get(cityOf(m));if(!by.has(k))by.set(k,[]);by.get(k).push(m)});
+  const realPl=ms.filter(m=>!isCM(m,cityOf(m)));
   const ph=ms.reduce((a,m)=>a+(m.ph||[]).length,0),nc=[...by.keys()].filter(k=>k!=='Şehir belirtilmemiş').length,vis=v.has(c);
-  const sugg=cityList(c).filter(x=>!by.has(x));
+  const sugg=cityList(c).filter(x=>!nm.has(key(x)));
   const locked=ms.length>0||S.trips.some(t=>!t.sample&&t.end<today()&&cc(t.name)===c),stt=vis?'git':(want||planned().has(c))?'iste':'yok';
   $('viewBody').innerHTML=`<div class="dh"><h2><span class="fe">${flag(c)}</span> ${esc(cname(c))}</h2><button class="x" data-close="viewDlg" aria-label="Kapat">×</button></div><div class="db">
   <div class="seg st">${[['git','Gittim'],['iste','Gitmek istiyorum'],['yok','Hiçbiri']].map(([k,l])=>`<button data-a="ctySt" data-c="${c}" data-v="${k}" class="${stt===k?'on':''}"${locked&&k!=='git'?' disabled':''}>${l}</button>`).join('')}</div>
   ${locked?'<p class="sm" style="margin:-6px 0 12px">Bu ülkede gezi kayıtların olduğu için “Gittim” olarak duruyor.</p>':''}
-  ${vis?`<div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${nc}</div><div class="sm">şehir</div></div><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${ms.length}</div><div class="sm">yer</div></div><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${ph}</div><div class="sm">fotoğraf</div></div></div>`:''}
-  ${[...by.entries()].map(([city,L])=>`<div class="card"><div class="sh" style="margin:0 0 4px"><h3 style="margin:0">${esc(city)}${L.length?` <span class="sm" style="font-weight:500">· ${L.length} yer</span>`:''}</h3>${!L.length&&mc.includes(city)?`<button class="x" data-a="cityDel" data-c="${c}" data-v="${esc(city)}" aria-label="Şehri kaldır" style="min-height:32px">×</button>`:''}</div>
-    ${L.map(m=>`<button class="cr" data-a="memView" data-i="${esc(m.id)}">${m.ph?.length?`<img src="${IMG(m.ph[0])}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none">`:`<span class="cov2">${ini(m.n)}</span>`}<span class="tx"><b>${esc(m.n)}</b><span class="sm">${esc(m.type)}${m.dt?' · '+esc(dateLbl(m.dt)):''}</span></span>${stars(m.r)}</button>`).join('')}
-    ${city!=='Şehir belirtilmemiş'?`<button class="lnk" data-a="cityMem" data-c="${c}" data-v="${esc(city)}">${ic('plus')}${L.length?'Bu şehre yer ekle':'Gezdiğin bir yer ekle (isteğe bağlı)'}</button>`:''}</div>`).join('')}
+  ${vis?`<div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${nc}</div><div class="sm">şehir</div></div><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${realPl.length}</div><div class="sm">yer</div></div><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${ph}</div><div class="sm">fotoğraf</div></div></div>`:''}
+  ${[...by.entries()].map(([city,L0])=>{const CMs=L0.filter(m=>isCM(m,city)),L=L0.filter(m=>!isCM(m,city)),cm=CMs[0],cph=CMs.flatMap(m=>m.ph||[]);return `<div class="card"><div class="sh" style="margin:0 0 4px"><h3 style="margin:0;flex:1">${esc(city)}${cm?.r?` <span style="font-size:15px">${stars(cm.r)}</span>`:''}${L.length?` <span class="sm" style="font-weight:500">· ${L.length} yer</span>`:''}</h3>${city!=='Şehir belirtilmemiş'?`<button class="x" data-a="cityEdit" data-c="${c}" data-v="${esc(city)}" aria-label="Şehri düzenle" style="min-height:32px;font-size:16px">${ic('pen','style="width:18px;height:18px"')}</button>${L.length?'':`<button class="x" data-a="cityDel" data-c="${c}" data-v="${esc(city)}" aria-label="Şehri kaldır" style="min-height:32px">×</button>`}`:''}</div>
+    ${cm?`<button class="cr" data-a="memView" data-i="${esc(cm.id)}" style="border-top:0">${cph.length?`<img src="${IMG(cph[0])}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none">`:`<span class="cov2">${ini(city)}</span>`}<span class="tx"><b>Şehir notum</b><span class="sm">${cph.length?cph.length+' fotoğraf · ':''}${esc((cm.note||'').slice(0,60)||'Yorum yok')}</span></span><span style="color:var(--mut)">›</span></button>`:''}
+    ${L.map(m=>`<button class="cr" data-a="memView" data-i="${esc(m.id)}">${m.ph?.length?`<img src="${IMG(m.ph[0])}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none">`:`<span class="cov2">${ini(m.n)}</span>`}<span class="tx"><b>${esc(m.n)}</b><span class="sm">${esc(m.type)}${m.dt?' · '+esc(dateLbl(m.dt)):''}</span></span>${stars(m.r)}</button><div class="acts" style="margin:-4px 0 6px 60px"><button class="lnk" data-a="memEditQ" data-i="${esc(m.id)}">${ic('pen','style="width:15px;height:15px"')}Düzenle</button><button class="lnk" data-a="memDel" data-i="${esc(m.id)}" data-c2="${c}" style="color:var(--bad)">Sil</button></div>`).join('')}
+    ${city!=='Şehir belirtilmemiş'?`<div class="acts"><button class="lnk" data-a="cityMem" data-c="${c}" data-v="${esc(city)}">${ic('plus')}${L.length?'Bu şehre yer ekle':'Gezdiğin bir yer ekle'}</button>${cm?'':`<button class="lnk" data-a="cityRate" data-c="${c}" data-v="${esc(city)}">${ic('star')}Şehre puan ve fotoğraf</button>`}<button class="lnk" data-a="foodCity" data-c="${c}" data-v="${esc(city)}" style="color:var(--ac)">🍽 Ne yenir?${PF()[c+'|'+norm(city)]?' ✓':''}</button></div>`:''}</div>`}).join('')}
   ${vis?`<div class="card"><h3>Gittiğin şehri ekle</h3><form class="row" data-f="cityAdd" data-c="${c}"><input name="n" list="cityDL" required placeholder="Şehir adı" aria-label="Şehir adı"><button>Ekle</button></form><datalist id="cityDL">${sugg.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   ${sugg.length?`<div class="fl" style="margin-top:10px">${sugg.slice(0,12).map(x=>`<button data-a="cityQuick" data-c="${c}" data-v="${esc(x)}">${ic('plus','style="width:16px;height:16px"')}${esc(x)}</button>`).join('')}</div>`:''}</div>`:''}
+  ${stt!=='git'?`<button class="g" data-a="foodCty" data-c="${c}" style="width:100%;margin-bottom:12px">🍽 ${esc(cname(c))} mutfağı: ne yenir?${PF()[c]?' ✓':''}</button>`:''}
   ${stt==='iste'?`<div class="card"><h3>Planım</h3><form data-f="wantSave" data-c="${c}"><div class="row"><label class="f"><span>Tahmini bütçe (TL)</span><input name="bud" type="number" inputmode="decimal" value="${esc((S.prefs.wantInfo||{})[c]?.bud||'')}"></label><label class="f"><span>Ne zaman?</span><input name="when" placeholder="ör. 2027 yazı" value="${esc((S.prefs.wantInfo||{})[c]?.when||'')}"></label></div><label class="f"><span>Not</span><textarea name="note" rows="2" placeholder="Görmek istediklerin, fikirler…">${esc((S.prefs.wantInfo||{})[c]?.note||'')}</textarea></label><button>Kaydet</button></form></div>`:''}
   </div>`;
   const d=$('viewDlg');if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
@@ -815,6 +828,36 @@ function journalView(t){const days=dayList(t),fl=flag(cc(t.name));
   $('viewBody').innerHTML=`<div class="dh"><h2>${fl} ${esc(t.name)} · anı defteri</h2><button class="x" data-close="viewDlg" aria-label="Kapat">×</button></div><div class="db"><div class="sm" style="margin-bottom:10px">${esc(dayLbl(t.start))} – ${esc(dayLbl(t.end))}</div>${body||'<p class="sm">Henüz not yok. Plan’daki her günün altındaki “Günün notu ve fotoğrafları”na yazdıkların burada birleşir.</p>'}</div>`;
   const d=$('viewDlg');if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
 
+
+/* food guides for cities & countries */
+const PF=()=>S.prefs.food&&typeof S.prefs.food==='object'?S.prefs.food:(S.prefs.food={});
+let FV=null,fBusy=false;
+function foodPrompt(label){return `Türkiye'den giden bir gezgin için "${label}" yeme-içme rehberi hazırla. Güncel bilgileri web'de kontrol et; kapanmış restoranları önerme.
+Yanıtın YALNIZCA şu yapıda tek bir JSON nesnesi olsun, tüm metinler Türkçe:
+{"ozet":"bu mutfağı 1-2 cümlede anlatan özet",
+"restoran":[{"ad":"restoranın tam adı","mutfak":"ör. yerel mutfak","fiyat":"€, €€ veya €€€","kisi":"kişi başı yaklaşık tutar","semt":"semt/şehir","neyenir":"orada mutlaka sipariş edilecek 2-3 yemek, virgülle","neden":"1 cümle"}],
+"yemek":[{"ad":"yerel adı","tur":"ana yemek, tatlı, sokak lezzeti, kahvaltı veya meze","aciklama":"Türkçe ne olduğu ve tadı, 1 cümle","nerede":"iyi yendiği somut restoran ya da semt","fiyat":"ortalama fiyat","domuz":"domuz eti içerebiliyorsa true, yoksa false"}],
+"icecek":[{"ad":"yerel adı","aciklama":"1 cümle","alkol":"alkollüyse true, değilse false","nerede":"nerede içilir"}],
+"yemeipucu":["öğün saatleri, bahşiş, servis/kuver ücreti, rezervasyon, sipariş ipuçları"],
+"kaynaklar":[{"baslik":"kaynak başlığı","url":"https://..."}]}
+8 restoran (farklı fiyat seviyelerinden, turist tuzağı olmayan; her birinde ne yenmesi gerektiğini mutlaka yaz), 12 yemek (ana yemekler, tatlılar ve sokak lezzetleri karışık), 6 içecek (en az 3 alkolsüz), 4 yeme-içme ipucu ver. Kaynaklarda yalnızca gerçekten kullandığın sayfaların adreslerini yaz.`}
+function openFood(key,label,cc0){FV={key,label,cc:cc0};drawFood()}
+function drawFood(){if(!FV)return;const g=PF()[FV.key],d=g?.d,fl=flag(FV.cc);
+  const map=n=>`<a class="lnk" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n+' '+FV.label)}" target="_blank" rel="noopener">${ic('map')}Harita</a>`;
+  const src=d?arr(d.kaynaklar).filter(x=>/^https:\/\//.test(str(x.url))).slice(0,8):[];
+  const manual=`<div class="card"><h3>${d?'Yenile':'Claude’da hazırlat'}</h3><ol class="sm" style="margin:0 0 10px;padding-left:18px"><li>“İstemi kopyala”ya dokun.</li><li>Claude’da yeni sohbete yapıştırıp gönder.</li><li>Cevabın tamamını kopyala, aşağıya yapıştır.</li></ol><div class="row" style="margin-bottom:8px"><button data-a="fCopy">${ic('copy')} İstemi kopyala</button><a class="lnk" href="https://claude.ai/new" target="_blank" rel="noopener">Claude’u aç</a></div><textarea id="fPaste" rows="4" placeholder="Claude’un cevabını buraya yapıştır" aria-label="Claude’un cevabı"></textarea><button class="g" data-a="fPaste" style="margin-top:8px">Kaydet</button></div>`;
+  $('viewBody').innerHTML=`<div class="dh"><div class="row" style="flex:1;flex-wrap:nowrap;gap:4px"><button class="x" data-a="fBack" aria-label="Geri" style="font-size:26px">‹</button><h2>🍽 ${fl} ${esc(FV.label)}: ne yenir?</h2></div><button class="x" data-close="viewDlg" aria-label="Kapat">×</button></div><div class="db">
+  ${fBusy?`<div class="card" style="text-align:center;padding:26px 16px"><div class="spin"></div><p class="sm" id="fProg" style="margin:12px 0 0">Güncel kaynaklara bakılıyor, 1-2 dakika sürebilir.</p></div>`:
+   d?`${str(d.ozet)?`<div class="card" style="background:var(--br);color:#fff;border:0">${esc(str(d.ozet))}</div>`:''}${foodHTML(d,null,map)}<div class="card"><div class="sm">${esc(dateLbl(g.at))} tarihinde hazırlandı. Restoranların açık olduğunu gitmeden haritadan kontrol et.</div>${src.length?`<div class="sm" style="margin-top:8px;font-weight:600">Kaynaklar</div>${src.map(x=>`<div><a class="lnk" style="min-height:28px" href="${esc(str(x.url))}" target="_blank" rel="noopener">${esc(str(x.baslik||x.title)||str(x.url))}</a></div>`).join('')}`:''}${smp?`<button class="g" data-a="fGen" style="margin-top:10px">Yenile</button>`:''}</div>${smp?'':manual}`:
+   `<div class="card" style="text-align:center;padding:22px 16px"><div style="font-size:40px">🍝</div><p class="sm" style="margin:8px 0 14px">${esc(FV.label)} için restoranlar ve orada ne sipariş edileceği, meşhur yemekler, tatlılar, sokak lezzetleri, fiyatlar ve içecekler. Bir kez hazırlanınca saklanır.</p>${smp?`<button class="o" data-a="fGen">${ic('spark')} Hazırla</button>`:''}</div>${smp?'':manual}`}
+  </div>`;
+  const dl0=$('viewDlg');if(!dl0.open){try{dl0.showModal()}catch(e){dl0.setAttribute('open','')}}}
+async function fGen(){if(!smp||fBusy||!FV)return;fBusy=true;const F=FV;drawFood();let web=false;try{const lim=await smp.limits?.().catch(()=>null);web=!!lim?.webSearch}catch(_){}
+  try{const d=await smp.json(foodPrompt(F.label),Object.assign({modelTier:'default',cache:false,onText:({text})=>{const p=$('fProg');if(p)p.textContent='Yazılıyor… '+Math.min(99,Math.round(text.length/50))+'%'}},web?{webSearch:true}:{}));
+    if(!d||typeof d!=='object'||(!arr(d.restoran).length&&!arr(d.yemek).length))throw{code:'invalid_json'};PF()[F.key]={at:today(),d};savePrefs();toast('Hazır')}
+  catch(e){if(e?.code==='not_granted')smp=null;else toast(e?.code==='rate_limited'?'Şu an çok istek var, biraz sonra dene':'Hazırlanamadı, tekrar dene')}
+  fBusy=false;if(FV&&FV.key===F.key)drawFood()}
+
 /* backup file */
 let bakBlob=null;
 function photoIds(){const s=new Set();S.trips.forEach(t=>{if(t.cover)s.add(t.cover);(t.gal||[]).forEach(x=>s.add(x));Object.values(t.dayph||{}).flat().forEach(x=>s.add(x));(t.docs||[]).forEach(x=>s.add(x.ph));t.places.forEach(p=>(p.ph||[]).forEach(x=>s.add(x)))});S.mems.forEach(m=>(m.ph||[]).forEach(x=>s.add(x)));return[...s]}
@@ -832,7 +875,7 @@ async function bakLoad(j){if(!j||!Array.isArray(j.trips))throw 0;const ph=j.phot
   const d=JSON.parse(txt);
   d.trips.forEach(x=>{x.places=x.places||[];x.places.forEach(p=>p.ph=p.ph||[]);const o=S.trips.findIndex(y=>y.id===x.id);o>=0?S.trips[o]=x:S.trips.push(x);saveTrip(x)});
   d.mems.forEach(x=>{const o=S.mems.findIndex(y=>y.id===x.id);o>=0?S.mems[o]=x:S.mems.push(x);saveMem(x)});
-  if(j.prefs){S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[],cities:{}},j.prefs,{rr:1});savePrefs()}
+  if(j.prefs){S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[],cities:{},food:{}},j.prefs,{rr:1});savePrefs()}
   if(d.trips.length){S.trips=S.trips.filter(x=>!x.sample);S.cur=d.trips[0].id}saveLocal();
   toast(`Yedek yüklendi: ${d.trips.length} gezi, ${d.mems.length} kayıt`+(miss?`, ${miss} fotoğraf aktarılamadı`:''));render()}
 /* memory editor */
@@ -901,7 +944,7 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'imp':try{const j=JSON.parse($('imp').value);if(!Array.isArray(j.trips))throw 0;
     j.trips.forEach(x=>{const o=S.trips.findIndex(y=>y.id===x.id);o>=0?S.trips[o]=x:S.trips.push(x);saveTrip(x)});
     (j.mems||[]).forEach(x=>{const o=S.mems.findIndex(y=>y.id===x.id);o>=0?S.mems[o]=x:S.mems.push(x);saveMem(x)});
-    if(j.prefs){S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[],cities:{}},j.prefs);savePrefs()}
+    if(j.prefs){S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[],cities:{},food:{}},j.prefs);savePrefs()}
     S.trips=S.trips.filter(x=>!x.sample||S.trips.length===1);S.cur=j.trips[0]?.id||S.cur;toast('Yedek yüklendi');render()}catch(_){toast('Bu metin geçerli bir yedek değil')}return;
   case'tripNew':tripOpen(null);return;
   case'tripEdit':tripOpen(t);return;
@@ -944,8 +987,22 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'ctyVis':{const c=b.dataset.c,a=PV(),j=a.indexOf(c);j>=0?a.splice(j,1):(a.push(c),S.prefs.want=PW().filter(x=>x!==c));savePrefs();ctyView(c);render();toast(j>=0?'İşaret kaldırıldı':cname(c)+' gittiğin ülkelere eklendi');return}
   case'ctyWant':{const c=b.dataset.c,a=PW(),j=a.indexOf(c);j>=0?a.splice(j,1):a.push(c);savePrefs();ctyView(c);render();return}
   case'cityQuick':{const c=b.dataset.c,n=b.dataset.v,p=PC();p[c]=[...new Set([...(p[c]||[]),n])];S.prefs.want=PW().filter(x=>x!==c);savePrefs();ctyView(c);render();toast(n+' eklendi');return}
-  case'cityDel':{const c=b.dataset.c,p=PC();p[c]=(p[c]||[]).filter(x=>x!==b.dataset.v);savePrefs();ctyView(c);render();return}
-  case'cityMem':{const c=b.dataset.c;$('viewDlg').close();memOpen(null,{cc:c,city:b.dataset.v+', '+cname(c),type:'Şehir'});return}
+  case'cityDel':{const c=b.dataset.c,old=b.dataset.v,p=PC();const cms=S.mems.filter(m=>memCC(m)===c&&norm(cityOf(m))===norm(old));
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sil?';b.style.color='var(--bad)';b.style.fontSize='14px';return}
+    p[c]=(p[c]||[]).filter(x=>norm(x)!==norm(old));cms.forEach(m=>{S.mems=S.mems.filter(x=>x.id!==m.id);cols.mems?.doc(m.id).delete().catch(()=>{});delAssets(m.ph||[])});saveLocal();savePrefs();ctyView(c);render();toast(old+' kaldırıldı');return}
+  case'cityEdit':{const c=b.dataset.c,old=b.dataset.v;openEdit('Şehri düzenle',[{k:'n',l:'Şehir adı',v:old,req:1}],d=>{const nn=tcase(d.n.trim());if(!nn)return;const p=PC();
+    p[c]=[...new Set((p[c]||[]).map(x=>norm(x)===norm(old)?nn:x))];
+    S.mems.forEach(m=>{if(memCC(m)===c&&norm(cityOf(m))===norm(old)){if(norm(m.n)===norm(old))m.n=nn;m.city=nn+', '+cname(c);saveMem(m)}});
+    savePrefs();setTimeout(()=>ctyView(c),0)});return}
+  case'cityMem':{const c=b.dataset.c;$('viewDlg').close();memOpen(null,{cc:c,city:b.dataset.v+', '+cname(c),type:'Tarihi yer'});return}
+  case'foodCity':openFood(b.dataset.c+'|'+norm(b.dataset.v),b.dataset.v+', '+cname(b.dataset.c),b.dataset.c);return;
+  case'foodCty':openFood(b.dataset.c,cname(b.dataset.c),b.dataset.c);return;
+  case'fBack':{const c=FV?.cc;FV=null;if(c)ctyView(c);return}
+  case'fGen':fGen();return;
+  case'fCopy':navigator.clipboard?.writeText(foodPrompt(FV.label)).then(()=>toast('İstem kopyalandı; Claude’a yapıştır'),()=>toast('Kopyalanamadı'));return;
+  case'fPaste':{const v=$('fPaste')?.value||'';try{const a=v.indexOf('{'),z=v.lastIndexOf('}'),d=JSON.parse(v.slice(a,z+1));if(!arr(d.restoran).length&&!arr(d.yemek).length)throw 0;PF()[FV.key]={at:today(),d};savePrefs();drawFood();toast('Kaydedildi')}catch(_){toast('Cevap okunamadı; tamamını yapıştır')}return}
+  case'memEditQ':{const m=S.mems.find(x=>x.id===i);$('viewDlg').close();if(m)memOpen(m);return}
+  case'cityRate':{const c=b.dataset.c;$('viewDlg').close();memOpen(null,{cc:c,n:b.dataset.v,city:b.dataset.v+', '+cname(c),type:'Şehir'});return}
   case'bakPrep':bakPrep();return;
   case'bakSave':bakSave();return;
   case'bakOpen':$('bakFile').value='';$('bakFile').click();return;
@@ -959,7 +1016,7 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'memDel':{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Silinsin mi? Tekrar dokun';return}
     const m=S.mems.find(x=>x.id===i);S.mems=S.mems.filter(x=>x.id!==i);cols.mems?.doc(i).delete().catch(()=>{});saveLocal();
     const used=new Set([...S.mems.flatMap(x=>x.ph||[]),...S.trips.flatMap(x=>[x.cover,...x.places.flatMap(p=>p.ph||[])])]);delAssets((m?.ph||[]).filter(id=>!used.has(id)));
-    $('viewDlg').close();toast('Kayıt silindi');render();return}
+    if(b.dataset.c2){ctyView(b.dataset.c2)}else $('viewDlg').close();toast('Kayıt silindi');render();return}
   case'vPh':{const m=S.mems.find(x=>x.id===b.dataset.m);if(m)openLB(m.ph,+b.dataset.v);return}
   case'memCancel':memClose(false);return;
   case'mStar':{const v=+b.dataset.v;E.m.r=E.m.r===v?0:v;memDraw();return}
@@ -1043,7 +1100,7 @@ if(!CL){assets={upload:async b=>{const id='p'+uid()+uid();await idb.put(id,b);pu
   const base='data/users/'+id;cols.trips=db.collection(base);cols.mems=db.collection(base+'/lists/mems');cols.prefs=db.collection(base+'/lists/prefs');
   sync('trips',cols.trips,()=>S.trips,v=>{S.trips=v.length?v:[sample()];if(!S.trips.some(t=>t.id===S.cur))S.cur=S.trips[0].id;S.trips.forEach(t=>t.places.forEach(p=>p.ph=p.ph||[]))});
   sync('mems',cols.mems,()=>S.mems,v=>{S.mems=v});
-  sync('prefs',cols.prefs,()=>S.prefs.id?[S.prefs]:((S.prefs.fav.length||S.prefs.custom.length||PV().length||PW().length||Object.keys(PC()).length)?[Object.assign(S.prefs,{id:'p'})]:[]),v=>{if(v[0])S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[],cities:{}},v[0])});
+  sync('prefs',cols.prefs,()=>S.prefs.id?[S.prefs]:((S.prefs.fav.length||S.prefs.custom.length||PV().length||PW().length||Object.keys(PC()).length)?[Object.assign(S.prefs,{id:'p'})]:[]),v=>{if(v[0])S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[],cities:{},food:{}},v[0])});
  }catch(_){}})();
 }
 </script>
