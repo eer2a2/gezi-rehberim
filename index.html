@@ -171,6 +171,11 @@ label.f{display:block;margin-bottom:10px}label.f>span{display:block;font-size:13
 .fr .fx.ph{width:58px}.fr .fx.ph img{width:58px;height:58px;border-radius:12px;object-fit:cover;display:block}
 .fr .ds2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fr .ds2 .lnk{min-height:26px;font-size:13px;color:var(--mut);text-decoration:underline}
 .tci.wph{background-size:cover;background-position:center}
+.ci summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;min-height:30px}
+.cir{display:grid;grid-template-columns:28px 64px minmax(0,1fr);gap:6px;padding:7px 0;border-top:1px solid var(--line);font-size:15px;align-items:start}.cir:first-of-type{border-top:0}.cir>b{font-size:14px;color:var(--mut)}
+.wx{display:inline-block;margin-left:6px;font-size:13px;font-weight:700;background:#e8f1fb;color:#1c4e80;border-radius:99px;padding:2px 9px;vertical-align:2px}.wx.old{background:var(--br2);color:var(--mut)}
+:root[data-theme=dark] .wx{background:#16283a;color:#a9cdf2}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .wx{background:#16283a;color:#a9cdf2}}
+.wxs{background:linear-gradient(135deg,#e8f1fb,var(--card))}:root[data-theme=dark] .wxs{background:var(--card)}
 .srch{position:relative;margin-bottom:10px}.srch svg{position:absolute;left:12px;top:13px;color:var(--mut)}.srch input{padding-left:40px}
 </style>
 
@@ -201,7 +206,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <div class="db">
   <label class="f"><span>Nereye? (şehir, ülke) <b id="fFlag" class="fe"></b></span><input id="fName" required placeholder="Örn. Roma, İtalya"></label>
   <div class="row"><label class="f"><span>Gidiş</span><input id="fStart" type="date"></label><label class="f"><span>Dönüş</span><input id="fEnd" type="date"></label></div>
-  <div class="row"><label class="f"><span>Para birimi</span><input id="fCur" placeholder="EUR" maxlength="4"></label><label class="f"><span>1 birim kaç TL?</span><input id="fRate" type="number" step="0.01" inputmode="decimal"></label></div>
+  <div class="row"><label class="f"><span>Para birimi</span><input id="fCur" placeholder="EUR" maxlength="4"></label><label class="f"><span>1 birim kaç TL? <small class="sm">boş bırakırsan internetten gelir</small></span><input id="fRate" type="number" step="0.01" inputmode="decimal"></label></div>
   <p class="sm" style="margin:-4px 0 10px">Tarih belli değilse boş bırak; plan “fikir” olarak saklanır.</p>
   <label class="f"><span>Toplam bütçe (TL)</span><input id="fBud" type="number" inputmode="decimal"></label>
   <div class="row"><label class="f"><span>Gidiş uçuşu (tarih, saat)</span><input id="fDep" type="datetime-local"></label><label class="f"><span>Dönüş uçuşu</span><input id="fRet" type="datetime-local"></label></div>
@@ -243,7 +248,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='21.12 · 5';
+const CL=!!(window.claude&&window.claude.use);const VER='21.12 · 6';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -489,12 +494,12 @@ function daySug(t,k,i){const city=dayCity(t,i),key=fkey(city),g=key&&PF()[key];
 function vPlan(t){const days=dayList(t);t.notes=t.notes||{};t.dayph=t.dayph||{};
   const top=`<div class="row" style="margin-bottom:12px;flex-wrap:nowrap"><button class="g" data-a="plList" style="flex:0 0 auto">‹ Planlarım</button><div class="seg" style="margin:0;flex:1">${[['prog','Program'],['food','🍽 Ne yenir']].map(([k,l])=>`<button data-a="psub" data-c="${k}" class="${S.ps===k?'on':''}">${l}</button>`).join('')}</div></div>`;
   if(S.ps==='food')return top+vTripFood(t);
-  return top+alerts(t)+vStops(t)+`<div class="row" style="margin-bottom:12px"><button class="g" data-a="journal">${ic('gez')} Anı defteri</button><button class="g" data-a="cal">${ic('plan')} Takvime ekle</button></div><div class="sh"><h2>Gün gün plan</h2>${t.sample?'<span class="badge">örnek</span>':''}</div>`+days.map((k,i)=>{const L=(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99'));
+  return top+alerts(t)+wxSummary(t)+ciCard(cc(stopsOf(t)[0].c))+vStops(t)+`<div class="row" style="margin-bottom:12px"><button class="g" data-a="share">${ic('share')} Paylaş</button>${CL?'':'<button class="g" data-a="sharePdf">PDF / Yazdır</button>'}<button class="g" data-a="journal">${ic('gez')} Anı defteri</button><button class="g" data-a="cal">${ic('plan')} Takvime ekle</button></div><div class="sh"><h2>Gün gün plan</h2>${t.sample?'<span class="badge">örnek</span>':''}</div>`+days.map((k,i)=>{const L=(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99'));
     const city=dayCity(t,i),multi=(t.stops||[]).length>1;
-    return `<div class="card"${k===today()?' style="border-color:var(--ac);border-width:2px"':''}><h3>${i+1}. gün${t.start?` <span class="sm" style="font-weight:500">· ${esc(dayLbl(k))}</span>`:''}${multi?` <span class="cty">${flag(cc(city))} ${esc(city.split(',')[0])}</span>`:''}</h3>`+
+    return `<div class="card"${k===today()?' style="border-color:var(--ac);border-width:2px"':''}><h3>${i+1}. gün${t.start?` <span class="sm" style="font-weight:500">· ${esc(dayLbl(k))}</span>`:''}${multi?` <span class="cty">${flag(cc(city))} ${esc(city.split(',')[0])}</span>`:''}${wxChip(t,k,i)}</h3>`+
     (L.length?L.map(x=>`<div class="it${x.d?' done':''}"><input type="checkbox" data-a="pTog" data-k="${k}" data-i="${esc(x.id)}"${x.d?' checked':''} aria-label="Yapıldı"><span class="tm">${esc(x.tm||'')}</span><span class="tx" data-a="pEdit" data-k="${k}" data-i="${esc(x.id)}" style="cursor:pointer">${esc(x.t)}</span><button class="x" data-a="pDel" data-k="${k}" data-i="${esc(x.id)}" aria-label="Sil">×</button></div>`).join(''):'<div class="empty">Henüz plan yok.</div>')+
     `<form class="row" data-f="pAdd" data-k="${k}" style="margin-top:8px"><input name="tm" type="time" style="flex:0 0 112px" aria-label="Saat"><input name="t" placeholder="Ne yapacaksın?" required aria-label="Plan"><button>Ekle</button></form>
-    ${daySug(t,k,i)}
+    ${dayRoute(t,k,i)}${daySug(t,k,i)}
     <details class="dn"${t.notes[k]||(t.dayph[k]||[]).length?' open':''}><summary>Günün notu ve fotoğrafları</summary><textarea data-dn="${k}" rows="3" placeholder="Bugün neler oldu? Aklında kalanlar…" aria-label="Günün notu">${esc(t.notes[k]||'')}</textarea>
     ${assets?`<div class="thumbs">${(t.dayph[k]||[]).map((id,j)=>`<img src="${IMG(id)}" alt="" data-a="dPhV" data-k="${k}" data-v="${j}">`).join('')}<button type="button" class="add" data-a="dPh" data-k="${k}" aria-label="Fotoğraf ekle">${ic('plus')}</button></div>`:''}</details></div>`}).join('')+(t.start?'':`<div class="row"><button class="g" data-a="dayAdd">${ic('plus')} Gün ekle</button>${days.length>1?'<button class="g" data-a="dayRm">Son günü çıkar</button>':''}</div><p class="sm">Tarih belli olunca düzenle (kalem) ile tarihleri gir; planların aynı sırayla günlere yerleşir.</p>`)}
 
@@ -631,7 +636,7 @@ function vPara(t){const sp=t.exp.reduce((x,y)=>x+(+y.a||0),0),tl=sp*t.rate,pc=t.
   ${vSplit(t)}
   ${by.length?`<div class="card"><h3>Kategoriye göre</h3>${by.map(([c,v])=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${c}</span><span class="sm">${money(v)} ${esc(t.cur)} · ${money(v*t.rate,0)} ₺</span></div><div class="bar"><i style="width:${v/by[0][1]*100}%"></i></div></div>`).join('')}</div>`:''}
   <div class="card"><h3>Tüm harcamalar</h3>${t.exp.length?t.exp.slice().reverse().map(x=>`<div class="it"><div class="tx" data-a="eEdit" data-i="${esc(x.id)}" style="cursor:pointer"><b>${money(x.a)} ${esc(t.cur)}</b> <span class="sm">· ${money(x.a*t.rate,0)} ₺ · ${esc(x.c)}</span><div class="sm">${x.by&&(t.people||[]).length>1?esc(x.by)+' ödedi · ':''}${esc(x.no||'')} ${esc(x.dt?dayLbl(x.dt):'')}</div></div><button class="x" data-a="eDel" data-i="${esc(x.id)}" aria-label="Sil">×</button></div>`).join(''):'<div class="empty">Henüz harcama yok.</div>'}</div>
-  <div class="card"><h3>Hızlı çevirici</h3><div class="row"><input id="cvA" type="number" inputmode="decimal" placeholder="${esc(t.cur)}" aria-label="${esc(t.cur)} tutar"><input id="cvB" type="number" inputmode="decimal" placeholder="TL" aria-label="TL tutar"></div><label class="row" style="margin-top:10px;flex-wrap:nowrap;align-items:center"><span style="flex:0 0 auto;font-weight:600">1 ${esc(t.cur)} =</span><input id="rateIn" type="number" step="0.01" inputmode="decimal" value="${t.rate||''}" style="flex:1" aria-label="Kur"><span style="flex:0 0 auto;font-weight:600">₺</span></label><div class="sm" style="margin-top:6px">Kuru değiştirince tüm harcamalar ve bütçe yeni kura göre hesaplanır.</div></div>`}
+  <div class="card"><h3>Hızlı çevirici</h3><div class="row"><input id="cvA" type="number" inputmode="decimal" placeholder="${esc(t.cur)}" aria-label="${esc(t.cur)} tutar"><input id="cvB" type="number" inputmode="decimal" placeholder="TL" aria-label="TL tutar"></div><label class="row" style="margin-top:10px;flex-wrap:nowrap;align-items:center"><span style="flex:0 0 auto;font-weight:600">1 ${esc(t.cur)} =</span><input id="rateIn" type="number" step="0.01" inputmode="decimal" value="${t.rate||''}" style="flex:1" aria-label="Kur"><span style="flex:0 0 auto;font-weight:600">₺</span></label>${CL?'':`<div class="row" style="margin-top:8px"><button class="g" data-a="rateGet">Güncel kuru getir</button>${t.rateAt?`<span class="sm">Son güncelleme: ${esc(dateLbl(t.rateAt))}</span>`:''}</div>`}<div class="sm" style="margin-top:6px">Kuru değiştirince tüm harcamalar ve bütçe yeni kura göre hesaplanır.</div></div>`}
 
 
 const DTYPES=['Pasaport','Vize','Uçak bileti','Otel','Sigorta','Kimlik / ehliyet','Diğer'];
@@ -887,7 +892,7 @@ function ctyView(c){const v=visited(),ms=c.length===2?[...v.entries()].filter(([
   const locked=ms.length>0||S.trips.some(t=>!t.sample&&t.end<today()&&cc(t.name)===c),stt=vis?'git':(want||planned().has(c))?'iste':'yok';
   $('viewBody').innerHTML=`<div class="dh"><h2><span class="fe">${flag(c)}</span> ${esc(cname(c))}</h2><button class="x" data-close="viewDlg" aria-label="Kapat">×</button></div><div class="db">
   <div class="seg st">${[['git','Gittim'],['iste','Gitmek istiyorum'],['yok','Hiçbiri']].map(([k,l])=>`<button data-a="ctySt" data-c="${c}" data-v="${k}" class="${stt===k?'on':''}"${locked&&k!=='git'?' disabled':''}>${l}</button>`).join('')}</div>
-  ${locked?'<p class="sm" style="margin:-6px 0 12px">Bu ülkede gezi kayıtların olduğu için “Gittim” olarak duruyor.</p>':''}
+  ${locked?'<p class="sm" style="margin:-6px 0 12px">Bu ülkede gezi kayıtların olduğu için “Gittim” olarak duruyor.</p>':''}${ciCard(c)}
   ${vis?`<div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${nc}</div><div class="sm">şehir</div></div><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${realPl.length}</div><div class="sm">yer</div></div><div class="card" style="padding:10px"><div class="big" style="font-size:22px">${ph}</div><div class="sm">fotoğraf</div></div></div>`:''}
   ${[...by.entries()].map(([city,L0])=>{const CMs=L0.filter(m=>isCM(m,city)),L=L0.filter(m=>!isCM(m,city)),cm=CMs[0],cph=CMs.flatMap(m=>m.ph||[]);return `<div class="card"><div class="sh" style="margin:0 0 4px"><h3 style="margin:0;flex:1">${esc(city)}${cm?.r?` <span style="font-size:15px">${stars(cm.r)}</span>`:''}${L.length?` <span class="sm" style="font-weight:500">· ${L.length} yer</span>`:''}</h3>${city!=='Şehir belirtilmemiş'?`<button class="x" data-a="cityEdit" data-c="${c}" data-v="${esc(city)}" aria-label="Şehri düzenle" style="min-height:32px;font-size:16px">${ic('pen','style="width:18px;height:18px"')}</button>${L.length?'':`<button class="x" data-a="cityDel" data-c="${c}" data-v="${esc(city)}" aria-label="Şehri kaldır" style="min-height:32px">×</button>`}`:''}</div>
     ${cm?`<button class="cr" data-a="memView" data-i="${esc(cm.id)}" style="border-top:0">${cph.length?`<img src="${IMG(cph[0])}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none">`:`<span class="cov2">${ini(city)}</span>`}<span class="tx"><b>Şehir notum</b><span class="sm">${cph.length?cph.length+' fotoğraf · ':''}${esc((cm.note||'').slice(0,60)||'Yorum yok')}</span></span><span style="color:var(--mut)">›</span></button>`:''}
@@ -969,6 +974,132 @@ async function fGen(){if(!smp||fBusy||!FV)return;fBusy=true;const F=FV;F.inline?
     const d=parseFood(r.text);if(!d)throw{code:'invalid_json'};if(r.sources?.length)d.kaynaklar=r.sources.map(x=>({baslik:x.title,url:x.url}));PF()[F.key]={at:today(),d};savePrefs();toast('Hazır')}
   catch(e){if(e?.code==='not_granted')smp=null;else toast(e?.code==='rate_limited'?'Şu an çok istek var, biraz sonra dene':'Hazırlanamadı, tekrar dene')}
   fBusy=false;if(F.inline)render();else if(FV&&FV.key===F.key)drawFood()}
+
+
+/* ===== country info, weather, rates, routes, share ===== */
+// code: tz | plugs | currency | emergency | tip | drive(L/R)
+const CI=Object.fromEntries(`TR:Europe/Istanbul|F|TRY|112|Zorunlu değil; restoranda %5-10 bırakılır.|R
+IT:Europe/Rome|F,L|EUR|112|Zorunlu değil; hesapta "coperto" (kuver) olabilir.|R
+FR:Europe/Paris|E|EUR|112|Servis dahildir; birkaç euro bırakmak nezakettir.|R
+ES:Europe/Madrid|F|EUR|112|Zorunlu değil; memnunsan %5-10.|R
+DE:Europe/Berlin|F|EUR|112|Hesabı yuvarlamak (%5-10) yaygındır.|R
+GB:Europe/London|G|GBP|999 / 112|Servis ücreti yoksa %10-12,5 bırakılır.|L
+GB-ENG:Europe/London|G|GBP|999 / 112|Servis ücreti yoksa %10-12,5 bırakılır.|L
+GB-SCT:Europe/London|G|GBP|999 / 112|Servis ücreti yoksa %10-12,5 bırakılır.|L
+GB-WLS:Europe/London|G|GBP|999 / 112|Servis ücreti yoksa %10-12,5 bırakılır.|L
+GB-NIR:Europe/London|G|GBP|999 / 112|Servis ücreti yoksa %10-12,5 bırakılır.|L
+NL:Europe/Amsterdam|F|EUR|112|Zorunlu değil; %5-10 bırakılabilir.|R
+BE:Europe/Brussels|E|EUR|112|Servis dahildir; küçük bozukluk yeterli.|R
+CH:Europe/Zurich|J|CHF|112|Servis dahildir; yuvarlamak yeterli.|R
+AT:Europe/Vienna|F|EUR|112|Hesabı yuvarlamak (%5-10) yaygındır.|R
+PT:Europe/Lisbon|F|EUR|112|Zorunlu değil; %5-10 bırakılabilir.|R
+GR:Europe/Athens|F|EUR|112|Zorunlu değil; %5-10 bırakılabilir.|R
+CZ:Europe/Prague|E|CZK|112|Hesabı yuvarlamak (%10) yaygındır.|R
+HU:Europe/Budapest|F|HUF|112|%10 civarı beklenir; hesapta servis var mı bak.|R
+PL:Europe/Warsaw|E|PLN|112|%10 civarı bırakılır.|R
+HR:Europe/Zagreb|F|EUR|112|Zorunlu değil; %10 bırakılabilir.|R
+SI:Europe/Ljubljana|F|EUR|112|Zorunlu değil; yuvarlamak yeterli.|R
+SK:Europe/Bratislava|E|EUR|112|Yuvarlamak ya da %5-10.|R
+RO:Europe/Bucharest|F|RON|112|%10 civarı bırakılır.|R
+BG:Europe/Sofia|F|BGN|112|%10 civarı bırakılır.|R
+RS:Europe/Belgrade|F|RSD|112|%10 civarı bırakılır.|R
+BA:Europe/Sarajevo|F|BAM|112|Yuvarlamak ya da %10.|R
+ME:Europe/Podgorica|F|EUR|112|Zorunlu değil; %10 bırakılabilir.|R
+MK:Europe/Skopje|F|MKD|112|Yuvarlamak ya da %10.|R
+AL:Europe/Tirane|F|ALL|112|Zorunlu değil; %10 bırakılabilir.|R
+GE:Asia/Tbilisi|F|GEL|112|Hesaba genelde %10 servis eklenir.|R
+AZ:Asia/Baku|F|AZN|112|%10 civarı bırakılır.|R
+AM:Asia/Yerevan|F|AMD|911 / 112|Hesaba servis eklenebilir; yoksa %10.|R
+UA:Europe/Kyiv|F|UAH|112|%10 civarı bırakılır.|R
+RU:Europe/Moscow|F|RUB|112|%10 civarı bırakılır.|R
+DK:Europe/Copenhagen|F,K|DKK|112|Servis dahildir; yuvarlamak yeterli.|R
+SE:Europe/Stockholm|F|SEK|112|Servis dahildir; yuvarlamak yeterli.|R
+NO:Europe/Oslo|F|NOK|112|Servis dahildir; yuvarlamak yeterli.|R
+FI:Europe/Helsinki|F|EUR|112|Beklenmez; servis dahildir.|R
+IS:Atlantic/Reykjavik|F|ISK|112|Beklenmez; servis dahildir.|R
+IE:Europe/Dublin|G|EUR|112 / 999|Servis ücreti yoksa %10-12,5.|L
+LU:Europe/Luxembourg|F|EUR|112|Servis dahildir; yuvarlamak yeterli.|R
+MT:Europe/Malta|G|EUR|112|%5-10 bırakılabilir.|L
+CY:Asia/Nicosia|G|EUR|112|%10 civarı bırakılır.|L
+EE:Europe/Tallinn|F|EUR|112|Zorunlu değil; %5-10.|R
+LV:Europe/Riga|F|EUR|112|Zorunlu değil; %10 bırakılabilir.|R
+LT:Europe/Vilnius|F|EUR|112|Zorunlu değil; %10 bırakılabilir.|R
+US:America/New_York|A,B|USD|911|Restoranda %15-20 bahşiş beklenir.|R
+CA:America/Toronto|A,B|CAD|911|Restoranda %15-20 bahşiş beklenir.|R
+MX:America/Mexico_City|A,B|MXN|911|%10-15 bırakılır.|R
+BR:America/Sao_Paulo|N|BRL|190 polis / 192 ambulans|Hesaba genelde %10 servis eklenir.|R
+AR:America/Argentina/Buenos_Aires|I|ARS|911|%10 civarı bırakılır.|R
+EG:Africa/Cairo|C,F|EGP|122 polis / 123 ambulans|Bahşiş yaygındır, %10 civarı.|R
+MA:Africa/Casablanca|C,E|MAD|19 polis / 15 ambulans|%10 civarı bırakılır.|R
+TN:Africa/Tunis|C,E|TND|197 polis / 190 ambulans|%10 civarı bırakılır.|R
+AE:Asia/Dubai|G|AED|999 polis / 998 ambulans|Servis yoksa %10-15.|R
+QA:Asia/Qatar|G|QAR|999|Servis yoksa %10.|R
+SA:Asia/Riyadh|G|SAR|911|%10 civarı bırakılır.|R
+JO:Asia/Amman|G,C,F|JOD|911|%10 civarı bırakılır.|R
+JP:Asia/Tokyo|A,B|JPY|110 polis / 119 ambulans|Bahşiş verilmez, kaba bile sayılabilir.|L
+CN:Asia/Shanghai|A,C,I|CNY|110 polis / 120 ambulans|Bahşiş beklenmez.|R
+KR:Asia/Seoul|F|KRW|112 polis / 119 ambulans|Bahşiş beklenmez.|R
+TH:Asia/Bangkok|A,B,C,O|THB|191 polis / 1669 ambulans|Küçük bahşiş yaygındır.|L
+VN:Asia/Ho_Chi_Minh|A,C|VND|113 polis / 115 ambulans|Zorunlu değil; küçük bahşiş hoş karşılanır.|R
+ID:Asia/Makassar|F|IDR|112|Servis yoksa %5-10.|L
+MY:Asia/Kuala_Lumpur|G|MYR|999|Servis dahildir; zorunlu değil.|L
+SG:Asia/Singapore|G|SGD|999 polis / 995 ambulans|Servis dahildir; beklenmez.|L
+IN:Asia/Kolkata|C,D,M|INR|112|%10 civarı bırakılır.|L
+MV:Indian/Maldives|G,D|USD|119 polis / 102 ambulans|Servis dahildir.|L
+AU:Australia/Sydney|I|AUD|000|Beklenmez; memnunsan %10.|L
+NZ:Pacific/Auckland|I|NZD|111|Beklenmez.|L
+UZ:Asia/Tashkent|C,F|UZS|102 polis / 103 ambulans|%10 civarı bırakılır.|R
+KZ:Asia/Almaty|C,F|KZT|112|%10 civarı bırakılır.|R`.split('\n').map(l=>{const[c,r]=[l.slice(0,l.indexOf(':')),l.slice(l.indexOf(':')+1)];const[tz,pl,cu,em,tip,dr]=r.split('|');return[c,{tz,pl,cu,em,tip,dr}]}));
+const ciOf=c=>CI[c]||CI[base2(c)]||null;
+function tzOffH(tz){try{const n=new Date(),f=z=>new Date(n.toLocaleString('en-US',{timeZone:z}));return Math.round((f(tz)-f('Europe/Istanbul'))/36e5*2)/2}catch(_){return null}}
+function ciCard(c){const x=ciOf(c);if(!x)return'';const off=tzOffH(x.tz),now=(()=>{try{return new Date().toLocaleTimeString('tr-TR',{timeZone:x.tz,hour:'2-digit',minute:'2-digit'})}catch(_){return''}})();
+  const ad=!/[EF]/.test(x.pl);const R=[['🕒','Saat',`${now?'Şu an '+now:''}${off===null?'':off===0?' · Türkiye ile aynı':` · Türkiye’den ${Math.abs(off)} saat ${off<0?'geri':'ileri'}`}`],
+   ['🔌','Priz',`Tip ${x.pl.replace(/,/g,', ')} · ${ad?'<b>Adaptör gerekir</b>':'Türkiye fişleri uyar'}${/^(US|CA|MX|JP)$/.test(c)?' · 110 V':''}`],
+   ['💶','Para',`${x.cu}${x.cu==='EUR'?' (Euro)':x.cu==='GBP'?' (Sterlin)':x.cu==='USD'?' (Dolar)':''}`],
+   ['🚨','Acil',x.em],['💁','Bahşiş',x.tip],['🚗','Trafik',x.dr==='L'?'<b>Soldan</b> akar; karşıdan karşıya geçerken önce sağa bak':'Sağdan akar']];
+  return `<details class="card ci"><summary><b>${flag(c)} ${esc(cname(c))} bilgi kartı</b> <span class="sm">saat, priz, para, acil numara</span></summary>${R.map(([e,l,v])=>`<div class="cir"><span>${e}</span><b>${l}</b><span>${v}</span></div>`).join('')}<p class="sm" style="margin:8px 0 0">Acil numaralar ve priz bilgisini gitmeden resmi kaynaktan teyit et.</p></details>`}
+// ---- weather (standalone only, Open-Meteo)
+const WXK='gezi-wx-v1';let WX={};try{WX=JSON.parse(localStorage.getItem(WXK)||'{}')}catch(_){}
+const wxsave=()=>{try{localStorage.setItem(WXK,JSON.stringify(WX))}catch(_){}};const wxinf={};
+const wxEm=c=>c==null?'':c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=67?'🌧️':c<=77?'❄️':c<=82?'🌦️':c<=86?'🌨️':'⛈️';
+function geo(city){const k='g:'+norm(city);if(WX[k])return Promise.resolve(WX[k]);if(wxinf[k])return wxinf[k];
+  const c0=city.split(',')[0].trim(),code=base2(cc(city));
+  return wxinf[k]=fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(c0)}&count=5&language=tr`).then(r=>r.json()).then(j=>{const L=j?.results||[];const x=L.find(r=>!code||r.country_code===code)||L[0];if(!x)return null;const v={la:+x.latitude.toFixed(3),lo:+x.longitude.toFixed(3)};WX[k]=v;wxsave();return v}).catch(()=>null).finally(()=>{delete wxinf[k]})}
+function wxTrip(t){if(CL||!t.start)return Promise.resolve(null);const D=dayList(t);const daysTo=(pd(t.start)-pd(today()))/864e5,end=(pd(t.end)-pd(today()))/864e5;
+  const cities=[...new Set(D.map((k,i)=>dayCity(t,i)))];
+  return Promise.all(cities.map(c=>geo(c).then(g=>{if(!g)return null;const fc=end>=0&&daysTo<=15;let s0=t.start,e0=t.end,url;
+      if(fc){const st=t.start<today()?today():t.start;const lim=ymd(new Date(pd(today()).getTime()+15*864e5));e0=t.end>lim?lim:t.end;s0=st;url=`https://api.open-meteo.com/v1/forecast?latitude=${g.la}&longitude=${g.lo}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&start_date=${s0}&end_date=${e0}`}
+      else{const y=String(pd(t.start).getFullYear()-1),py=d=>y+d.slice(4);if(daysTo<0&&end<0)return null;url=`https://archive-api.open-meteo.com/v1/archive?latitude=${g.la}&longitude=${g.lo}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&start_date=${py(t.start)}&end_date=${py(t.end)}`}
+      const k='w:'+url;const c0=WX[k];if(c0&&Date.now()-c0.at<3*36e5)return{c,fc,d:c0.d};
+      return fetch(url).then(r=>r.json()).then(j=>{const d=j?.daily;if(!d?.time)return null;WX[k]={at:Date.now(),d};wxsave();return{c,fc,d}}).catch(()=>null)}))).then(L=>{const out={};L.filter(Boolean).forEach(x=>{x.d.time.forEach((tm,i)=>{const key=x.fc?tm:String(pd(t.start).getFullYear())+tm.slice(4);out[x.c+'|'+key]={fc:x.fc,code:x.d.weather_code?.[i],mx:x.d.temperature_2m_max?.[i],mn:x.d.temperature_2m_min?.[i],pp:x.d.precipitation_probability_max?.[i],ps:x.d.precipitation_sum?.[i]}})});return out})}
+let WXT={id:null,data:null,busy:false};
+function wxFor(t){if(CL||!t.start)return null;if(WXT.id!==t.id){WXT={id:t.id,data:null,busy:true};wxTrip(t).then(d=>{if(WXT.id===t.id){WXT.data=d||{};WXT.busy=false;if(S.tab==='plan'&&S.pv===t.id&&S.ps==='prog')render()}})}return WXT.data}
+function wxChip(t,k,i){const W=wxFor(t);if(!W)return'';const x=W[dayCity(t,i)+'|'+k];if(!x||x.mx==null)return'';
+  const rain=x.fc?(x.pp!=null?` · yağış %${x.pp}`:''):(x.ps!=null&&x.ps>0.5?` · ${Math.round(x.ps)} mm`:'');
+  return ` <span class="wx${x.fc?'':' old'}" title="${x.fc?'Hava tahmini':'Geçen yılın aynı günü'}">${wxEm(x.code)} ${Math.round(x.mn)}°/${Math.round(x.mx)}°${rain}</span>`}
+function wxSummary(t){if(CL||!t.start||t.end<today())return'';const W=wxFor(t);if(!W)return WXT.busy?'<div class="card sm">Hava durumu yükleniyor…</div>':'';const V=Object.values(W);if(!V.length)return'';
+  const fc=V.some(x=>x.fc),mn=Math.min(...V.map(x=>x.mn).filter(x=>x!=null)),mx=Math.max(...V.map(x=>x.mx).filter(x=>x!=null)),wet=V.filter(x=>(x.pp??0)>=50||(x.ps??0)>2).length;
+  const tips=[];if(mn<=8)tips.push(['Mont','Kalın mont / ceket']);if(mn<=3)tips.push(['Atkı','Atkı, bere ve eldiven']);if(wet)tips.push(['Şemsiye','Şemsiye ya da yağmurluk']);if(mx>=27)tips.push(['Güneş','Güneş kremi ve şapka']);
+  const miss=tips.filter(([,x])=>!t.pack.some(p=>norm(p.t).includes(norm(x.split(' ')[0]))));
+  return `<div class="card wxs"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>${fc?'Hava tahmini':'Geçen yıl bu günlerde'}</b><div class="sm">${Math.round(mn)}° ile ${Math.round(mx)}° arası${wet?` · ${wet} gün yağışlı`:''}${fc?'':' · gerçek tahmin gezine 16 gün kala gelir'}</div></div><span style="font-size:30px">${wet?'🌧️':mx>=24?'☀️':'⛅'}</span></div>
+  ${miss.length?`<div class="row" style="margin-top:10px"><span class="sm" style="flex:1">Valizine öneri: ${miss.map(x=>x[1]).join(', ')}</span><button class="g" data-a="wxPack" data-v="${esc(miss.map(x=>x[1]).join('|'))}">Valize ekle</button></div>`:''}</div>`}
+// ---- exchange rates (both: Claude blocks network, so standalone only)
+const CURD=Object.fromEntries(Object.entries(CI).map(([c,x])=>[c,x.cu]));
+function rateFetch(cur){if(CL)return Promise.reject();cur=(cur||'EUR').toUpperCase();if(cur==='TRY')return Promise.resolve({r:1,d:today()});
+  return fetch(`https://open.er-api.com/v6/latest/${cur}`).then(r=>r.json()).then(j=>{const r=j?.rates?.TRY;if(!r)throw 0;return{r:+r.toFixed(4),d:today()}}).catch(()=>fetch(`https://api.frankfurter.app/latest?from=${cur}&to=TRY`).then(r=>r.json()).then(j=>{const r=j?.rates?.TRY;if(!r)throw 0;return{r:+(+r).toFixed(4),d:j.date||today()}}))}
+// ---- day route
+function dayRoute(t,k,i){const city=dayCity(t,i),L=(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99')).map(x=>String(x.t).replace(/^[^\p{L}\p{N}]+/u,'').split(/ — | - |\(/)[0].trim()).filter(Boolean);
+  if(L.length<2)return'';const q=x=>encodeURIComponent(x+', '+city);const pts=L.slice(0,10);
+  const u=`https://www.google.com/maps/dir/?api=1&origin=${q(pts[0])}&destination=${q(pts[pts.length-1])}${pts.length>2?'&waypoints='+pts.slice(1,-1).map(q).join('%7C'):''}&travelmode=walking`;
+  return `<a class="lnk" href="${u}" target="_blank" rel="noopener">${ic('map')}Günün rotası</a>`}
+// ---- share plan
+function planText(t){const D=dayList(t),L=[`✈️ ${t.name}`,t.start?`${dayLbl(t.start)} – ${dayLbl(t.end)}`:'Tarih belli değil',''];
+  D.forEach((k,i)=>{const it=(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99'));L.push(`${i+1}. gün${t.start?' · '+dayLbl(k):''}${(t.stops||[]).length>1?' · '+dayCity(t,i).split(',')[0]:''}`);
+    it.length?it.forEach(x=>L.push(`  ${x.tm?x.tm+' ':'• '}${x.t}`)):L.push('  (boş)');L.push('')});
+  const pl=t.places.filter(p=>!p.d);if(pl.length){L.push('📍 Gezilecek yerler');pl.forEach(p=>L.push('  • '+p.n));L.push('')}
+  L.push('Gezi Rehberim ile hazırlandı');return L.join('\n')}
+function planPrint(t){const w=window.open('','_blank');if(!w){toast('Açılır pencereye izin ver');return}
+  const D=dayList(t);w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>${esc(t.name)}</title><style>body{font:15px/1.5 system-ui,sans-serif;color:#142021;max-width:720px;margin:32px auto;padding:0 20px}h1{margin:0;color:#0e4a46}h2{font-size:17px;margin:22px 0 6px;color:#0e4a46;border-bottom:2px solid #ff6a3d;padding-bottom:3px}.m{color:#66736f}li{margin:3px 0}b{color:#ff6a3d}</style></head><body><h1>${flag(cc(t.name))} ${esc(t.name)}</h1><div class="m">${t.start?esc(dayLbl(t.start))+' – '+esc(dayLbl(t.end)):'Tarih belli değil'}</div>${D.map((k,i)=>`<h2>${i+1}. gün${t.start?' · '+esc(dayLbl(k)):''}${(t.stops||[]).length>1?' · '+esc(dayCity(t,i).split(',')[0]):''}</h2><ul>${(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99')).map(x=>`<li>${x.tm?`<b>${esc(x.tm)}</b> `:''}${esc(x.t)}</li>`).join('')||'<li class="m">Plan yok</li>'}</ul>`).join('')}<p class="m" style="margin-top:30px">Gezi Rehberim ile hazırlandı</p><script>setTimeout(()=>print(),400)<\/script></body></html>`);w.document.close()}
 
 /* backup file */
 let bakBlob=null;
@@ -1075,6 +1206,11 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'igCap':IG.capN++;IG.cap=capLocal(t,IG.capN);$('igC').value=IG.cap;return;
   case'igAI':igAI();return;
   case'ys':S.ys=b.dataset.c;render();return;
+  case'share':{const txt=planText(t);if(!CL&&navigator.share){navigator.share({title:t.name,text:txt}).catch(()=>{})}else{navigator.clipboard?.writeText(txt).then(()=>toast('Plan metni kopyalandı; WhatsApp’a yapıştırabilirsin'),()=>toast('Kopyalanamadı'))}
+    if(!CL){setTimeout(()=>{},0)}return}
+  case'sharePdf':planPrint(t);return;
+  case'wxPack':{b.dataset.v.split('|').forEach(x=>{if(!t.pack.some(p=>norm(p.t)===norm(x)))t.pack.push({id:uid(),t:x,d:false})});toast('Valize eklendi');break}
+  case'rateGet':{b.disabled=true;b.textContent='Getiriliyor…';rateFetch(t.cur).then(({r,d})=>{t.rate=r;t.rateAt=d;saveTrip(t);render();toast(`Güncel kur: 1 ${t.cur} = ${money(r)} ₺`)}).catch(()=>{b.disabled=false;b.textContent='Güncel kuru getir';toast('Kur alınamadı; internet bağlantını kontrol et')});return}
   case'openTrip':S.cur=i;S.pv=i;S.ps='prog';saveLocal();render();scrollTo(0,0);return;
   case'plList':S.pv='list';render();scrollTo(0,0);return;
   case'psub':S.ps=b.dataset.c;if(b.dataset.v)S.fc=b.dataset.v;render();scrollTo(0,0);return;
@@ -1151,8 +1287,10 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
   if(f.id==='memForm'){memClose(true);return}
   if(f.id==='editForm'){const d=Object.fromEntries(new FormData(f));edSave?.(d);$('editDlg').close();saveTrip(trip());render();toast('Güncellendi');return}
   if(f.id==='tripForm'){let s=$('fStart').value,en=$('fEnd').value;if(s&&!en)en=s;if(en&&!s)s=en;if(en<s)[s,en]=[en,s];let t=editing;
-    const v={name:tcase($('fName').value.trim()),start:s,end:en,cur:($('fCur').value.trim()||'EUR').toUpperCase(),rate:+String($('fRate').value).replace(',','.')||0,budget:+$('fBud').value||0,cover:tripCover,dep:$('fDep').value,ret:$('fRet').value};
+    const _nm=tcase($('fName').value.trim()),_cc=cc(_nm);if(!$('fCur').value.trim()&&_cc&&ciOf(_cc))$('fCur').value=ciOf(_cc).cu;
+    const v={name:_nm,start:s,end:en,cur:($('fCur').value.trim()||'EUR').toUpperCase(),rate:+String($('fRate').value).replace(',','.')||0,budget:+$('fBud').value||0,cover:tripCover,dep:$('fDep').value,ret:$('fRet').value};
     if(t)Object.assign(t,v);else{t=Object.assign(mkTrip(v.name,s,en,v.cur,v.rate,v.budget),{cover:tripCover});S.trips.filter(x=>x.sample).forEach(x=>saveTrip(x));S.trips.push(t)}
+    if(!t.rate&&!CL&&t.cur&&t.cur!=='TRY'){const tt=t;rateFetch(t.cur).then(({r,d})=>{tt.rate=r;tt.rateAt=d;saveTrip(tt);render()}).catch(()=>{})}
     S.cur=t.id;if(!editing){S.tab='plan';S.pv=t.id;S.ps='prog'}else if(S.tab==='plan')S.pv=t.id;saveTrip(t);$('tripDlg').close();render();return}
   if(!f.dataset.f)return;const t=trip(),d=Object.fromEntries(new FormData(f)),k=f.dataset.k;
   switch(f.dataset.f){
