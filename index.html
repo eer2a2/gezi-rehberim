@@ -422,7 +422,7 @@ function renderNav(){$('nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k
 function renderHead(){const hd=$('hd'),t=trip();let top='',T='',sub='',st=[],cov='',ban=false;
   if(S.tab==='plan'&&S.pv==='list'){const up=S.trips.filter(x=>x.start&&x.end>=today()).sort((a,b)=>a.start.localeCompare(b.start)),idea=S.trips.filter(x=>!x.start),nx=up[0];
     T='Planlarım';sub='Gideceğin yerler, gün gün.';ban=true;const dd=nx?Math.max(0,Math.round((pd(nx.start)-pd(today()))/864e5)):null;
-    st=[[up.length,'yaklaşan'],[idea.length,'fikir'],[dd===null?'—':dd,nx?'gün kaldı':'sıradaki'],[planned().size,'ülke planda']];
+    st=[[up.length,'yaklaşan'],[idea.length,'fikir'],[dd===null?'—':dd,nx?'gün kaldı':'sıradaki'],[new Set(S.trips.filter(x=>upcoming(x)).flatMap(x=>stopsOf(x).map(y=>cc(y.c))).filter(Boolean)).size,'ülke planda']];
     top=`<span style="flex:1;font-weight:700;opacity:.9">Gezi Rehberim</span><button data-a="tripNew">${ic('plus')}Yeni plan</button>`}
   else if(S.tab==='gez'){const n=S.mems.length,ctr=visited().size,cities=new Set(S.mems.map(m=>(m.city||'').trim().toLocaleLowerCase('tr')).filter(Boolean)).size,r=S.mems.filter(m=>m.r),avg=r.length?r.reduce((a,m)=>a+m.r,0)/r.length:0,ph=S.mems.reduce((a,m)=>a+(m.ph||[]).length,0);
     const withPh=S.mems.filter(m=>m.ph?.length).sort((a,b)=>(b.dt||'').localeCompare(a.dt||''));cov=withPh[0]?.ph[0]||'';
