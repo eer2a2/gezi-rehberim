@@ -1,5 +1,5 @@
 // Gezi Rehberim - çevrimdışı çalışma için önbellek
-const CACHE = 'gezi-rehberim-v3';
+const CACHE = 'gezi-rehberim-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './banner.jpg'];
 
 self.addEventListener('install', e => {
