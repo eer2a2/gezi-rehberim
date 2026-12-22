@@ -248,7 +248,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='22.12 · 1';
+const CL=!!(window.claude&&window.claude.use);const VER='22.12 · 2';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -651,13 +651,21 @@ singapur/singapore|Marina Bay|Gökdelenler, Gardens by the Bay|İlk kez gidenler
 kyoto|Higashiyama / Gion|Tapınaklar, geyşa sokakları|Kültür;Kyoto İstasyonu|Ulaşım çok kolay|Ulaşım;Kawaramachi|Alışveriş ve restoranlar|Canlılık`;
 const AREAS={};AREA_SRC.split('\n').forEach(l=>{const P=l.split('|'),keys=P[0],body=[];let n=P[1];for(let i=2;i<P.length;i+=2){const d=P[i],r=P[i+1]||'',j=r.indexOf(';');body.push([n,d,j<0?r:r.slice(0,j)]);n=j<0?'':r.slice(j+1)}keys.split('/').forEach(k=>AREAS[norm(k)]=body)});
 function areasOf(city){const k=norm(String(city||'').split(',')[0]);return AREAS[k]||AREAS[k.replace(/ /g,'')]||null}
+const ENC={edinburg:'Edinburgh',londra:'London',viyana:'Vienna',prag:'Prague',atina:'Athens',lizbon:'Lisbon',floransa:'Florence',venedik:'Venice',munih:'Munich',kopenhag:'Copenhagen',bruksel:'Brussels',barselona:'Barcelona',budapeste:'Budapest',sevilla:'Seville',krakov:'Krakow',varsova:'Warsaw',seul:'Seoul',singapur:'Singapore',tiflis:'Tbilisi',batum:'Batumi',baku:'Baku',belgrad:'Belgrade',saraybosna:'Sarajevo',sofya:'Sofia',kahire:'Cairo',marakes:'Marrakech',zurih:'Zurich',cenevre:'Geneva',napoli:'Naples',milano:'Milan',roma:'Rome',moskova:'Moscow',kiev:'Kyiv',uskup:'Skopje',erivan:'Yerevan',kudus:'Jerusalem',sidney:'Sydney'};
+function stayLinks(t,area,c0){c0=ENC[norm(c0)]||c0;const q=t.sq||{},ad=Math.max(1,+q.ad||2),mx=Math.max(0,+q.mx||0),dt=!!t.start;const co=t.end&&t.end>t.start?t.end:dt?ymd(new Date(pd(t.start).getTime()+864e5)):'';
+  const place=(area?area+', ':'')+c0;
+  const bk=`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(place)}${dt?`&checkin=${t.start}&checkout=${co}`:''}&group_adults=${ad}&no_rooms=1&group_children=0&order=price&selected_currency=TRY${mx?`&nflt=${encodeURIComponent('price=TRY-min-'+mx+'-1')}`:''}`;
+  const ab=`https://www.airbnb.com/s/${encodeURIComponent(place.replace(/, /g,'--').replace(/ /g,'-'))}/homes?adults=${ad}${dt?`&checkin=${t.start}&checkout=${co}`:''}&currency=TRY${mx?`&price_max=${mx}`:''}`;
+  const gm=`https://www.google.com/maps/search/${encodeURIComponent('oteller '+place)}`;
+  return `<a class="lnk" href="${gm}" target="_blank" rel="noopener">${ic('map')}Haritada oteller</a><a class="lnk" href="${ab}" target="_blank" rel="noopener">${ic('search')}Airbnb</a><a class="lnk" href="${bk}" target="_blank" rel="noopener">${ic('search')}Booking</a>`}
 function vStay(t){if(t.sample)return'';const cities=[...new Set(stopsOf(t).map(x=>x.c))];
   return cities.map(city=>{const c0=city.split(',')[0].trim(),A=areasOf(city),h=stayOf(t,city);
     const bk=q=>`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}`;
     const hotel=h?`<div class="it" style="padding-top:0"><div class="tx"><b>🏨 ${esc(h.n)}</b><div class="sm">${esc([h.ar,h.a].filter(Boolean).join(' · '))}${h.la!=null?' · konumu bulundu':''}</div></div><button class="g" data-a="stayEdit" data-c="${esc(city)}" style="min-height:36px">Düzenle</button></div><p class="sm" style="margin:6px 0 0">Günün rotası otelinden başlar, Listem’de yerlerin otele uzaklığı görünür.</p>`
       :`<button class="o" data-a="stayEdit" data-c="${esc(city)}" style="width:100%">${ic('plus')} Otelimi kaydet</button>`;
     return `<div class="card"><details><summary style="cursor:pointer"><h3 style="margin:0;display:inline">🛏 ${esc(c0)}’da nerede kalınır</h3> <span class="sm">· ${h?'🏨 '+esc(h.n):A?A.length+' semt önerisi, otelini kaydet':'otelini kaydet'}</span></summary>
-    <div style="margin-top:10px">${A?A.map(([n,d,k])=>`<div class="gi"><b>${esc(n)}</b> <span class="badge">${esc(k||'')}</span><div class="sm" style="color:var(--ink)">${esc(d||'')}</div><div class="acts"><a class="lnk" href="${bk(n.split('(')[0].split('/')[0].trim()+', '+c0)}" target="_blank" rel="noopener">${ic('search')}Otel ara</a><a class="lnk" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n.split('(')[0].trim()+' '+c0)}" target="_blank" rel="noopener">${ic('map')}Harita</a></div></div>`).join(''):`<p class="sm">Bu şehir için hazır semt bilgim yok. <a class="lnk" href="${bk(c0)}" target="_blank" rel="noopener" style="display:inline">${c0} otellerine bak</a></p>`}
+    <div style="margin-top:10px"><div class="row" style="flex-wrap:nowrap;align-items:flex-end;margin-bottom:6px"><label class="f" style="flex:0 0 90px;margin:0"><span>Kişi</span><input type="number" min="1" max="16" inputmode="numeric" data-sq="ad" value="${esc((t.sq||{}).ad||2)}"></label><label class="f" style="flex:1;margin:0"><span>Gecelik en fazla (₺)</span><input type="number" min="0" step="100" inputmode="numeric" data-sq="mx" value="${esc((t.sq||{}).mx||'')}" placeholder="Sınır yok"></label></div>
+    <p class="sm" style="margin:0 0 4px">${t.start?'Gezi tarihlerin':'Tarih girince gezi tarihlerin'}, kişi sayısı ve bütçe sınırı aramalara kendiliğinden eklenir. Fiyatlar TL gösterilir.</p>${A?A.map(([n,d,k])=>`<div class="gi"><b>${esc(n)}</b> <span class="badge">${esc(k||'')}</span><div class="sm" style="color:var(--ink)">${esc(d||'')}</div><div class="acts">${stayLinks(t,n.split('(')[0].split('/')[0].trim(),c0)}</div></div>`).join(''):`<p class="sm" style="margin-bottom:4px">Bu şehir için hazır semt bilgim yok; tüm şehirde arayabilirsin.</p><div class="acts">${stayLinks(t,'',c0)}</div>`}
     <div style="margin-top:12px">${hotel}</div></div></details></div>`}).join('')}
 function stayOpen(t,city){const h=stayOf(t,city)||{},A=areasOf(city);
   openEdit('Otelim · '+city.split(',')[0],[{k:'n',l:'Otel adı',v:h.n||'',req:1},{k:'a',l:'Adres (isteğe bağlı, konum için faydalı)',v:h.a||''},...(A?[{k:'ar',l:'Semt',opts:['—',...A.map(x=>x[0])],v:h.ar||'—'}]:[]),{k:'ci',l:'Giriş saati',type:'time',v:h.ci||'14:00'}],d=>{
@@ -1507,6 +1515,7 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
   const nf=document.querySelector(`[data-f="${f.dataset.f}"]${k?`[data-k="${k}"]`:''} input:not([type=time])`);nf?.focus()});
 
 document.addEventListener('change',e=>{const el=e.target,t=trip();
+  if(el.dataset?.sq&&t){t.sq=t.sq||{};t.sq[el.dataset.sq]=Math.max(0,+el.value||0);saveTrip(t);const op=[...document.querySelectorAll('details[open]')].map(d=>[...document.querySelectorAll('details')].indexOf(d));render();op.forEach(i=>document.querySelectorAll('details')[i]?.setAttribute('open',''));return}
   if(el.id==='tripSel'){S.cur=el.value;if(S.tab==='plan')S.pv=el.value;saveLocal();render();return}
   if(el.id==='igA'){IG.allText=el.checked;render();return}
   if(el.id==='ctyPick'&&el.value){const c=el.value;el.value='';ctyView(c);return}
