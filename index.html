@@ -115,6 +115,9 @@ label.f{display:block;margin-bottom:10px}label.f>span{display:block;font-size:13
 .flyc .flyt{background:var(--br);color:#fff;font-weight:800;padding:12px 18px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:flyt 2.5s ease forwards;opacity:0}
 @keyframes flyx{0%{transform:translate(0,40px) rotate(-12deg)}100%{transform:translate(calc(100vw + 120px),-80px) rotate(-12deg)}}
 @keyframes flyt{0%{opacity:0;transform:scale(.9)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.cvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.cvi{aspect-ratio:4/3;min-height:0;padding:0;border-radius:12px;background:var(--br2) center/cover no-repeat;border:3px solid transparent}.cvi.on{border-color:var(--ac)}
+.cvbtn{position:absolute;right:12px;bottom:12px;z-index:3;min-height:0;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5);font-size:13px;font-weight:600;backdrop-filter:blur(4px)}
+.dsel{display:flex;gap:6px}.dsel select{flex:1;min-width:0;padding-left:8px;padding-right:4px}.dsel select.dd{flex:0 0 64px}.dsel select.yy{flex:0 0 84px}
 .bgh{background:var(--br);color:#fff;border:0}
 .qk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.qk button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:22px;min-height:0}.qk span{font-size:12.5px;font-weight:600}
 .fr .pr small{display:block;font-size:11.5px;color:var(--mut);font-weight:500;white-space:nowrap}
@@ -258,7 +261,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <div class="dh"><h2 id="tdT">Yeni plan</h2><button type="button" class="x" data-close="tripDlg" aria-label="Kapat">×</button></div>
   <div class="db">
   <label class="f"><span>Nereye? (şehir, ülke) <b id="fFlag" class="fe"></b></span><input id="fName" required placeholder="Örn. Roma, İtalya"></label>
-  <div class="row"><label class="f"><span>Gidiş</span><input id="fStart" type="date"></label><label class="f"><span>Dönüş</span><input id="fEnd" type="date"></label></div>
+  <label class="f"><span>Gidiş</span><input id="fStart" type="hidden"><div class="dsel" data-for="fStart"></div></label>
+  <label class="f"><span>Dönüş</span><input id="fEnd" type="hidden"><div class="dsel" data-for="fEnd"></div></label>
   <div class="row"><label class="f"><span>Para birimi</span><input id="fCur" placeholder="EUR" maxlength="4"></label><label class="f"><span>1 birim kaç TL? <small class="sm">boş bırakırsan internetten gelir</small></span><input id="fRate" type="number" step="0.01" inputmode="decimal"></label></div>
   <p class="sm" style="margin:-4px 0 10px">Tarih belli değilse boş bırak; plan “fikir” olarak saklanır.</p>
   <div class="row"><label class="f"><span>Nereden?</span><input id="fFrom" list="stDL" placeholder="İstanbul, Türkiye"></label><label class="f" style="flex:0 0 130px"><span>Nasıl?</span><select id="fVeh"><option value="u">✈️ Uçak</option><option value="t">🚆 Tren</option><option value="a">🚗 Araba</option></select></label></div>
@@ -303,7 +307,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='23.12 · 5';
+const CL=!!(window.claude&&window.claude.use);const VER='23.12 · 6';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -517,8 +521,8 @@ function renderHead(){const hd=$('hd'),t=trip();let top='',T='',sub='',st=[],cov
       const sp=t.exp.reduce((x,y)=>x+(+y.a||0),0)*t.rate;if(S.tab==='ig'){sub='Paylaşım stüdyosu · fotoğraflarını Instagram’a hazırla';st=[[IG.sel.length,'seçili'],[{post:'4:5',sq:'1:1',story:'9:16'}[IG.fmt],'format'],[pool(t,IG.all).length,'fotoğraf'],[IG.urls.length,'hazır']]}else st=[[a,b],[len,'gün'],[(sp>=1000?money(sp/1000,1)+'B':money(sp,0))+'₺','harcandı'],[t.places.filter(p=>p.d).length+'/'+t.places.length,'yer gezildi']]}}
   $('hTop').innerHTML=top;$('hT').textContent=T;$('hS').textContent=sub;
   $('hStats').innerHTML=st.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  let wbg='';if(!ban&&!cov&&!CL&&t&&['plan','yer','arac','ig'].includes(S.tab)){const c0=stopsOf(t)[0].c,k='c:'+norm(c0.split(',')[0].trim());if(WC[k]?.u)wbg=WC[k].u;else cityImg(c0).then(v=>{if(v?.u)renderHead()})}
-  hd.style.backgroundImage=ban?'none':cov?`url("${IMG(cov)}")`:wbg?`url("${wbg}")`:`url("${HERO}")`;hd.classList.toggle('hero',!cov&&!ban&&!wbg);hd.classList.toggle('ban',ban)}
+  let wbg='';if(!ban&&!cov&&!CL&&t&&['plan','yer','arac','ig'].includes(S.tab)){const c0=stopsOf(t)[0].c,k='c:'+norm(c0.split(',')[0].trim()),pin=S.prefs.cimg?.[norm(c0.split(',')[0].trim())];if(pin)wbg=pin;else if(WC[k]?.u)wbg=WC[k].u;else cityImg(c0).then(v=>{if(v?.u)renderHead()})}
+  hd.style.backgroundImage=ban?'none':cov?`url("${IMG(cov)}")`:wbg?`url("${wbg}")`:`url("${HERO}")`;hd.classList.toggle('hero',!cov&&!ban&&!wbg);hd.classList.toggle('ban',ban);hd.querySelector('.cvbtn')?.remove();if(!ban&&!cov&&!CL&&t&&!t.sample&&S.tab==='plan'){const bt=document.createElement('button');bt.className='cvbtn';bt.dataset.a='cvPick';bt.dataset.c=stopsOf(t)[0].c;bt.textContent='🖼 Fotoğrafı değiştir';if(getComputedStyle(hd).position==='static')hd.style.position='relative';hd.appendChild(bt)}}
 
 /* views */
 function dayList(t){const days=[];if(!t.start){const n=Math.max(1,(t.stops||[]).reduce((a,x)=>a+(+x.n||0),0)||t.ndays||3);for(let i=1;i<=Math.min(n,60);i++)days.push('d'+i);return days}
@@ -575,7 +579,7 @@ const jget=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.
 const wsum=(lang,title,n)=>jget(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g,'_'))}`).then(j=>wsize(j?.thumbnail?.source||j?.originalimage?.source,n)).catch(e=>{if(/404/.test(String(e)))return'';throw e});
 const wsearch=(lang,q,n)=>jget(`https://${lang}.wikipedia.org/w/rest.php/v1/search/title?q=${encodeURIComponent(q)}&limit=3`).then(j=>{const x=(j?.pages||[]).find(p=>p?.thumbnail?.url);return x?wsize(x.thumbnail.url,n):''});
 const foodImg=(name)=>wget('f:'+norm(name),()=>wsearch('en',name,330).then(u=>u||wsearch('it',name,330)).then(u=>u||wsearch('tr',name,330)));
-function cityImg(city){const c0=String(city||'').split(',')[0].trim(),k=norm(c0),lm=LM[k]||LM[k.replace(/ /g,'_')];
+function cityImg(city){const c0=String(city||'').split(',')[0].trim(),k=norm(c0),lm=LM[k]||LM[k.replace(/ /g,'_')];const pin=S.prefs.cimg?.[k];if(pin)return Promise.resolve({u:pin});
   return wget('c:'+k,()=>lm?wsum('en',lm,960).then(u=>u||wsum('tr',c0,960)):wsum('tr',c0,960).then(u=>u||wsearch('en',c0,960)))}
 function wikiHydrate(){if(CL)return;
   document.querySelectorAll('[data-wq]:not([data-wd])').forEach(el=>{el.dataset.wd='1';foodImg(el.dataset.wq).then(v=>{if(!v?.u||!el.isConnected)return;const im=new Image();im.alt='';im.decoding='async';im.onload=()=>{el.textContent='';el.appendChild(im);el.classList.add('ph')};im.src=v.u})});
@@ -2238,6 +2242,33 @@ function cfGet(key){if(!key)return null;const c=String(key).split('|')[1];if(!c)
   if(!CFMAP){CFMAP={};CF_SRC.split('@@').forEach(b=>{b=b.trim();if(!b)return;const i=b.indexOf('\n');const ks=b.slice(0,i),body=b.slice(i+1);ks.split('/').forEach(k=>CFMAP[norm(k)]=body)})}
   const k=norm(c),body=CFMAP[k]||CFMAP[k.replace(/ /g,'')];if(!body)return null;if(!CFP[k]){const d=parseFood(body);if(!d)return null;CFP[k]={at:'',d,b:'',builtin:1}}return CFP[k]}
 const getFood=k=>k?(PF()[k]||cfGet(k)):null;
+
+/* ===== şehir kapak fotoğrafı seçici ===== */
+async function coverCands(city){const c0=city.split(',')[0].trim(),k=norm(c0),en=(typeof ENC!=='undefined'&&ENC[k])||c0,lm=LM[k]||LM[k.replace(/ /g,'_')];const out=[],seen=new Set();
+  const add=u=>{if(!u||!imgOk(u))return;u=wsize(u,640);const f=u.split('/').slice(-2,-1)[0]||u;if(seen.has(f))return;seen.add(f);out.push(u)};
+  const ml=t=>jget(`https://en.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(t.replace(/ /g,'_'))}`).then(j=>(j?.items||[]).filter(x=>x.type==='image').forEach(x=>{const s0=(x.srcset||[])[0]?.src;if(s0&&!/\.svg|flag|map|logo|coat|emblem|seal|locator|montage|collage|skyline_montage/i.test(x.title||''))add(s0.startsWith('//')?'https:'+s0:s0)})).catch(()=>{});
+  if(lm)add(await wsum('en',lm,640).catch(()=>''));
+  await ml(en);if(lm)await ml(lm);
+  if(out.length<6){const v=await wsum('tr',c0,640).catch(()=>'');add(v)}
+  return out.slice(0,24)}
+async function coverPick(city){const c0=city.split(',')[0].trim(),k=norm(c0);
+  $('viewBody').innerHTML=`<div class="dh"><h2>${flag(cc(city))} ${esc(c0)} · kapak fotoğrafı</h2><button class="x" data-close="viewDlg" aria-label="Kapat">×</button></div><div class="db"><p class="sm" style="margin-top:0">Wikipedia’daki ${esc(c0)} fotoğrafları. Beğendiğine dokun; bu şehrin tüm planlarında o görünür.</p><div id="cvG" class="cvg"><div class="spin" style="grid-column:1/-1;margin:20px auto"></div></div>
+  ${S.prefs.cimg?.[k]?`<button class="g" data-a="cvReset" data-v="${esc(k)}" style="width:100%;margin-top:12px">Varsayılana dön</button>`:''}<p class="sm">Kendi fotoğrafını kullanmak istersen planı düzenleyip “Kapak fotoğrafı” ekleyebilirsin.</p></div>`;
+  const d=$('viewDlg');d.classList.remove('pdl');try{if(!d.open)d.showModal()}catch(e){d.setAttribute('open','')}
+  const L=await coverCands(city);const g=$('cvG');if(!g)return;
+  g.innerHTML=L.length?L.map(u=>`<button class="cvi${S.prefs.cimg?.[k]===u?' on':''}" data-a="cvSet" data-v="${esc(k)}" data-u="${esc(u)}" style="background-image:url('${esc(u)}')" aria-label="Bu fotoğrafı seç"></button>`).join(''):'<p class="sm" style="grid-column:1/-1">Fotoğraf bulunamadı. İnternet bağlantını kontrol et.</p>'}
+
+/* ===== tarih seçici (gün · ay · yıl) ===== */
+const AYL=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+function dselDraw(id){const box=document.querySelector(`.dsel[data-for="${id}"]`);if(!box)return;const v=$(id).value,y0=new Date().getFullYear();
+  const [y,m,d]=v?v.split('-').map(Number):[0,0,0];const nd=y&&m?new Date(y,m,0).getDate():31;
+  box.innerHTML=`<select class="dd" aria-label="Gün"><option value="">Gün</option>${Array.from({length:nd},(_,i)=>`<option${d===i+1?' selected':''}>${i+1}</option>`).join('')}</select><select aria-label="Ay"><option value="">Ay</option>${AYL.map((a,i)=>`<option value="${i+1}"${m===i+1?' selected':''}>${a}</option>`).join('')}</select><select class="yy" aria-label="Yıl"><option value="">Yıl</option>${[y0,y0+1,y0+2,y0+3].concat(y&&y<y0?[y]:[]).sort().map(x=>`<option${y===x?' selected':''}>${x}</option>`).join('')}</select>`}
+function dselRead(id){const box=document.querySelector(`.dsel[data-for="${id}"]`);const [sd,sm,sy]=[...box.querySelectorAll('select')].map(x=>+x.value||0);
+  if(sd&&sm&&sy){const nd=new Date(sy,sm,0).getDate();$(id).value=`${sy}-${String(sm).padStart(2,'0')}-${String(Math.min(sd,nd)).padStart(2,'0')}`}else $(id).value=''}
+document.addEventListener('change',e=>{const box=e.target.closest?.('.dsel');if(!box)return;const id=box.dataset.for,sels=[...box.querySelectorAll('select')];
+  if(id==='fStart'||id==='fEnd'){const [sd,sm,sy]=sels.map(x=>+x.value||0);if(sm&&!sy){sels[2].value=String(new Date().getFullYear()+(sm<new Date().getMonth()+1?1:0))}if(sm&&!sd)sels[0].value='1'}
+  dselRead(id);dselDraw(id);
+  if(id==='fStart'&&$('fStart').value&&(!$('fEnd').value||$('fEnd').value<$('fStart').value)){const d=pd($('fStart').value);d.setDate(d.getDate()+3);$('fEnd').value=ymd(d);dselDraw('fEnd')}});
 function vRehber(t){const g=t.guide,city=t.name.split(',')[0].trim(),fl=flag(cc(t.name));
   if(gBusy===t.id)return `<div class="card" style="text-align:center;padding:26px 16px"><div class="spin"></div><h3 style="margin:12px 0 4px">${esc(city)} araştırılıyor…</h3><p class="sm" id="gProg" style="margin:0">Güncel kaynaklara bakılıyor. Bu 1-2 dakika sürebilir, sayfadan ayrılma.</p></div>`;
   if(!g)return `<div class="card" style="text-align:center;padding:26px 16px"><div style="font-size:44px;line-height:1">${fl||'🧭'}</div><h3 style="font-size:19px;margin:10px 0 6px">${esc(city)} rehberi</h3><p class="sm" style="margin:0 0 14px">Görülecek yerler, iyi restoranlar, mutlaka denemen gereken yemekler ve içecekler, pratik ipuçları. ${smp?'Claude güncel kaynaklara bakıp senin için hazırlar; ':''}Bir kez hazırlanınca gezinde saklanır.</p>${smp?`<button class="o" data-a="gGen">${ic('spark')} Rehberi hazırla</button>`:''}</div>`+(smp?'':gManual(false));
@@ -2579,7 +2610,7 @@ function ctyView(c){const v=visited(),ms=c.length===2?[...v.entries()].filter(([
   ${[...by.entries()].map(([city,L0])=>{const CMs=L0.filter(m=>isCM(m,city)),L=L0.filter(m=>!isCM(m,city)),cm=CMs[0],cph=CMs.flatMap(m=>m.ph||[]);return `<div class="card"><div class="sh" style="margin:0 0 4px"><h3 style="margin:0;flex:1">${esc(city)}${cm?.r?` <span style="font-size:15px">${stars(cm.r)}</span>`:''}${L.length?` <span class="sm" style="font-weight:500">· ${L.length} yer</span>`:''}</h3>${city!=='Şehir belirtilmemiş'?`<button class="x" data-a="cityEdit" data-c="${c}" data-v="${esc(city)}" aria-label="Şehri düzenle" style="min-height:32px;font-size:16px">${ic('pen','style="width:18px;height:18px"')}</button>${L.length?'':`<button class="x" data-a="cityDel" data-c="${c}" data-v="${esc(city)}" aria-label="Şehri kaldır" style="min-height:32px">×</button>`}`:''}</div>
     ${cm?`<button class="cr" data-a="memView" data-i="${esc(cm.id)}" style="border-top:0">${cph.length?`<img src="${IMG(cph[0])}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none">`:`<span class="cov2">${ini(city)}</span>`}<span class="tx"><b>Şehir notum</b><span class="sm">${cph.length?cph.length+' fotoğraf · ':''}${esc((cm.note||'').slice(0,60)||'Yorum yok')}</span></span><span style="color:var(--mut)">›</span></button>`:''}
     ${L.map(m=>`<button class="cr" data-a="memView" data-i="${esc(m.id)}">${m.ph?.length?`<img src="${IMG(m.ph[0])}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none">`:`<span class="cov2">${ini(m.n)}</span>`}<span class="tx"><b>${esc(m.n)}</b><span class="sm">${esc(m.type)}${m.dt?' · '+esc(dateLbl(m.dt)):''}</span></span>${stars(m.r)}</button><div class="acts" style="margin:-4px 0 6px 60px"><button class="lnk" data-a="memEditQ" data-i="${esc(m.id)}">${ic('pen','style="width:15px;height:15px"')}Düzenle</button><button class="lnk" data-a="memDel" data-i="${esc(m.id)}" data-c2="${c}" style="color:var(--bad)">Sil</button></div>`).join('')}
-    ${city!=='Şehir belirtilmemiş'?`<div class="acts"><button class="lnk" data-a="cityMem" data-c="${c}" data-v="${esc(city)}">${ic('plus')}${L.length?'Bu şehre yer ekle':'Gezdiğin bir yer ekle'}</button>${cm?'':`<button class="lnk" data-a="cityRate" data-c="${c}" data-v="${esc(city)}">${ic('star')}Şehre puan ve fotoğraf</button>`}<button class="lnk" data-a="foodCity" data-c="${c}" data-v="${esc(city)}" style="color:var(--ac)">🍽 Ne yenir?${getFood(c+'|'+norm(city))?' ✓':''}</button></div>`:''}</div>`}).join('')}
+    ${city!=='Şehir belirtilmemiş'?`<div class="acts"><button class="lnk" data-a="cityMem" data-c="${c}" data-v="${esc(city)}">${ic('plus')}${L.length?'Bu şehre yer ekle':'Gezdiğin bir yer ekle'}</button>${cm?'':`<button class="lnk" data-a="cityRate" data-c="${c}" data-v="${esc(city)}">${ic('star')}Şehre puan ve fotoğraf</button>`}</div>`:''}</div>`}).join('')}
   ${vis?`<div class="card"><h3>Gittiğin şehri ekle</h3><form class="row" data-f="cityAdd" data-c="${c}"><input name="n" list="cityDL" required placeholder="Şehir adı" aria-label="Şehir adı"><button>Ekle</button></form><datalist id="cityDL">${sugg.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   ${sugg.length?`<div class="fl" style="margin-top:10px">${sugg.slice(0,12).map(x=>`<button data-a="cityQuick" data-c="${c}" data-v="${esc(x)}">${ic('plus','style="width:16px;height:16px"')}${esc(x)}</button>`).join('')}</div>`:''}</div>`:''}
   ${stt!=='git'?`<button class="g" data-a="foodCty" data-c="${c}" style="width:100%;margin-bottom:12px">🍽 ${esc(cname(c))} mutfağı: ne yenir?${PF()[c]?' ✓':''}</button>`:''}
@@ -2839,7 +2870,7 @@ let editing=null,tripCover='',fColSel='';
 function fColDraw(){$('fCols').innerHTML=TCOL.map(c=>`<button type="button" class="sw${c===fColSel?' on':''}" data-fc="${c}" style="background:${c}" aria-label="Renk"></button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fc]');if(b){fColSel=b.dataset.fc;fColDraw()}});
 function tripOpen(t){editing=t||null;tripCover=t?.cover||'';$('tdT').textContent=t?'Planı düzenle':'Yeni plan';
-  $('fName').value=t?.name||'';$('fStart').value=t?.start||'';$('fEnd').value=t?.end||'';$('fCur').value=t?.cur||'';$('fRate').value=t?.rate||'';$('fBud').value=t?.budget||'';$('fDep').value=t?.dep||'';$('fRet').value=t?.ret||'';$('fFrom').value=t?fromOf(t):defFrom();$('fVeh').value=t?vehOf(t,0):'u';fColSel=t?tCol(t):TCOL[(S.trips.filter(x=>!x.sample).length)%TCOL.length];fColDraw();covDraw();upFlags();
+  $('fName').value=t?.name||'';$('fStart').value=t?.start||'';$('fEnd').value=t?.end||'';dselDraw('fStart');dselDraw('fEnd');$('fCur').value=t?.cur||'';$('fRate').value=t?.rate||'';$('fBud').value=t?.budget||'';$('fDep').value=t?.dep||'';$('fRet').value=t?.ret||'';$('fFrom').value=t?fromOf(t):defFrom();$('fVeh').value=t?vehOf(t,0):'u';fColSel=t?tCol(t):TCOL[(S.trips.filter(x=>!x.sample).length)%TCOL.length];fColDraw();covDraw();upFlags();
   const d=$('tripDlg');try{d.showModal()}catch(e){d.setAttribute('open','')}}
 function covDraw(){$('fCov').innerHTML=(tripCover?`<img src="${IMG(tripCover)}" alt="">`:'')+`<button type="button" class="add" data-a="covAdd" aria-label="Kapak fotoğrafı seç">${ic(tripCover?'cam':'plus')}</button>`}
 
@@ -2874,6 +2905,9 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'sub':S.sub=b.dataset.c;render();return;
   case'slow':S.slow=!S.slow;render();return;
   case'say':say(i,b.dataset.v);return;
+  case'cvPick':coverPick(b.dataset.c);return;
+  case'cvSet':{S.prefs.cimg=S.prefs.cimg||{};S.prefs.cimg[b.dataset.v]=b.dataset.u;savePrefs();WC['c:'+b.dataset.v]={u:b.dataset.u};wsave();$('viewDlg').close();render();toast('Kapak fotoğrafı değişti');return}
+  case'cvReset':{delete S.prefs.cimg[b.dataset.v];delete WC['c:'+b.dataset.v];wsave();savePrefs();$('viewDlg').close();render();return}
   case'sgK':sugK=b.dataset.c;sugN=12;render();return;
   case'lv':S.lv=b.dataset.c;render();return;
   case'fBud':S.prefs.fb=b.dataset.c;savePrefs();if(FV&&!FV.inline&&$('viewDlg').open)drawFood();else render();return;
