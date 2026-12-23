@@ -118,6 +118,9 @@ label.f{display:block;margin-bottom:10px}label.f>span{display:block;font-size:13
 .cvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.cvi{aspect-ratio:4/3;min-height:0;padding:0;border-radius:12px;background:var(--br2) center/cover no-repeat;border:3px solid transparent}.cvi.on{border-color:var(--ac)}
 .cvbtn{position:absolute;right:12px;bottom:12px;z-index:3;min-height:0;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5);font-size:13px;font-weight:600;backdrop-filter:blur(4px)}
 .dsel{display:flex;gap:6px}.dsel select{flex:1;min-width:0;padding-left:8px;padding-right:4px}.dsel select.dd{flex:0 0 64px}.dsel select.yy{flex:0 0 84px}
+.tdy{width:100%;margin-bottom:10px;justify-content:center;font-size:15px}
+.air summary{cursor:pointer}.aps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.ar{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.ar .ae{font-size:22px;width:32px;text-align:center;flex:none}.ar .tx{flex:1;min-width:0}.ar .ap{text-align:right;flex:none;max-width:42%}.ar .ap small{display:block;color:var(--mut);font-size:11.5px}
 .bgh{background:var(--br);color:#fff;border:0}
 .qk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.qk button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:22px;min-height:0}.qk span{font-size:12.5px;font-weight:600}
 .fr .pr small{display:block;font-size:11.5px;color:var(--mut);font-weight:500;white-space:nowrap}
@@ -307,7 +310,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='23.12 · 7';
+const CL=!!(window.claude&&window.claude.use);const VER='23.12 · 9';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -539,7 +542,8 @@ function tripCard(t){const c=cc(t.name),len=tripLen(t),stp=(t.stops||[]).length>
   return `<button class="tc" data-a="openTrip" data-i="${esc(t.id)}"><div class="tci" style="background-image:url('${t.cover?IMG(t.cover):HERO}')"${t.cover||CL?'':` data-cq="${esc(stopsOf(t)[0].c)}"`}><span class="fe">${flag(c)}</span>${badge}</div><div class="tcb"><b>${esc(t.name)}</b><span class="sm">${t.start?esc(dayLbl(t.start))+' – '+esc(dayLbl(t.end)):'Tarih belli değil'} · ${len} gün${items?' · '+items+' plan':''}</span>${stp?`<span class="sm" style="color:var(--ac);font-weight:600">${esc(stp)}</span>`:''}</div></button>`}
 function vPlans(){const up=S.trips.filter(t=>t.start&&t.end>=today()).sort((a,b)=>a.start.localeCompare(b.start)),idea=S.trips.filter(t=>!t.start),past=S.trips.filter(t=>t.start&&t.end<today()).sort((a,b)=>b.start.localeCompare(a.start));
   const sec=(h,L)=>L.length?`<div class="sh"><h2>${h}</h2><span class="sm">${L.length}</span></div><div class="tg">${L.map(tripCard).join('')}</div>`:'';
-  return `<button class="o" data-a="tripNew" style="width:100%;margin-bottom:16px">${ic('plus')} Yeni plan oluştur</button>`+
+  const act=activeTrip();
+  return (act?`<button class="g tdy" data-a="openToday" data-i="${esc(act.id)}">☀ Gezidesin: ${flag(cc(act.name))} ${esc(act.name.split(',')[0])} · <b>Bugün ekranı ›</b></button>`:'')+`<button class="o" data-a="tripNew" style="width:100%;margin-bottom:16px">${ic('plus')} Yeni plan oluştur</button>`+
   (S.trips.length?sec('Yaklaşan geziler',up)+sec('Fikirler (tarihsiz)',idea)+sec('Geçmiş geziler',past)+`<p class="sm">${CL?'':'Kendi kapak fotoğrafı olmayan planlarda şehir fotoğrafları Wikipedia / Wikimedia Commons’tan gelir. '}Sürüm ${VER}</p>`:'<div class="card"><p class="sm" style="margin:0">Henüz planın yok. İstediğin kadar plan ekleyebilirsin; tarihi belli değilse boş bırak, fikir olarak saklansın.</p></div>')}
 function vStops(t){const st=t.stops||[];const tot=tripLen(t),SO=stopsOf(t),col=tCol(t);
   const legs=SO.map((x,i)=>`<div class="lg"><span class="sm" style="flex:1;min-width:0">${i===0?'🏠 '+esc(fromOf(t).split(',')[0]):flag(cc(SO[i-1].c))+' '+esc(SO[i-1].c.split(',')[0])} → <b>${flag(cc(x.c))} ${esc(x.c.split(',')[0])}</b></span><span class="vsel">${Object.entries(VEH).map(([k,[e,l]])=>`<button data-a="stV" data-i="${i}" data-v="${k}" class="${vehOf(t,i)===k?'on':''}" aria-label="${l}" style="${vehOf(t,i)===k?`background:${col};border-color:${col}`:''}">${e}</button>`).join('')}</span></div>`).join('');
@@ -558,7 +562,7 @@ function vPlan(t){const days=dayList(t);t.notes=t.notes||{};t.dayph=t.dayph||{};
   const top=`<div class="row" style="margin-bottom:12px;flex-wrap:nowrap"><button class="g" data-a="plList" style="flex:0 0 auto">‹ Planlarım</button><div class="seg" style="margin:0;flex:1">${(act?[['bugun','☀ Bugün'],['prog','Program'],['food','Ne yenir']]:[['prog','Program'],['food','🍽 Ne yenir']]).map(([k,l])=>`<button data-a="psub" data-c="${k}" class="${S.ps===k?'on':''}">${l}</button>`).join('')}</div></div>`;
   if(S.ps==='food')return top+vTripFood(t);
   if(S.ps==='bugun')return top+vBugun(t);
-  return top+alerts(t)+wxSummary(t)+ciCard(cc(stopsOf(t)[0].c))+vStay(t)+vStops(t)+offNote(t)+`<div class="row" style="margin-bottom:12px">${offLine(t)}<button class="g" data-a="share">${ic('share')} Paylaş</button>${CL?'':'<button class="g" data-a="sharePdf">PDF / Yazdır</button>'}<button class="g" data-a="journal">${ic('gez')} Anı defteri</button><button class="g" data-a="cal">${ic('plan')} Hatırlatmaları takvime ekle</button></div><div class="sh"><h2>Gün gün plan</h2>${t.sample?'<span class="badge">örnek</span>':''}</div>`+days.map((k,i)=>{const L=(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99')),NUM=CL?{}:dayNums(t,k);
+  return top+alerts(t)+wxSummary(t)+ciCard(cc(stopsOf(t)[0].c))+airCard(t,false)+vStay(t)+vStops(t)+offNote(t)+`<div class="row" style="margin-bottom:12px">${offLine(t)}<button class="g" data-a="share">${ic('share')} Paylaş</button>${CL?'':'<button class="g" data-a="sharePdf">PDF / Yazdır</button>'}<button class="g" data-a="journal">${ic('gez')} Anı defteri</button><button class="g" data-a="cal">${ic('plan')} Hatırlatmaları takvime ekle</button></div><div class="sh"><h2>Gün gün plan</h2>${t.sample?'<span class="badge">örnek</span>':''}</div>`+days.map((k,i)=>{const L=(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99')),NUM=CL?{}:dayNums(t,k);
     const city=dayCity(t,i),multi=(t.stops||[]).length>1;
     return `<div class="card"${k===today()?' style="border-color:var(--ac);border-width:2px"':''}><h3>${i+1}. gün${t.start?` <span class="sm" style="font-weight:500">· ${esc(dayLbl(k))}</span>`:''}${multi?` <span class="cty">${flag(cc(city))} ${esc(city.split(',')[0])}</span>`:''}${wxChip(t,k,i)}</h3>`+
     (L.length?L.map(x=>`<div class="it${x.d?' done':''}"><input type="checkbox" data-a="pTog" data-k="${k}" data-i="${esc(x.id)}"${x.d?' checked':''} aria-label="Yapıldı"><span class="tm">${esc(x.tm||'')}</span><span class="tx" data-a="pEdit" data-k="${k}" data-i="${esc(x.id)}" style="cursor:pointer">${NUM[x.id]?`<span class="mn">${NUM[x.id]}</span>`:''}${esc(x.t)}</span><button class="x" data-a="pDel" data-k="${k}" data-i="${esc(x.id)}" aria-label="Sil">×</button></div>`).join(''):'<div class="empty">Henüz plan yok.</div>')+
@@ -940,7 +944,7 @@ function vBugun(t){const D=dayList(t),k=today(),i=D.indexOf(k);if(i<0)return `<d
   const list=`<div class="card"><h3>Günün programı</h3>${L.length?L.map(x=>`<div class="it${x.d?' done':''}"><input type="checkbox" data-a="pTog" data-k="${k}" data-i="${esc(x.id)}"${x.d?' checked':''} aria-label="Yapıldı"><span class="tm">${esc(x.tm||'')}</span><span class="tx" data-a="pEdit" data-k="${k}" data-i="${esc(x.id)}" style="cursor:pointer">${NUM[x.id]?`<span class="mn">${NUM[x.id]}</span>`:''}${esc(x.t)}</span></div>`).join(''):'<div class="empty">Bugün için plan yok.</div>'}
     <form class="row" data-f="pAdd" data-k="${k}" style="margin-top:8px"><input name="tm" type="time" style="flex:0 0 112px" aria-label="Saat"><input name="t" placeholder="Bugüne ekle" required aria-label="Plan"><button>Ekle</button></form>${dayMap(t,k,i)}</div>`;
   const quick=`<div class="qk"><button data-a="qGo" data-c="para">💶<span>Harcama</span></button><button data-a="qGo" data-c="cumle">💬<span>Cümleler</span></button><button data-a="qGo" data-c="cevir">💱<span>Çevirici</span></button><button data-a="qGo" data-c="yer">📍<span>Yerler</span></button></div>`;
-  return hero+(done?fin:nx)+quick+list+daySug(t,k,i)}
+  return hero+(done?fin:nx)+quick+(i===0?airCard(t,true):'')+list+daySug(t,k,i)}
 
 /* --- bütçe ve TL karşılığı --- */
 const FBL={u:'Uygun',o:'Orta',f:'Fark etmez'};const fbud=()=>FBL[S.prefs.fb]?S.prefs.fb:'u';
@@ -2269,6 +2273,330 @@ document.addEventListener('change',e=>{const box=e.target.closest?.('.dsel');if(
   if(id==='fStart'||id==='fEnd'){const [sd,sm,sy]=sels.map(x=>+x.value||0);if(sm&&!sy){sels[2].value=String(new Date().getFullYear()+(sm<new Date().getMonth()+1?1:0))}if(sm&&!sd)sels[0].value='1'}
   dselRead(id);dselDraw(id);
   if(id==='fStart'&&$('fStart').value&&(!$('fEnd').value||$('fEnd').value<$('fStart').value)){const d=pd($('fStart').value);d.setDate(d.getDate()+3);$('fEnd').value=ymd(d);dselDraw('fEnd')}});
+
+/* ===== havalimanından şehre ===== */
+const AIR_SRC=`@@edinburgh/edinburg
+AIR: Edinburgh Havalimanı (EDI) | 13 km
+GO: 🚋 Tramvay | Princes Street / York Place | 35 dk | 7,50 £
+GO: 🚌 Airlink 100 otobüsü | Waverley | 30 dk | 6,50 £
+GO: 🚕 Taksi | merkez | 25 dk | 30-35 £
+TIP: Tramvay ve otobüs biletini temassız kartla binerken ödeyebilirsin.
+@@londra/london
+AIR: Heathrow (LHR) | 24 km
+AIR: Gatwick (LGW) | 45 km
+AIR: Stansted (STN) | 55 km
+GO: 🚇 Elizabeth line | Heathrow → Paddington | 30 dk | 13 £
+GO: 🚇 Piccadilly hattı | Heathrow → merkez | 50-60 dk | 6 £
+GO: 🚆 Gatwick Express | Gatwick → Victoria | 30 dk | 22 £
+GO: 🚆 Stansted Express | Stansted → Liverpool Street | 50 dk | 22 £
+GO: 🚕 Taksi | Heathrow → merkez | 60 dk | 70-100 £
+TIP: Heathrow'dan en ucuz yol Piccadilly hattı; temassız kartla geç, günlük üst limit var.
+@@paris
+AIR: Charles de Gaulle (CDG) | 25 km
+AIR: Orly (ORY) | 15 km
+GO: 🚆 RER B treni | CDG → Gare du Nord / Châtelet | 35 dk | 14 €
+GO: 🚌 Roissybus | CDG → Opéra | 60 dk | 16 €
+GO: 🚇 Metro 14 | Orly → Châtelet | 25 dk | 14 €
+GO: 🚕 Taksi (sabit tarife) | CDG → merkez | 45 dk | 56-65 €
+TIP: Taksiler sabit tarifelidir; sağ yakaya göre fiyat değişir, binmeden sor.
+@@roma/rome
+AIR: Fiumicino (FCO) | 30 km
+AIR: Ciampino (CIA) | 15 km
+GO: 🚆 Leonardo Express | FCO → Termini | 32 dk | 14 €
+GO: 🚆 Bölgesel tren FL1 | FCO → Trastevere / Ostiense | 30 dk | 8 €
+GO: 🚌 Otobüs (Terravision vb.) | FCO veya CIA → Termini | 45-60 dk | 6-7 €
+GO: 🚕 Taksi (sabit tarife) | FCO → surların içi | 45 dk | 55 €
+TIP: Tren biletini binmeden önce yeşil makinelerde doğrula, yoksa ceza yersin.
+@@barselona/barcelona
+AIR: El Prat (BCN) | 14 km
+GO: 🚌 Aerobús | Plaça Catalunya | 35 dk | 7,25 €
+GO: 🚇 Metro L9 Sud | Zona Universitària | 35 dk | 5,90 €
+GO: 🚆 R2 Nord treni | Passeig de Gràcia (T2'den) | 25 dk | 4,90 €
+GO: 🚕 Taksi | merkez | 25 dk | 35-40 €
+TIP: Aerobús her 5-10 dakikada bir kalkar, en pratik seçenektir.
+@@madrid
+AIR: Barajas (MAD) | 13 km
+GO: 🚇 Metro 8 | Nuevos Ministerios | 20 dk | 4,50-5 €
+GO: 🚌 Exprés Aeropuerto otobüsü | Atocha / Cibeles | 40 dk | 5 €
+GO: 🚆 Cercanías C1 | Atocha / Chamartín | 25 dk | 2,60 €
+GO: 🚕 Taksi (sabit tarife) | M-30 içi | 25 dk | 33 €
+TIP: Taksi merkeze sabit 33 €'dur, fazlasını ödeme.
+@@amsterdam
+AIR: Schiphol (AMS) | 15 km
+GO: 🚆 Tren | Amsterdam Centraal | 15 dk | 6 €
+GO: 🚌 397 otobüsü | Museumplein / Leidseplein | 30 dk | 7 €
+GO: 🚕 Taksi | merkez | 25 dk | 50-60 €
+TIP: Tren en hızlısı; temassız banka kartıyla turnikelerden doğrudan geçebilirsin.
+@@prag/prague
+AIR: Václav Havel (PRG) | 17 km
+GO: 🚌 AE otobüsü | Ana tren istasyonu (hlavní nádraží) | 35 dk | 100 Kč
+GO: 🚌 119 otobüs + metro A | Nádraží Veleslavín → merkez | 40 dk | 40 Kč
+GO: 🚕 Taksi / Uber | merkez | 25 dk | 600-700 Kč
+TIP: 90 dakikalık toplu taşıma bileti 40 Kč; havalimanında makinelerden al.
+@@viyana/vienna
+AIR: Viyana Havalimanı (VIE) | 18 km
+GO: 🚆 S7 / Railjet treni | Wien Mitte / Hauptbahnhof | 25 dk | 4,40 €
+GO: 🚆 City Airport Train (CAT) | Wien Mitte | 16 dk | 14,90 €
+GO: 🚕 Taksi | merkez | 25 dk | 40-50 €
+TIP: S7 treni CAT'ten sadece birkaç dakika yavaş ama üç kat ucuz.
+@@budapeste/budapest
+AIR: Ferenc Liszt (BUD) | 20 km
+GO: 🚌 100E otobüsü | Deák Ferenc tér | 40 dk | 2.200 Ft
+GO: 🚕 Főtaxi (resmi) | merkez | 30 dk | 11.000-13.000 Ft
+TIP: Taksiyi sadece terminal önündeki resmi Főtaxi kabininden al.
+@@istanbul
+AIR: İstanbul Havalimanı (IST) | 40 km
+AIR: Sabiha Gökçen (SAW) | 45 km
+GO: 🚇 M11 metrosu | IST → Gayrettepe | 35 dk | İstanbulkart ücreti
+GO: 🚌 Havaist | IST → Taksim / Sultanahmet | 60-90 dk | 200-250 ₺
+GO: 🚌 Havabüs | SAW → Taksim / Kadıköy | 60-90 dk | 150-200 ₺
+GO: 🚕 Taksi | IST → Taksim | 45-60 dk | 1.000-1.500 ₺
+TIP: Trafik yoğun saatlerde metro taksiden çok daha hızlıdır.
+@@atina/athens
+AIR: Eleftherios Venizelos (ATH) | 30 km
+GO: 🚇 Metro 3 | Syntagma / Monastiraki | 40 dk | 9 €
+GO: 🚌 X95 otobüsü | Syntagma | 60 dk | 5,50 €
+GO: 🚕 Taksi (sabit tarife) | merkez | 35 dk | 40 € (gece 55 €)
+TIP: Taksi gündüz 40 € sabittir; şoför taksimetre açarsa bunu hatırlat.
+@@lizbon/lisbon
+AIR: Humberto Delgado (LIS) | 7 km
+GO: 🚇 Metro (kırmızı hat) | Saldanha → merkez | 25 dk | 1,85 € + kart 0,50 €
+GO: 🚌 Aerobus | Rossio / Cais do Sodré | 30 dk | 4 €
+GO: 🚕 Taksi / Uber | merkez | 15 dk | 15-20 €
+TIP: Viva Viagem kartını bir kez al, sonra yükleyerek kullan.
+@@berlin
+AIR: Berlin Brandenburg (BER) | 27 km
+GO: 🚆 FEX / RE treni | Hauptbahnhof | 30 dk | 4,70 € (ABC bileti)
+GO: 🚆 S9 / S45 | Alexanderplatz | 45 dk | 4,70 €
+GO: 🚕 Taksi | merkez | 40 dk | 60-70 €
+TIP: Mutlaka ABC bölgesi bileti al; AB bileti havalimanını kapsamaz.
+@@floransa/florence
+AIR: Amerigo Vespucci (FLR) | 5 km
+AIR: Pisa (PSA) | 85 km
+GO: 🚋 T2 tramvayı | FLR → Unità (Santa Maria Novella) | 20 dk | 1,70 €
+GO: 🚆 Tren (Pisa) | PSA → Firenze SMN | 60-80 dk | 10-12 €
+GO: 🚕 Taksi | FLR → merkez | 15 dk | 25-30 €
+TIP: Pisa'ya inersen havalimanı-merkez arası PisaMover ile istasyona geç.
+@@venedik/venice
+AIR: Marco Polo (VCE) | 13 km
+GO: 🚌 ATVO / ACTV otobüsü | Piazzale Roma | 25 dk | 10 €
+GO: ⛴️ Alilaguna su otobüsü | San Marco / Rialto | 75 dk | 15 €
+GO: 🚤 Su taksisi | otel kapısına | 30 dk | 120-150 €
+TIP: Piazzale Roma'dan sonra şehir içinde araç yok, vaporetto ya da yürüyüş.
+@@milano/milan
+AIR: Malpensa (MXP) | 50 km
+AIR: Linate (LIN) | 7 km
+GO: 🚆 Malpensa Express | MXP → Cadorna / Centrale | 40-50 dk | 13 €
+GO: 🚇 Metro M4 | LIN → San Babila | 15 dk | 2,50 €
+GO: 🚌 Otobüs | MXP → Centrale | 50-60 dk | 10 €
+GO: 🚕 Taksi (sabit tarife) | MXP → merkez | 50 dk | 110 €
+TIP: Linate'ye inersen M4 metrosuyla merkez 15 dakika.
+@@napoli/naples
+AIR: Capodichino (NAP) | 6 km
+GO: 🚌 Alibus | Garibaldi istasyonu / Molo Beverello | 20-35 dk | 5 €
+GO: 🚕 Taksi (sabit tarife) | merkez | 20 dk | 21-27 €
+TIP: Taksiye binerken "tariffa predeterminata" (sabit tarife) iste.
+@@munih/munich
+AIR: Franz Josef Strauss (MUC) | 30 km
+GO: 🚆 S1 / S8 treni | Hauptbahnhof / Marienplatz | 40 dk | 14 €
+GO: 🚌 Lufthansa Express Bus | Hauptbahnhof | 45 dk | 12 €
+GO: 🚕 Taksi | merkez | 35 dk | 80-100 €
+TIP: Birkaç kişiyseniz grup günlük bileti (Airport-City-Day-Ticket) daha ucuz.
+@@kopenhag/copenhagen
+AIR: Kastrup (CPH) | 8 km
+GO: 🚇 Metro M2 | Kongens Nytorv / Nørreport | 15 dk | 30 DKK
+GO: 🚆 Tren | Københavns Hovedbanegård | 13 dk | 30 DKK
+GO: 🚕 Taksi | merkez | 20 dk | 250-300 DKK
+TIP: Metro 24 saat çalışır, gece inişlerinde de rahat.
+@@stockholm
+AIR: Arlanda (ARN) | 40 km
+GO: 🚆 Arlanda Express | Centralstation | 18 dk | 330 SEK
+GO: 🚌 Flygbussarna | Cityterminalen | 45 dk | 129 SEK
+GO: 🚆 SL pendeltåg | Centralstation | 40 dk | 170 SEK
+GO: 🚕 Taksi (sabit fiyatlı) | merkez | 40 dk | 600-700 SEK
+TIP: Otobüs en ucuzu; internetten önceden alırsan daha da ucuz.
+@@dublin
+AIR: Dublin Havalimanı (DUB) | 10 km
+GO: 🚌 Dublin Express | O'Connell Street | 30 dk | 8 €
+GO: 🚌 Dublin Bus 16 / 41 | merkez | 45 dk | 2-3 €
+GO: 🚕 Taksi | merkez | 25 dk | 30-35 €
+TIP: Şehir otobüsünde bozuk para üstü verilmez; TFI Leap Card ya da tam para kullan.
+@@bruksel/brussels
+AIR: Brüksel Havalimanı (BRU) | 12 km
+AIR: Charleroi (CRL) | 55 km
+GO: 🚆 Tren | BRU → Bruxelles-Central | 20 dk | 10-11 €
+GO: 🚌 Flibco otobüsü | CRL → Brüksel-Midi | 60 dk | 17 €
+GO: 🚕 Taksi | BRU → merkez | 25 dk | 45-50 €
+TIP: Charleroi "Brüksel" yazsa da şehre bir saat uzaktadır, otobüsü önceden al.
+@@dubrovnik
+AIR: Dubrovnik Havalimanı (DBV) | 20 km
+GO: 🚌 Havalimanı otobüsü | Pile Kapısı / otogar | 35 dk | 10 €
+GO: 🚕 Taksi / Uber | Eski Şehir | 30 dk | 35-45 €
+TIP: Otobüs uçuş saatlerine göre kalkar, inişten sonra hemen çıkışa yönel.
+@@porto
+AIR: Francisco Sá Carneiro (OPO) | 15 km
+GO: 🚇 Metro E (mor hat) | Trindade | 30 dk | 2,60 € + kart 0,60 €
+GO: 🚕 Taksi / Uber | merkez | 20 dk | 20-30 €
+TIP: Metro biletini Andante kartına yükle; Z4 bölgesi bileti gerekir.
+@@sevilla/seville
+AIR: San Pablo (SVQ) | 10 km
+GO: 🚌 EA otobüsü | Plaza de Armas / Santa Justa | 35 dk | 5 €
+GO: 🚕 Taksi (sabit tarife) | merkez | 20 dk | 25-30 €
+TIP: Otobüste tam para ya da kart hazır bulundur.
+@@krakov/krakow
+AIR: John Paul II (KRK) | 15 km
+GO: 🚆 Tren | Kraków Główny | 20 dk | 17 zł
+GO: 🚌 208 / 252 otobüsü | merkez | 40 dk | 6 zł
+GO: 🚕 Taksi / Bolt | merkez | 25 dk | 80-100 zł
+TIP: Tren terminal binasına bağlı yürüyüş yolundan kalkar.
+@@dubai
+AIR: Dubai Uluslararası (DXB) | 5 km
+GO: 🚇 Metro kırmızı hat | Downtown / Marina | 20-45 dk | 5-8 AED
+GO: 🚕 Taksi | Downtown | 20 dk | 50-70 AED
+TIP: Metroda Nol Card kullanılır; altın vagon (Gold Class) iki kat ücretlidir.
+@@new york
+AIR: JFK | 25 km
+AIR: Newark (EWR) | 25 km
+AIR: LaGuardia (LGA) | 13 km
+GO: 🚆 AirTrain + Metro | JFK → Manhattan | 60 dk | 11 $
+GO: 🚆 AirTrain + LIRR | JFK → Penn Station | 40 dk | 17 $
+GO: 🚆 AirTrain + NJ Transit | EWR → Penn Station | 35 dk | 16 $
+GO: 🚕 Sarı taksi (sabit) | JFK → Manhattan | 45-60 dk | 70 $ + bahşiş, köprü
+TIP: JFK'den Manhattan'a taksi sabit ücretlidir, üstüne köprü ve bahşiş eklenir.
+@@tokyo
+AIR: Narita (NRT) | 65 km
+AIR: Haneda (HND) | 15 km
+GO: 🚆 Keikyu / Monorail | HND → Shinagawa / Hamamatsuchō | 20 dk | 300-500 ¥
+GO: 🚆 Narita Express (N'EX) | NRT → Tokyo / Shinjuku | 55-80 dk | 3.070 ¥
+GO: 🚆 Keisei Skyliner | NRT → Ueno | 45 dk | 2.580 ¥
+GO: 🚌 Limousine Bus | otellere | 60-90 dk | 1.300-3.600 ¥
+TIP: Suica / PASMO kartı al; tüm tren ve metrolarda geçer.
+@@seul/seoul
+AIR: Incheon (ICN) | 50 km
+AIR: Gimpo (GMP) | 15 km
+GO: 🚆 AREX Express | ICN → Seoul Station | 45 dk | 11.000 ₩
+GO: 🚆 AREX All-stop | ICN → Seoul Station | 60 dk | 4.450 ₩
+GO: 🚌 Limousine Bus | otel bölgelerine | 60-80 dk | 17.000 ₩
+GO: 🚕 Taksi | ICN → merkez | 60 dk | 60.000-80.000 ₩
+TIP: T-money kartı al; metro, otobüs ve marketlerde geçer.
+@@bangkok
+AIR: Suvarnabhumi (BKK) | 30 km
+AIR: Don Mueang (DMK) | 25 km
+GO: 🚆 Airport Rail Link | BKK → Phaya Thai | 30 dk | 45 ฿
+GO: 🚆 SRT Kırmızı hat | DMK → Bang Sue | 20 dk | 33 ฿
+GO: 🚕 Taksi (taksimetre) | merkez | 40-60 dk | 300-450 ฿ + otoyol
+TIP: Taksiyi resmi kuyruktan al, taksimetre açılsın; havalimanı ücreti 50 ฿ eklenir.
+@@oslo
+AIR: Gardermoen (OSL) | 50 km
+GO: 🚆 Vy bölgesel tren | Oslo S | 23 dk | 136 NOK
+GO: 🚆 Flytoget | Oslo S | 20 dk | 240 NOK
+GO: 🚌 Flybussen | merkez | 45 dk | 199 NOK
+TIP: Vy treni Flytoget kadar hızlı ama neredeyse yarı fiyatına.
+@@helsinki
+AIR: Helsinki-Vantaa (HEL) | 18 km
+GO: 🚆 I / P treni | Helsinki merkez istasyonu | 30 dk | 4,10 € (ABC)
+GO: 🚌 600 otobüsü | Rautatientori | 40 dk | 4,10 €
+GO: 🚕 Taksi | merkez | 25 dk | 40-50 €
+TIP: HSL uygulamasından ABC bölgesi bileti al.
+@@reykjavik
+AIR: Keflavík (KEF) | 50 km
+GO: 🚌 Flybus | BSÍ otogarı | 45 dk | 4.000-4.500 ISK
+GO: 🚌 Airport Direct | merkez / otel | 45 dk | 5.000-6.000 ISK
+GO: 🚕 Taksi | merkez | 45 dk | 20.000-25.000 ISK
+TIP: Taksi çok pahalı; otobüs biletini önceden internetten al.
+@@zurih/zurich
+AIR: Zürih Havalimanı (ZRH) | 10 km
+GO: 🚆 Tren | Zürich HB | 12 dk | 7 CHF
+GO: 🚋 10 numaralı tramvay | merkez | 35 dk | 7 CHF
+GO: 🚕 Taksi | merkez | 20 dk | 60-70 CHF
+TIP: Trenler 10 dakikada bir; terminalin altındaki istasyondan kalkar.
+@@cenevre/geneva
+AIR: Cenevre Havalimanı (GVA) | 5 km
+GO: 🚆 Tren | Cornavin istasyonu | 7 dk | ücretsiz bilet
+GO: 🚌 5 / 10 otobüsü | merkez | 20 dk | ücretsiz bilet
+GO: 🚕 Taksi | merkez | 15 dk | 35-45 CHF
+TIP: Bagaj alanındaki makineden 80 dakikalık ücretsiz toplu taşıma bileti al.
+@@salzburg
+AIR: W. A. Mozart Havalimanı (SZG) | 4 km
+GO: 🚌 2 / 10 otobüsü | Hauptbahnhof / merkez | 20 dk | 3 €
+GO: 🚕 Taksi | merkez | 15 dk | 20-25 €
+TIP: Şehir küçük; otobüsle her yere çabuk ulaşırsın.
+@@tiflis/tbilisi
+AIR: Tiflis Uluslararası (TBS) | 17 km
+GO: 🚌 337 otobüsü | Rustaveli / tren istasyonu | 40 dk | 1 ₾
+GO: 🚕 Bolt / Yandex | merkez | 25 dk | 25-35 ₾
+TIP: Havalimanında taksi teklif edenler yerine uygulamadan araç çağır.
+@@batum/batumi
+AIR: Batum Havalimanı (BUS) | 5 km
+GO: 🚌 10 numaralı otobüs | merkez / bulvar | 20 dk | 1 ₾
+GO: 🚕 Bolt / taksi | merkez | 10 dk | 10-15 ₾
+TIP: Sarp sınır kapısı da 20 km; Türkiye'den karayoluyla gelmek de kolay.
+@@baku
+AIR: Haydar Aliyev (GYD) | 25 km
+GO: 🚌 H1 Aeroexpress | 28 May metro istasyonu | 40 dk | 1,50 ₼
+GO: 🚕 Bolt / Baku Taxi | merkez | 30 dk | 20-30 ₼
+TIP: H1 otobüsü için BakıKart gerekir, havalimanındaki makineden al.
+@@belgrad/belgrade
+AIR: Nikola Tesla (BEG) | 18 km
+GO: 🚌 A1 minibüsü | Slavija meydanı | 30 dk | 400 RSD
+GO: 🚌 72 otobüsü | Zeleni venac | 40 dk | 150 RSD
+GO: 🚕 Taksi (kuponlu) | merkez | 25 dk | 2.000-2.500 RSD
+TIP: Taksi için gelen salonundaki bankodan sabit fiyatlı kupon al.
+@@saraybosna/sarajevo
+AIR: Saraybosna Havalimanı (SJJ) | 12 km
+GO: 🚌 Havalimanı otobüsü (Centrotrans) | Başçarşı | 30 dk | 5 KM
+GO: 🚕 Taksi | Başçarşı | 20 dk | 25-35 KM
+TIP: Otobüs uçuş saatlerine göre kalkar, saatleri gelen salonunda yazar.
+@@sofya/sofia
+AIR: Sofya Havalimanı (SOF) | 10 km
+GO: 🚇 Metro M4 | Terminal 2 → Serdika (merkez) | 20 dk | 0,85 €
+GO: 🚕 OK Supertrans taksi | merkez | 20 dk | 10-15 €
+TIP: Taksiyi resmi OK Supertrans bankosundan al.
+@@varsova/warsaw
+AIR: Chopin (WAW) | 10 km
+AIR: Modlin (WMI) | 40 km
+GO: 🚆 S2 / S3 treni | WAW → Warszawa Centralna | 20 dk | 4,40 zł
+GO: 🚌 175 otobüsü | WAW → merkez | 30 dk | 4,40 zł
+GO: 🚌 Modlin Bus | WMI → merkez | 50 dk | 40 zł
+TIP: 75 dakikalık bilet tren ve otobüste geçer, makinelerden kartla al.
+@@kahire/cairo
+AIR: Kahire Uluslararası (CAI) | 22 km
+GO: 🚕 Uber / Careem | merkez | 40-60 dk | 200-350 EGP
+GO: 🚌 Havalimanı otobüsü | Tahrir | 60 dk | 50-100 EGP
+GO: 🚕 Limuzin taksi | merkez | 45 dk | 600-900 EGP
+TIP: Uber resmi taksilerden çok daha ucuz ve sorunsuzdur.
+@@marakes/marrakech
+AIR: Menara (RAK) | 6 km
+GO: 🚌 19 numaralı otobüs | Jemaa el-Fnaa | 25 dk | 30-35 MAD
+GO: 🚕 Taksi | Medina | 15 dk | 100-150 MAD
+TIP: Taksiye binmeden fiyatı kesinleştir; riyadınız transfer ayarlayabilir.
+@@santorini
+AIR: Santorini Havalimanı (JTR) | 6 km
+GO: 🚌 KTEL otobüsü | Fira | 20 dk | 2,50 €
+GO: 🚕 Taksi | Fira / Oia | 15-30 dk | 25-50 €
+TIP: Adada taksi az; yazın transferi önceden ayarla.
+@@singapur/singapore
+AIR: Changi (SIN) | 20 km
+GO: 🚇 MRT (yeşil hat) | merkez | 40 dk | 2-3 S$
+GO: 🚕 Taksi / Grab | merkez | 25 dk | 25-40 S$
+TIP: Temassız banka kartıyla MRT turnikelerinden doğrudan geçebilirsin.
+@@kyoto
+AIR: Kansai (KIX) | 100 km
+AIR: Itami (ITM) | 45 km
+GO: 🚆 Haruka Express | KIX → Kyoto istasyonu | 80 dk | 3.600 ¥
+GO: 🚌 Limousine Bus | KIX → Kyoto istasyonu | 90 dk | 2.800 ¥
+GO: 🚌 Limousine Bus | ITM → Kyoto istasyonu | 55 dk | 1.400 ¥
+TIP: Kyoto'nun kendi havalimanı yok; en yakın büyük havalimanı Kansai'dir.`;
+let AIRM=null;
+function airOf(city){if(!AIRM){AIRM={};AIR_SRC.split('@@').forEach(b=>{b=b.trim();if(!b)return;const L=b.split('\n'),o={a:[],g:[],t:''};L.slice(1).forEach(l=>{const m=l.match(/^(AIR|GO|TIP):\s*(.*)$/);if(!m)return;const f=m[2].split('|').map(x=>x.trim());if(m[1]==='AIR')o.a.push(f);else if(m[1]==='GO')o.g.push(f);else o.t=m[2]});L[0].split('/').forEach(k=>AIRM[norm(k)]=o)})}
+  const k=norm(String(city||'').split(',')[0].trim());return AIRM[k]||AIRM[k.replace(/ /g,'')]||null}
+function airCard(t,open){if(t.sample)return'';const cities=[...new Set(stopsOf(t).map(x=>x.c))];
+  return cities.map(city=>{const A=airOf(city);if(!A)return'';const c0=city.split(',')[0],c=cc(city);
+    const rows=A.g.map(g=>{const [nm,rt,tm,pr]=g,em=(nm.match(/^\S+/)||[''])[0],name=nm.replace(/^\S+\s*/,''),tl=/\d/.test(pr||'')?tlOf(pr,c):'';
+      return `<div class="ar"><span class="ae">${esc(em)}</span><div class="tx"><b>${esc(name)}</b><div class="sm">${esc(rt||'')}${tm?' · ⏱ '+esc(tm):''}</div></div><div class="ap"><b>${esc(pr||'')}</b>${tl?`<small>${tl}</small>`:''}</div></div>`}).join('');
+    return `<details class="card air"${open?' open':''}><summary><b>✈️ Havalimanından ${esc(c0)} merkezine</b> <span class="sm">· ${A.a.map(a=>esc(a[0].match(/\(([A-Z]{3})\)/)?.[1]||a[0])).join(', ')}</span></summary>
+    <div class="aps">${A.a.map(a=>`<span class="badge">${esc(a[0])} · ${esc(a[1]||'')}</span>`).join(' ')}</div>${rows}
+    ${A.t?`<p class="sm" style="margin:8px 0 0">💡 ${esc(A.t)}</p>`:''}<p class="sm" style="margin:6px 0 0;opacity:.75">Fiyatlar yaklaşıktır, her yıl biraz değişebilir.</p></details>`}).join('')}
 function vRehber(t){const g=t.guide,city=t.name.split(',')[0].trim(),fl=flag(cc(t.name));
   if(gBusy===t.id)return `<div class="card" style="text-align:center;padding:26px 16px"><div class="spin"></div><h3 style="margin:12px 0 4px">${esc(city)} araştırılıyor…</h3><p class="sm" id="gProg" style="margin:0">Güncel kaynaklara bakılıyor. Bu 1-2 dakika sürebilir, sayfadan ayrılma.</p></div>`;
   if(!g)return `<div class="card" style="text-align:center;padding:26px 16px"><div style="font-size:44px;line-height:1">${fl||'🧭'}</div><h3 style="font-size:19px;margin:10px 0 6px">${esc(city)} rehberi</h3><p class="sm" style="margin:0 0 14px">Görülecek yerler, iyi restoranlar, mutlaka denemen gereken yemekler ve içecekler, pratik ipuçları. ${smp?'Claude güncel kaynaklara bakıp senin için hazırlar; ':''}Bir kez hazırlanınca gezinde saklanır.</p>${smp?`<button class="o" data-a="gGen">${ic('spark')} Rehberi hazırla</button>`:''}</div>`+(smp?'':gManual(false));
@@ -2905,6 +3233,7 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'sub':S.sub=b.dataset.c;render();return;
   case'slow':S.slow=!S.slow;render();return;
   case'say':say(i,b.dataset.v);return;
+  case'openToday':S.cur=i;S.tab='plan';S.pv=i;S.ps='bugun';saveLocal();render();scrollTo(0,0);return;
   case'cvPick':coverPick(b.dataset.c);return;
   case'cvSet':{S.prefs.cimg=S.prefs.cimg||{};S.prefs.cimg[b.dataset.v]=b.dataset.u;savePrefs();WC['c:'+b.dataset.v]={u:b.dataset.u};wsave();$('viewDlg').close();render();toast('Kapak fotoğrafı değişti');return}
   case'cvReset':{delete S.prefs.cimg[b.dataset.v];delete WC['c:'+b.dataset.v];wsave();savePrefs();$('viewDlg').close();render();return}
@@ -3094,7 +3423,7 @@ loadLocal();
 if(!S.trips.length)S.trips=[sample()];
 S.trips.forEach(t=>t.places.forEach(p=>p.ph=p.ph||[]));
 setTimeout(()=>{S.trips.forEach(t=>{if(fixCur(t)){saveTrip(t);if(!CL)rateFetch(t.cur).then(({r,d})=>{t.rate=r;t.rateAt=d;saveTrip(t);render()}).catch(()=>{})}});render()},0);
-{const a=activeTrip();if(a){S.cur=a.id;S.tab='plan';S.pv=a.id;S.ps='bugun'}}
+{const a=activeTrip();if(a)S.cur=a.id;S.tab='plan';S.pv='list'}
 S.cur=S.cur&&S.trips.some(x=>x.id===S.cur)?S.cur:trip()?.id;render();
 
 function sync(kind,col,get,set,skip){let first=true;
