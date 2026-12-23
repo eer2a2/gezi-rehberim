@@ -327,7 +327,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='24.12 · 2';
+const CL=!!(window.claude&&window.claude.use);const VER='24.12 · 3';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -2734,8 +2734,7 @@ function vValiz(t){const n=t.pack.filter(x=>x.d).length;
   <form class="row" data-f="kAdd" style="margin-top:8px"><input name="t" required placeholder="Eşya ekle" aria-label="Eşya"><button>Ekle</button></form></div>`}
 
 function vBilgi(t){const I=t.info,F=[['emerg','Acil durum numarası'],['embassy','Türk Büyükelçiliği / Konsolosluk (telefon, adres)'],['hotel','Otel adı ve adresi'],['flight','Uçuş bilgileri (PNR, saat)']];
-  return `<div class="card">${HD('🚨','Acil ve iletişim','')}${F.map(([k,l])=>`<label class="f"><span>${l}</span><input data-i2="${k}" value="${esc(I[k])}"></label>`).join('')}<label class="f"><span>Notlar</span><textarea data-i2="notes" rows="4">${esc(I.notes)}</textarea></label></div>
-  <div class="card">${HD('⚙️','Gezi','')}<div class="row"><button class="g" data-a="tripEdit">Geziyi düzenle</button><button class="g" data-a="tripDel" style="color:var(--bad)">Geziyi sil</button></div></div>
+  return `<div class="card">${HD('⚙️','Gezi','')}<div class="row"><button class="g" data-a="tripEdit">Geziyi düzenle</button><button class="g" data-a="tripDel" style="color:var(--bad)">Geziyi sil</button></div></div>
   <div class="card">${HD('💾','Yedek ve taşıma','Tüm veriler tek dosyada')}
   <div class="row"><button class="${bakBlob?'o':''}" data-a="${bakBlob?'bakSave':'bakPrep'}">${bakBlob?'Yedeği kaydet':'Yedeği dosyaya kaydet'}</button><button class="g" data-a="bakOpen">Yedekten yükle</button></div>
   <details style="margin-top:12px"><summary class="sm" style="cursor:pointer">Metin olarak yedek (fotoğrafsız)</summary><div class="row" style="margin-top:8px"><button class="g" data-a="bak">Kopyala</button></div><label class="f" style="margin-top:8px"><span>Kopyalanmış yedeği yapıştır</span><textarea id="imp" rows="3"></textarea></label><button class="g" data-a="imp">Geri yükle</button></details>
