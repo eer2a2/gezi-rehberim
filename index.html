@@ -303,7 +303,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='23.12 · 3';
+const CL=!!(window.claude&&window.claude.use);const VER='23.12 · 5';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -545,7 +545,7 @@ function vStops(t){const st=t.stops||[];const tot=tripLen(t),SO=stopsOf(t),col=t
   ${st.length?st.map((x,i)=>`<div class="it"><span class="tm" style="min-width:22px">${i+1}.</span><span class="tx"><b>${flag(cc(x.c))} ${esc(x.c)}</b></span><button class="ib" data-a="stN" data-i="${esc(x.id)}" data-v="-1" aria-label="Bir gün azalt">−</button><b style="min-width:42px;text-align:center">${x.n} gün</b><button class="ib" data-a="stN" data-i="${esc(x.id)}" data-v="1" aria-label="Bir gün artır">+</button><button class="x" data-a="stDel" data-i="${esc(x.id)}" aria-label="Şehri çıkar">×</button></div>`).join(''):'<p class="sm" style="margin:6px 0">Birden fazla şehir gezeceksen şehirleri sırayla ekle; günler şehirlere göre bölünür.</p>'}
   <form class="row" data-f="stAdd" style="margin-top:8px"><input name="c" list="stDL" required placeholder="Şehir, ülke (ör. Floransa, İtalya)" aria-label="Şehir"><input name="n" type="number" min="1" value="2" style="flex:0 0 76px" aria-label="Gün"><button>Ekle</button></form><datalist id="stDL">${Object.entries(CITYD).flatMap(([c,v])=>v.split(',').map(x=>`<option value="${esc(x+', '+cname(c))}">`)).join('')}</datalist>
   ${t.start&&st.length&&st.reduce((a,x)=>a+(+x.n||0),0)!==tot?`<p class="sm" style="margin:8px 0 0">Gezi ${tot} gün; şehir günlerinin toplamı ${st.reduce((a,x)=>a+(+x.n||0),0)}. Fazla ya da eksik günler son şehre sayılır.</p>`:''}</details>`}
-function daySug(t,k,i){const city=dayCity(t,i),key=fkey(city),g=key&&PF()[key];
+function daySug(t,k,i){const city=dayCity(t,i),key=fkey(city),g=key&&getFood(key);
   if(!g)return key?`<button class="lnk" data-a="psub" data-c="food" data-v="${esc(city)}" style="color:var(--ac)">🍽 ${esc(city.split(',')[0])}’da ne yenir? Öneri hazırla</button>`:'';
   const Y=arr(g.d.yemek).concat(arr(g.d.restoran).map(r=>({ad:r.ad,nerede:r.neyenir}))),x=Y.length?Y[i%Y.length]:null;if(!x)return'';
   return `<div class="sug"><span>🍽 <b>Bugün dene:</b> ${esc(str(x.ad))}${x.nerede?` <span class="sm">· ${esc(str(x.nerede))}</span>`:''}</span><button class="lnk" data-a="toDayQ" data-k="${k}" data-n="${esc(str(x.ad))}" data-v="${esc(str(x.nerede||''))}">${ic('plus')}Ekle</button></div>`}
@@ -720,7 +720,7 @@ async function offPrep(t,b){if(CL)return;if(!navigator.onLine){toast('Önce inte
     set('Kur…');if(okCur(t.cur)&&t.cur!=='TRY'&&!t.rateLock)await rateFetch(t.cur).then(({r})=>{t.rate=r;t.rateAt=today()}).catch(()=>{});
     set('Yer önerileri…');for(const c of cities){const L=await sugCity(c).catch(()=>[]);for(const x of (L||[]).slice(0,12))await warm(x.u)}
     const P=t.places.filter(p=>!(p.ph||[]).length);for(let i=0;i<P.length;i++){set(`Yer fotoğrafları ${i+1}/${P.length}`);const v=await placeImg(P[i].n,cityOfPlace(t,P[i]),P[i].wt);await warm(v?.u)}
-    const F=[];cities.forEach(c=>{const g=PF()[fkey(c)];if(g?.d){const d=typeof g.d==='string'?parseFood(g.d):g.d;[...arr(d?.yemek),...arr(d?.icecek)].forEach(x=>F.push(str(x.ad||'')))}});
+    const F=[];cities.forEach(c=>{const g=getFood(fkey(c));if(g?.d){const d=typeof g.d==='string'?parseFood(g.d):g.d;[...arr(d?.yemek),...arr(d?.icecek)].forEach(x=>F.push(str(x.ad||'')))}});
     for(let i=0;i<F.length;i++){if(!F[i])continue;set(`Yemek fotoğrafları ${i+1}/${F.length}`);const v=await foodImg(F[i]);await warm(v?.u)}
     set('Harita…');for(const c of cities){const g=await geo(c);if(!g)continue;for(const z of [13,14,15]){const n=2**z,cx=Math.floor(mx(g.lo,z)/256),cy=Math.floor(my(g.la,z)/256),R=z===13?1:2;const jobs=[];for(let dx=-R;dx<=R;dx++)for(let dy=-R;dy<=R;dy++)jobs.push(warm(`https://tile.openstreetmap.org/${z}/${((cx+dx)%n+n)%n}/${cy+dy}.png`));await Promise.all(jobs)}}
     const PL=t.places.filter(p=>p.la!=null);for(const p of PL){const z=16;await warm(`https://tile.openstreetmap.org/${z}/${Math.floor(mx(p.lo,z)/256)}/${Math.floor(my(p.la,z)/256)}.png`)}
@@ -1031,6 +1031,1213 @@ function flyCelebrate(t){if(noMotion())return;const el=document.createElement('d
   document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
 
 /* city guide */
+
+/* ===== hazır şehir rehberleri (50 şehir) ===== */
+const CF_SRC=`@@edinburgh/edinburg
+ÖZET: Doyurucu İskoç mutfağı; haggis, deniz ürünleri ve viski.
+YE: Haggis, neeps & tatties | pub'larda, Old Town | baharatlı kuzu sakatat, şalgam, patates | 12-16 £ |
+YE: Full Scottish breakfast | kafelerde, sabah | sosis, bacon, black pudding, yumurta | 9-13 £ | domuz
+YE: Cullen skink | pub ve restoranlarda | füme mezgit çorbası | 7-10 £ |
+YE: Fish and chips | Leith ve şehir geneli | kızarmış balık ve patates | 10-14 £ |
+YE: Cranachan | restoranlarda | ahududu, krema, yulaf, viskili tatlı | 6-8 £ |
+YE: Shortbread | fırın ve kafelerde | tereyağlı İskoç kurabiyesi | 2-4 £ |
+İÇ: Viski (single malt) | Royal Mile barlarında | İskoçya'nın simgesi | alkollü
+İÇ: Irn-Bru | her market ve kafede | turuncu, tatlı İskoç gazozu | alkolsüz
+İÇ: Real ale | geleneksel pub'larda | fıçı birası | alkollü
+RESTORAN: Oink | domuz rostosu sandviç | Victoria Street | 6-9 £ | ucuz
+RESTORAN: Mums Great Comfort Food | sosis, püre, pie | Forrest Road | 12-16 £ | ucuz
+RESTORAN: The Last Drop | haggis, fish and chips | Grassmarket | 15-20 £ | orta
+İPUCU: Pub'larda öğle menüsü akşamdan belirgin şekilde ucuzdur.
+İPUCU: Royal Mile'ın tepesindeki mekânlar pahalı; birkaç sokak aşağısı daha uygundur.
+GECE: Sandy Bell's | canlı müzik | Forrest Road | her akşam 21:00 sonrası | bira 5-6 £ | İskoç folk müziği oturumları
+GECE: The Bow Bar | pub | Victoria Street | akşam | viski 5-8 £ | yüzlerce viski çeşitli klasik pub
+GECE: Grassmarket pub'ları | pub | Grassmarket | Cuma-Cumartesi | bira 5-6 £ | kale manzaralı canlı meydan
+GECE: Calton Hill gün batımı | alkolsüz akşam | Calton Hill | gün batımı | ücretsiz | şehre tepeden bakış
+SEMT: Grassmarket ve Cowgate | pub ve canlı müzik dolu
+SEMT: Leith | liman kıyısında daha sakin barlar
+GECEİPUCU: Pub'lar genelde 01:00'de, kulüpler 03:00'te kapanır.
+GECEİPUCU: Akşamları hava çabuk soğur, rüzgârlık al.
+@@londra/london
+ÖZET: Dünyanın her mutfağını bulabileceğin, pub kültürü güçlü bir şehir.
+YE: Fish and chips | şehir geneli, fish & chip dükkânları | kızarmış balık ve patates | 10-15 £ |
+YE: Sunday roast | pub'larda, pazar günü | kızarmış et, Yorkshire puding | 16-22 £ |
+YE: Full English breakfast | kafelerde | sosis, bacon, fasulye, yumurta | 9-13 £ | domuz
+YE: Pie and mash | geleneksel dükkânlar | etli turta ve patates püresi | 6-9 £ |
+YE: Salt beef bagel | Brick Lane | tuzlanmış dana eti simidi | 6-8 £ |
+YE: Scone ve kaymak | çay salonlarında | kremalı, reçelli çörek | 4-6 £ |
+İÇ: İngiliz çayı | kafelerde | sütlü çay | alkolsüz
+İÇ: Ale | pub'larda | fıçı birası, pint olarak | alkollü
+İÇ: Pimm's | yazın pub bahçelerinde | meyveli yaz içkisi | alkollü
+RESTORAN: Beigel Bake | salt beef bagel | Brick Lane | 3-8 £ | ucuz
+RESTORAN: Borough Market | sokak yemekleri tezgâhları | London Bridge | 8-14 £ | ucuz
+RESTORAN: Dishoom | Hint kahvaltısı ve köri | Covent Garden | 20-30 £ | orta
+İPUCU: Pub'larda sipariş bara verilir, masaya servis yoktur.
+İPUCU: Hazır sandviç zincirleri en ucuz öğle yemeğidir.
+GECE: Ye Olde Cheshire Cheese | pub | Fleet Street | akşam | bira 6-7 £ | 1667'den kalma tarihi pub
+GECE: Ronnie Scott's | canlı müzik | Soho | 19:00 sonrası | giriş 25-50 £ | efsanevi caz kulübü
+GECE: Sky Garden | çatı barı | City | akşam, önceden ücretsiz kayıtla | ücretsiz giriş | şehir manzaralı bahçe
+GECE: South Bank yürüyüşü | alkolsüz akşam | South Bank | gün batımı sonrası | ücretsiz | ışıklı Thames kıyısı
+SEMT: Soho | bar, tiyatro ve gece hayatının merkezi
+SEMT: Shoreditch | kokteyl barları ve kulüpler
+GECEİPUCU: Pub'lar genelde 23:00'te kapanır, son sipariş zili çalar.
+GECEİPUCU: Hafta sonu bazı metro hatları gece de çalışır (Night Tube).
+@@paris
+ÖZET: Fırınlar, bistrolar ve kafe kültürüyle klasik Fransız mutfağı.
+YE: Kruvasan | mahalle fırınlarında | tereyağlı kat kat hamur | 1,5-2 € |
+YE: Jambon-beurre | fırınlarda | jambonlu tereyağlı baget | 4-6 € | domuz
+YE: Croque-monsieur | kafelerde | jambonlu peynirli tost | 9-13 € | domuz
+YE: Steak frites | bistrolarda | biftek ve patates kızartması | 18-25 € |
+YE: Crêpe | sokak tezgâhlarında | ince krep, şekerli ya da tuzlu | 4-8 € |
+YE: Macaron | pastanelerde | renkli badem kurabiyesi | 2-3 € adet |
+İÇ: Café crème | kafelerde | sütlü kahve | alkolsüz
+İÇ: Şarap | bistro ve şarap barlarında | kadeh kadeh | alkollü
+İÇ: Chocolat chaud | kafelerde | yoğun sıcak çikolata | alkolsüz
+RESTORAN: Bouillon Chartier | klasik Fransız yemekleri | Grands Boulevards | 15-20 € | ucuz
+RESTORAN: L'As du Fallafel | falafel dürüm | Le Marais | 8-12 € | ucuz
+RESTORAN: Le Relais de l'Entrecôte | biftek ve patates | Saint-Germain | 30-35 € | orta
+İPUCU: Kafede barda ayakta içmek oturmaktan ucuzdur.
+İPUCU: Öğle "formule" menüleri akşam yemeğinden çok daha uygundur.
+GECE: Le Caveau de la Huchette | canlı müzik | Latin Quarter | 21:00 sonrası | giriş 15-20 € | 1940'lardan beri caz ve swing
+GECE: Canal Saint-Martin barları | pub | 10. bölge | akşam | bira 6-8 € | kanal kıyısında yerel barlar
+GECE: Sacré-Cœur basamakları | manzara terası | Montmartre | gün batımı | ücretsiz | şehre tepeden bakış
+GECE: Eyfel Kulesi ışık gösterisi | alkolsüz akşam | Trocadéro | her saat başı, karanlıkta | ücretsiz | 5 dakikalık ışıltı
+SEMT: Le Marais | bar ve kafelerle canlı
+SEMT: Oberkampf | uygun barlar ve kulüpler
+GECEİPUCU: Akşam yemeği 20:00'den önce pek başlamaz.
+GECEİPUCU: Metro 01:00 civarında, hafta sonu 02:00'de kapanır.
+@@roma/rome
+ÖZET: Az malzemeyle yapılan makarna, fırın ve sokak lezzetleri ağırlıklı Roma mutfağı.
+YE: Cacio e pepe | trattorialarda | peynir-karabiberli makarna | 10-13 € |
+YE: Carbonara | trattorialarda | yumurta ve guanciale soslu makarna | 11-14 € | domuz
+YE: Pizza al taglio | fırınlarda | dilimle satılan tepsi pizzası | 3-6 € |
+YE: Supplì | pizzacılarda | içi mozzarellalı kızarmış pirinç topu | 2-3 € |
+YE: Maritozzo | pastanelerde | kremalı tatlı çörek | 3-4 € |
+YE: Gelato | gelaterialarda | İtalyan dondurması | 3-5 € |
+İÇ: Espresso | barda ayakta | yoğun İtalyan kahvesi | alkolsüz
+İÇ: Chinotto | her barda | acı portakallı gazoz | alkolsüz
+İÇ: Spritz | aperitivo saatinde | portakal renkli aperitif | alkollü
+RESTORAN: Sant'Eustachio Il Caffè | espresso | Pantheon | 1,5-3 € | ucuz
+RESTORAN: Pizzeria Ai Marmi | pizza ve supplì | Trastevere | 12-15 € | ucuz
+RESTORAN: Antico Forno Roscioli | pizza bianca ve rossa | Campo de' Fiori | 4-8 € | ucuz
+İPUCU: Trevi ve Navona çevresinde fotoğraflı menü sunan yerlerden uzak dur.
+İPUCU: Hesaptaki "coperto" (1-3 €) normaldir; bahşiş zorunlu değil.
+GECE: Big Mama | canlı müzik | Trastevere | 22:30 gösteri | içki 6-10 € | 1984'ten beri blues kulübü
+GECE: Trastevere barları | pub | Trastevere | akşam | bira 5-7 € | dar sokaklarda kalabalık barlar
+GECE: Terrazza del Pincio | manzara terası | Piazza del Popolo üstü | gün batımı | ücretsiz | Roma kubbelerine bakış
+GECE: Trevi ve Navona gece yürüyüşü | alkolsüz akşam | Centro Storico | 22:00 sonrası | ücretsiz | ışıklı meydanlar
+SEMT: Trastevere | pub, bar ve canlı müzik bir arada
+SEMT: Testaccio | gece geç saatlerde kulüpler
+GECEİPUCU: Kulüpler 01:30'dan önce dolmaz.
+GECEİPUCU: Dönüşte resmi taksi çağır, rastgele araca binme.
+@@barselona/barcelona
+ÖZET: Tapas, deniz ürünleri ve Katalan mutfağının buluştuğu şehir.
+YE: Patatas bravas | tapas barlarında | acı soslu kızarmış patates | 4-6 € |
+YE: Pan con tomate | her barda | domatesli, zeytinyağlı ekmek | 2-4 € |
+YE: Paella | Barceloneta'da | safranlı pirinç ve deniz ürünleri | 15-22 € |
+YE: Jamón ibérico | tapas barlarında | kurutulmuş İspanyol jambonu | 8-15 € | domuz
+YE: Croquetas | tapas barlarında | kremalı kroket | 1,5-2,5 € adet |
+YE: Crema catalana | restoranlarda | karamelize kremalı tatlı | 4-6 € |
+İÇ: Vermut | bodegalarda, öğlen | bitkili aperitif | alkollü
+İÇ: Cava | barlarda | Katalan köpüklü şarabı | alkollü
+İÇ: Horchata | sıcak günlerde kafelerde | bademsi bitki sütü | alkolsüz
+RESTORAN: La Boqueria | tezgâhlarda tapas ve meyve | La Rambla | 8-15 € | ucuz
+RESTORAN: Bar Cañete | tapas | El Raval | 25-35 € | orta
+RESTORAN: La Cova Fumada | bomba ve kalamar | Barceloneta | 10-15 € | ucuz
+İPUCU: Öğlen "menú del día" 3 tabak ve içecekle uygundur.
+İPUCU: Las Ramblas üzerindeki restoranlar pahalı ve turistik.
+GECE: Harlem Jazz Club | canlı müzik | Gotik Mahalle | 22:00 sonrası | giriş 5-10 € | küçük caz kulübü
+GECE: El Born barları | kokteyl bar | El Born | 21:00 sonrası | kokteyl 9-12 € | dar sokaklarda kokteyl barları
+GECE: Bunkers del Carmel | manzara terası | El Carmel | gün batımı | ücretsiz | şehre panoramik bakış
+GECE: Montjuïc Sihirli Çeşmesi | alkolsüz akşam | Plaça d'Espanya | gösteri günlerinde akşam | ücretsiz | müzikli su gösterisi
+SEMT: El Born | bar ve kokteyl ağırlıklı
+SEMT: Port Olímpic | sahil kulüpleri
+GECEİPUCU: Kulüpler 01:00'den önce boştur; gece çok geç başlar.
+GECEİPUCU: Kalabalık yerlerde yankesicilere dikkat et.
+@@madrid
+ÖZET: Tapas turu, jamón ve geç saatlerde yemek yeme kültürü.
+YE: Bocadillo de calamares | Plaza Mayor çevresi | kalamar sandviçi | 4-6 € |
+YE: Churros con chocolate | chocolaterialarda | çikolatalı hamur tatlısı | 4-6 € |
+YE: Cocido madrileño | geleneksel lokantalarda | nohutlu etli güveç | 15-22 € | domuz
+YE: Tortilla española | her barda | patatesli omlet | 3-5 € |
+YE: Huevos rotos | tapas barlarında | patates üstü yumurta | 8-12 € |
+YE: Jamón ibérico | jamón dükkânlarında | kurutulmuş jambon | 8-15 € | domuz
+İÇ: Caña | barlarda | küçük fıçı bira | alkollü
+İÇ: Vermut | La Latina'da, pazar | aperitif | alkollü
+İÇ: Café con leche | kafelerde | sütlü kahve | alkolsüz
+RESTORAN: Chocolatería San Ginés | churros | Sol | 5-7 € | ucuz
+RESTORAN: Mercado de San Miguel | tapas tezgâhları | Plaza Mayor | 15-25 € | orta
+RESTORAN: El Brillante | kalamar sandviçi | Atocha | 5-8 € | ucuz
+İPUCU: Birçok barda içkiyle küçük bir tapa ücretsiz gelir.
+İPUCU: Akşam yemeği 21:00'den önce başlamaz.
+GECE: Café Central | canlı müzik | Plaza del Ángel | 21:00 sonrası | giriş 15-20 € | köklü caz kulübü
+GECE: Malasaña barları | pub | Malasaña | 22:00 sonrası | bira 3-4 € | alternatif barlar
+GECE: Templo de Debod | manzara terası | Parque del Oeste | gün batımı | ücretsiz | Mısır tapınağı ve gün batımı
+GECE: Gran Vía yürüyüşü | alkolsüz akşam | Gran Vía | akşam | ücretsiz | ışıklı cadde ve vitrinler
+SEMT: La Latina | tapas ve pazar vermutu
+SEMT: Malasaña | barlar ve genç kalabalık
+GECEİPUCU: Gece hayatı gece yarısından sonra canlanır.
+GECEİPUCU: Metro 01:30'da kapanır, sonra gece otobüsü (búho) var.
+@@amsterdam
+ÖZET: Sokak atıştırmalıkları, peynir ve kahve kültürüyle rahat bir mutfak.
+YE: Stroopwafel | pazarlarda | karamelli ince waffle | 2-4 € |
+YE: Patat met mayo | patates dükkânlarında | külahta patates kızartması | 4-6 € |
+YE: Haring | balık tezgâhlarında | çiğ ringa balığı | 3-5 € |
+YE: Bitterballen | kafe ve barlarda | kızarmış et kroketi | 6-9 € |
+YE: Poffertjes | pazarlarda | minik pankek | 5-7 € |
+YE: Appeltaart | kafelerde | elmalı turta | 4-6 € |
+İÇ: Heineken / yerel bira | kahverengi kafelerde | Hollanda birası | alkollü
+İÇ: Jenever | eski içki evlerinde | Hollanda cini | alkollü
+İÇ: Verse muntthee | kafelerde | taze nane çayı | alkolsüz
+RESTORAN: Winkel 43 | elmalı turta | Jordaan | 5-8 € | ucuz
+RESTORAN: Albert Cuyp Markt | sokak yemekleri | De Pijp | 6-12 € | ucuz
+RESTORAN: Foodhallen | yemek tezgâhları | Oud-West | 12-20 € | orta
+İPUCU: Kart ödemesi yaygın, bazı yerler nakit almaz.
+İPUCU: Bisiklet yollarında yürüme, çok hızlı geçerler.
+GECE: Café Hoppe | pub | Spui | akşam | bira 4-6 € | 1670'ten beri kahverengi kafe
+GECE: Bourbon Street | canlı müzik | Leidseplein | 22:00 sonrası | giriş çoğu gece ücretsiz | blues barı
+GECE: A'DAM Lookout | çatı barı | Noord | gün batımı | giriş 16-20 € | şehir ve liman manzarası
+GECE: Kanal tekne turu | alkolsüz akşam | Merkez | akşam | 15-20 € | ışıklı kanallarda tur
+SEMT: Leidseplein | barlar ve kulüpler
+SEMT: Jordaan | sakin kahverengi kafeler
+GECEİPUCU: Sokakta alkol tüketmek birçok bölgede yasak.
+GECEİPUCU: Gece otobüsleri merkezden her yöne çalışır.
+@@prag/prague
+ÖZET: Doyurucu Çek yemekleri ve dünyanın en uygun biralarından biri.
+YE: Svíčková | geleneksel lokantalarda | kremalı soslu dana ve knedlík | 250-350 Kč |
+YE: Gulaş | pub'larda | knedlíkli et yahnisi | 220-300 Kč |
+YE: Vepřo knedlo zelo | lokantalarda | domuz rosto, lahana, knedlík | 250-320 Kč | domuz
+YE: Smažený sýr | her yerde | kızarmış peynir | 180-250 Kč |
+YE: Trdelník | sokak tezgâhlarında | şekerli silindir hamur | 100-150 Kč |
+YE: Chlebíčky | şarküterilerde | süslü açık sandviç | 40-70 Kč |
+İÇ: Pilsner Urquell | pub'larda | Çek lager birası | alkollü
+İÇ: Becherovka | barlarda | bitkili likör | alkollü
+İÇ: Kofola | her yerde | Çek kolası | alkolsüz
+RESTORAN: Lokál | Çek klasikleri ve tank birası | Eski Şehir | 300-450 Kč | ucuz
+RESTORAN: U Fleků | ev yapımı koyu bira, gulaş | Yeni Şehir | 400-600 Kč | orta
+RESTORAN: Sisters Bistro | chlebíčky | Yahudi Mahallesi | 60-150 Kč | ucuz
+İPUCU: Eski Şehir meydanındaki restoranlar turistik ve pahalıdır.
+İPUCU: Döviz bürolarında "0% komisyon" yazılarına aldanma, kur kötü olabilir.
+GECE: U Zlatého tygra | pub | Eski Şehir | akşam | bira 60-80 Kč | yerel halkın efsanevi pub'ı
+GECE: Reduta Jazz Club | canlı müzik | Yeni Şehir | 21:00 sonrası | giriş 300-500 Kč | köklü caz kulübü
+GECE: Letná Park bira bahçesi | manzara terası | Letná | yaz akşamları | bira 60-70 Kč | köprüler manzarası
+GECE: Charles Köprüsü gece yürüyüşü | alkolsüz akşam | Malá Strana | 22:00 sonrası | ücretsiz | ışıklı kale manzarası
+SEMT: Vinohrady | yerel barlar ve şarap evleri
+SEMT: Žižkov | uygun ve kalabalık pub'lar
+GECEİPUCU: Bira çok ucuzdur ama barlarda hesabı kontrol et.
+GECEİPUCU: Gece tramvayları şehrin her yerine gider.
+@@viyana/vienna
+ÖZET: Kahvehane kültürü, şinitzel ve meşhur Viyana pastaları.
+YE: Wiener Schnitzel | geleneksel lokantalarda | kızarmış dana pirzola | 18-26 € |
+YE: Sachertorte | kahvehanelerde | kayısı reçelli çikolatalı pasta | 6-9 € |
+YE: Apfelstrudel | kahvehanelerde | elmalı rulo tatlı | 5-7 € |
+YE: Würstel | sosis büfelerinde | sosis ve hardal | 4-6 € | domuz
+YE: Tafelspitz | lokantalarda | haşlanmış dana ve soslar | 22-30 € |
+YE: Kaiserschmarrn | kafelerde | parçalanmış pankek tatlısı | 9-13 € |
+İÇ: Melange | kahvehanelerde | köpüklü sütlü kahve | alkolsüz
+İÇ: Grüner Veltliner | şarap evlerinde | Avusturya beyaz şarabı | alkollü
+İÇ: Almdudler | her yerde | bitkili gazoz | alkolsüz
+RESTORAN: Figlmüller | şinitzel | İç Şehir | 18-25 € | orta
+RESTORAN: Bitzinger Würstelstand | sosis | Albertina | 4-6 € | ucuz
+RESTORAN: Naschmarkt | pazar tezgâhları | Wieden | 8-15 € | ucuz
+İPUCU: Kahvehanede bir kahveyle saatlerce oturmak normaldir.
+İPUCU: Öğle "Mittagsmenü" en uygun yemek yoludur.
+GECE: Café Sperl | alkolsüz akşam | Mariahilf | akşam | kahve 4-6 € | 1880'den kalma kahvehane
+GECE: Porgy & Bess | canlı müzik | İç Şehir | 20:00 sonrası | giriş 20-30 € | caz kulübü
+GECE: Heuriger şarap evleri | pub | Grinzing | akşam | şarap 4-6 € | bağ kenarında şarap evleri
+GECE: Prater dönme dolabı | manzara terası | Leopoldstadt | akşam | 15-16 € | tarihi dev dönme dolap
+SEMT: Bermuda Üçgeni | iç şehirde barlar
+SEMT: Gürtel | demiryolu kemerleri altında barlar
+GECEİPUCU: Hafta sonu metro gece boyunca çalışır.
+GECEİPUCU: Opera ve konserlerde ayakta bilet çok ucuzdur.
+@@budapeste/budapest
+ÖZET: Paprikalı yemekler, termal hamamlar ve harabe barlarla ünlü.
+YE: Gulyás çorbası | lokantalarda | paprikalı et çorbası | 2.500-3.500 Ft |
+YE: Lángos | pazarlarda | ekşi kremalı kızarmış hamur | 1.500-2.500 Ft |
+YE: Csirkepaprikás | lokantalarda | paprikalı tavuk | 3.500-5.000 Ft |
+YE: Töltött káposzta | lokantalarda | lahana sarması | 3.500-4.500 Ft | domuz
+YE: Kürtőskalács | sokak tezgâhlarında | şekerli baca keki | 1.500-2.500 Ft |
+YE: Dobos torta | pastanelerde | karamelli katlı pasta | 1.800-2.500 Ft |
+İÇ: Pálinka | barlarda | meyve brendisi | alkollü
+İÇ: Tokaji | şarap barlarında | tatlı Macar şarabı | alkollü
+İÇ: Fröccs | barlarda | şarap ve soda | alkollü
+RESTORAN: Büyük Merkez Çarşı | lángos ve tezgâhlar | Fővám tér | 2.000-4.000 Ft | ucuz
+RESTORAN: Frici Papa | Macar klasikleri | Yahudi Mahallesi | 3.000-5.000 Ft | ucuz
+RESTORAN: Café Gerbeaud | pastalar | Vörösmarty tér | 4.000-7.000 Ft | orta
+İPUCU: Hesapta servis ücreti yazıyorsa ayrıca bahşiş gerekmez.
+İPUCU: Kartla ödemede forint seç, euro değil.
+GECE: Szimpla Kert | pub | Yahudi Mahallesi | 21:00 sonrası | bira 1.000-1.500 Ft | ilk ve en ünlü harabe bar
+GECE: Budapest Jazz Club | canlı müzik | Újlipótváros | 20:00 sonrası | giriş 3.000-6.000 Ft | caz konserleri
+GECE: Balıkçı Tabyası | manzara terası | Buda Kalesi | gece | ücretsiz | ışıklı Parlamento manzarası
+GECE: Széchenyi gece hamamı | alkolsüz akşam | Városliget | akşam | 10.000-14.000 Ft | açık havada sıcak havuzlar
+SEMT: Yahudi Mahallesi (7. bölge) | harabe barlar
+SEMT: Tuna kıyısı | manzaralı barlar
+GECEİPUCU: Taksi uygulamasıyla çağır; sokaktan binme.
+GECEİPUCU: Gece tramvayı 6 numara 24 saat çalışır.
+@@istanbul
+ÖZET: Kebaptan mezeye, sokak lezzetlerinden tatlıya zengin İstanbul mutfağı.
+YE: Balık ekmek | Eminönü | ızgara balıklı ekmek | 150-250 ₺ |
+YE: Döner | şehir geneli | yaprak döner | 150-300 ₺ |
+YE: Simit | sokak tezgâhlarında | susamlı halka | 20-30 ₺ |
+YE: Midye dolma | Beşiktaş ve Kadıköy | baharatlı pilavlı midye | 15-25 ₺ adet |
+YE: İskender | kebapçılarda | tereyağlı döner | 400-600 ₺ |
+YE: Baklava | tatlıcılarda | fıstıklı şerbetli tatlı | 200-400 ₺ |
+İÇ: Türk kahvesi | kahvecilerde | köpüklü kahve | alkolsüz
+İÇ: Salep | kışın | sıcak sütlü içecek | alkolsüz
+İÇ: Rakı | meyhanelerde | anason aromalı içki | alkollü
+RESTORAN: Karaköy Güllüoğlu | baklava | Karaköy | 200-400 ₺ | ucuz
+RESTORAN: Çiya Sofrası | yöresel yemekler | Kadıköy | 500-800 ₺ | orta
+RESTORAN: Kadıköy Çarşı | sokak lezzetleri | Kadıköy | 150-400 ₺ | ucuz
+İPUCU: Sultanahmet'in ana caddesindeki restoranlar turistik ve pahalı.
+İPUCU: İstanbulkart ile vapur ve metroda ucuz ulaşım.
+GECE: Nevizade meyhaneleri | pub | Beyoğlu | akşam | rakı 250-400 ₺ | meze ve fasıl
+GECE: Nardis Jazz Club | canlı müzik | Galata | 21:30 sonrası | giriş değişken | köklü caz kulübü
+GECE: Galata Kulesi çevresi | manzara terası | Galata | gün batımı | ücretsiz | Haliç manzarası
+GECE: Kadıköy-Eminönü vapuru | alkolsüz akşam | vapur iskeleleri | gün batımı | İstanbulkart ücreti | boğazda gün batımı
+SEMT: Beyoğlu | meyhane ve barlar
+SEMT: Kadıköy (Moda) | rahat barlar
+GECEİPUCU: Taksi için resmi uygulamaları tercih et.
+GECEİPUCU: Gece metro hafta sonu belirli hatlarda çalışır.
+@@atina/athens
+ÖZET: Gyros, mezeler ve taze zeytinyağıyla Yunan sofrası.
+YE: Gyros pita | sokak büfelerinde | pide içinde döner | 3,5-5 € | domuz
+YE: Souvlaki | büfelerde | şiş et | 3-5 € | domuz
+YE: Moussaka | tavernalarda | patlıcanlı fırın yemeği | 10-14 € |
+YE: Horiatiki | tavernalarda | Yunan salatası, feta | 8-11 € |
+YE: Spanakopita | fırınlarda | ıspanaklı börek | 2-4 € |
+YE: Loukoumades | tatlıcılarda | ballı lokma | 4-6 € |
+İÇ: Freddo espresso | kafelerde | buzlu kahve | alkolsüz
+İÇ: Ouzo | tavernalarda | anasonlu içki | alkollü
+İÇ: Retsina | tavernalarda | reçineli şarap | alkollü
+RESTORAN: O Kostas | souvlaki | Syntagma | 3-5 € | ucuz
+RESTORAN: Lukumades | lokma | Monastiraki | 4-6 € | ucuz
+RESTORAN: Diporto | geleneksel taverna yemekleri | Varvakios pazarı | 10-15 € | ucuz
+İPUCU: Tavernalarda ekmek ve su ücrete eklenebilir.
+İPUCU: Plaka'daki hanutçu garsonların restoranları turistiktir.
+GECE: Brettos | kokteyl bar | Plaka | akşam | kokteyl 8-10 € | renkli şişeli tarihi bar
+GECE: Rebetiko tavernası | canlı müzik | Psyrri | 22:00 sonrası | içki 5-8 € | Yunan rebetiko müziği
+GECE: Monastiraki çatı barları | çatı barı | Monastiraki | gün batımı | kokteyl 10-14 € | Akropolis manzarası
+GECE: Likavitos Tepesi | alkolsüz akşam | Kolonaki | gün batımı | ücretsiz | şehrin en yüksek noktası
+SEMT: Psyrri | bar ve canlı müzik
+SEMT: Gazi | kulüpler
+GECEİPUCU: Gece hayatı geç başlar, kulüpler 01:00'de dolar.
+GECEİPUCU: Metro hafta sonu daha geç saate kadar çalışır.
+@@lizbon/lisbon
+ÖZET: Deniz ürünleri, pastel de nata ve fado müziğiyle Portekiz.
+YE: Pastel de nata | pastanelerde | muhallebili tart | 1,3-1,8 € |
+YE: Bifana | büfelerde | domuz eti sandviçi | 3-5 € | domuz
+YE: Sardalya | yazın ızgaracılarda | ızgara sardalya | 10-14 € |
+YE: Bacalhau à Brás | lokantalarda | morina, patates, yumurta | 12-16 € |
+YE: Prego | büfelerde | biftekli sandviç | 5-8 € |
+YE: Polvo à lagareiro | lokantalarda | zeytinyağlı ahtapot | 16-22 € |
+İÇ: Ginjinha | küçük barlarda | vişne likörü | alkollü
+İÇ: Vinho verde | restoranlarda | hafif genç şarap | alkollü
+İÇ: Bica | kafelerde | Lizbon espressosu | alkolsüz
+RESTORAN: Pastéis de Belém | pastel de nata | Belém | 2-5 € | ucuz
+RESTORAN: Time Out Market | yemek tezgâhları | Cais do Sodré | 12-20 € | orta
+RESTORAN: A Ginjinha | vişne likörü | Rossio | 1,5-2 € | ucuz
+İPUCU: Masaya getirilen zeytin ve ekmek ücretlidir, istemezsen geri gönder.
+İPUCU: Öğle "prato do dia" en uygun seçenektir.
+GECE: Pink Street barları | pub | Cais do Sodré | 23:00 sonrası | bira 3-5 € | pembe sokakta barlar
+GECE: Alfama fado evleri | canlı müzik | Alfama | 20:00 sonrası | yemekli 30-50 € | geleneksel fado
+GECE: Miradouro da Senhora do Monte | manzara terası | Graça | gün batımı | ücretsiz | şehrin en güzel manzarası
+GECE: Tramvay 28 akşam turu | alkolsüz akşam | Martim Moniz | akşam | 3 € | tarihi sokaklarda tur
+SEMT: Bairro Alto | sokakta içilen kalabalık barlar
+SEMT: Cais do Sodré | barlar ve kulüpler
+GECEİPUCU: Bairro Alto gece yarısından sonra çok kalabalık olur.
+GECEİPUCU: Yokuşlar dik, rahat ayakkabı giy.
+@@berlin
+ÖZET: Sokak yemekleri, döner ve çok kültürlü bir gece hayatı.
+YE: Currywurst | büfelerde | köri soslu sosis | 3-5 € | domuz
+YE: Döner kebap | şehir geneli | Berlin usulü döner | 6-8 € |
+YE: Schnitzel | Alman lokantalarında | kızarmış pirzola | 14-20 € |
+YE: Eisbein | geleneksel lokantalarda | haşlanmış domuz incik | 16-22 € | domuz
+YE: Pretzel | fırınlarda | tuzlu burgu ekmek | 1,5-3 € |
+YE: Berliner | fırınlarda | reçelli pişi | 1,5-2,5 € |
+İÇ: Berliner Weisse | bira bahçelerinde | şuruplu ekşi bira | alkollü
+İÇ: Club-Mate | her yerde | kafeinli bitki gazozu | alkolsüz
+İÇ: Pilsner | barlarda | Alman birası | alkollü
+RESTORAN: Mustafa's Gemüse Kebap | sebzeli döner | Kreuzberg | 6-8 € | ucuz
+RESTORAN: Curry 36 | currywurst | Kreuzberg | 4-7 € | ucuz
+RESTORAN: Markthalle Neun | sokak yemekleri | Kreuzberg | 8-15 € | ucuz
+İPUCU: Birçok küçük mekân sadece nakit alır.
+İPUCU: Pazar günü marketler kapalıdır, önceden alışveriş yap.
+GECE: Prater Garten | pub | Prenzlauer Berg | akşam | bira 4-5 € | şehrin en eski bira bahçesi
+GECE: A-Trane | canlı müzik | Charlottenburg | 21:00 sonrası | giriş 15-25 € | caz kulübü
+GECE: Klunkerkranich | çatı barı | Neukölln | gün batımı | giriş 0-5 € | otopark çatısında bar
+GECE: East Side Gallery | alkolsüz akşam | Friedrichshain | akşam | ücretsiz | duvar sanatı boyunca yürüyüş
+SEMT: Kreuzberg | bar ve sokak yemekleri
+SEMT: Friedrichshain | kulüpler
+GECEİPUCU: Kulüplerin kapı kontrolü serttir, sade giyin.
+GECEİPUCU: Hafta sonu U-Bahn ve S-Bahn gece boyunca çalışır.
+@@floransa/florence
+ÖZET: Floransa bifteği, Toskana şarabı ve sokak sandviçleriyle ünlü.
+YE: Bistecca alla fiorentina | trattorialarda | kalın Toskana bifteği | kg başı 50-70 € |
+YE: Lampredotto | sokak büfelerinde | işkembe sandviçi | 5-7 € |
+YE: Schiacciata | fırınlarda | dolgulu yassı ekmek | 6-9 € |
+YE: Ribollita | trattorialarda | ekmekli sebze çorbası | 8-11 € |
+YE: Pappardelle al cinghiale | trattorialarda | yaban domuzu soslu makarna | 12-16 € | domuz
+YE: Gelato | gelaterialarda | dondurma | 3-5 € |
+İÇ: Chianti | şarap barlarında | Toskana kırmızı şarabı | alkollü
+İÇ: Espresso | barda ayakta | İtalyan kahvesi | alkolsüz
+İÇ: Vin santo | restoranlarda | tatlı tatlı şarabı | alkollü
+RESTORAN: All'Antico Vinaio | schiacciata | Uffizi yakını | 8-10 € | ucuz
+RESTORAN: Mercato Centrale | yemek tezgâhları | San Lorenzo | 10-15 € | ucuz
+RESTORAN: Trattoria Mario | Toskana yemekleri, öğlen | San Lorenzo | 15-25 € | orta
+İPUCU: Biftek kiloyla satılır, en az 1 kg sipariş edilir; paylaşın.
+İPUCU: Duomo çevresindeki menülü restoranlar turistik.
+GECE: Santo Spirito barları | pub | Oltrarno | akşam | bira 5-6 € | meydanda yerel kalabalık
+GECE: Piazzale Michelangelo | manzara terası | Oltrarno | gün batımı | ücretsiz | şehrin klasik manzarası
+GECE: Aperitivo saati | kokteyl bar | Santo Spirito | 19:00-21:00 | kokteyl 8-10 € | içkiyle atıştırmalık
+GECE: Ponte Vecchio gece yürüyüşü | alkolsüz akşam | Merkez | akşam | ücretsiz | ışıklı köprü ve nehir
+SEMT: Santo Spirito | sakin barlar
+SEMT: Sant'Ambrogio | yerel barlar
+GECEİPUCU: Şehir küçük, her yere yürünür.
+GECEİPUCU: Barlar genelde 02:00'de kapanır.
+@@venedik/venice
+ÖZET: Cicchetti barları, deniz ürünleri ve kanal kıyısında aperitivo.
+YE: Cicchetti | bacarilerde | küçük Venedik mezeleri | 1,5-3 € adet |
+YE: Sarde in saor | bacarilerde | soğanlı tatlı-ekşi sardalya | 2-3 € |
+YE: Risotto al nero di seppia | trattorialarda | mürekkep balıklı siyah risotto | 16-22 € |
+YE: Fritto misto | takeaway tezgâhlarında | külahta kızarmış deniz ürünü | 8-12 € |
+YE: Tramezzino | barlarda | üçgen sandviç | 2-3 € |
+YE: Tiramisu | kafelerde | kahveli tatlı | 5-8 € |
+İÇ: Spritz | bacarilerde | Venedik aperitifi | alkollü
+İÇ: Ombra | bacarilerde | küçük kadeh şarap | alkollü
+İÇ: Bellini | barlarda | şeftalili köpüklü içki | alkollü
+RESTORAN: Cantina Do Mori | cicchetti | Rialto | 8-15 € | ucuz
+RESTORAN: Dal Moro's | külahta makarna | Castello | 7-10 € | ucuz
+RESTORAN: Osteria alla Bifora | şarküteri tabağı | Campo Santa Margherita | 15-20 € | ucuz
+İPUCU: San Marco'da oturarak içmek çok pahalıdır.
+İPUCU: Bacarilerde ayakta yemek hem ucuz hem yereldir.
+GECE: Campo Santa Margherita | pub | Dorsoduro | akşam | spritz 3-5 € | öğrenci meydanında barlar
+GECE: Fondamenta della Misericordia | kokteyl bar | Cannaregio | akşam | spritz 4-6 € | kanal kıyısı barlar
+GECE: Rialto Köprüsü gece | manzara terası | Rialto | gece | ücretsiz | ışıklı Büyük Kanal
+GECE: Vaporetto 1 akşam turu | alkolsüz akşam | Büyük Kanal | gün batımı | bilet 9,5 € | kanalda tekne turu
+SEMT: Cannaregio | yerel barlar
+SEMT: Dorsoduro | öğrenci kalabalığı
+GECEİPUCU: Venedik erken uyur, barlar gece yarısı kapanır.
+GECEİPUCU: Gece sokaklar karışıktır, haritayı açık tut.
+@@milano/milan
+ÖZET: Risotto, aperitivo kültürü ve şık kafelerle Milano.
+YE: Risotto alla milanese | trattorialarda | safranlı risotto | 14-18 € |
+YE: Cotoletta alla milanese | trattorialarda | kızarmış dana pirzola | 20-28 € |
+YE: Panzerotto | Luini'de | kızarmış dolgulu hamur | 3-5 € |
+YE: Ossobuco | geleneksel lokantalarda | dana incik yahnisi | 22-30 € |
+YE: Panettone | pastanelerde | kuru meyveli tatlı ekmek | 4-6 € dilim |
+YE: Michetta sandviç | barlarda | çıtır ekmek sandviçi | 5-8 € |
+İÇ: Negroni sbagliato | barlarda | Milano kokteyli | alkollü
+İÇ: Aperol spritz | aperitivo saatinde | portakal renkli aperitif | alkollü
+İÇ: Cappuccino | kafelerde, öğlene kadar | köpüklü kahve | alkolsüz
+RESTORAN: Luini | panzerotto | Duomo | 3-6 € | ucuz
+RESTORAN: Pizzeria Spontini | kalın dilim pizza | Porta Venezia | 6-10 € | ucuz
+RESTORAN: Trattoria Milanese | Milano klasikleri | Merkez | 30-40 € | orta
+İPUCU: Aperitivo'da içki fiyatına atıştırmalık büfesi gelir.
+İPUCU: Duomo meydanındaki kafeler pahalıdır.
+GECE: Bar Basso | kokteyl bar | Città Studi | akşam | kokteyl 9-12 € | Negroni sbagliato'nun doğduğu bar
+GECE: Navigli barları | pub | Navigli | 19:00 sonrası | spritz 7-9 € | kanal kıyısında aperitivo
+GECE: Blue Note Milano | canlı müzik | Isola | 21:00 sonrası | giriş 25-40 € | caz konserleri
+GECE: Galleria gece yürüyüşü | alkolsüz akşam | Duomo | akşam | ücretsiz | ışıklı pasaj ve katedral
+SEMT: Navigli | aperitivo ve barlar
+SEMT: Corso Como | kulüpler
+GECEİPUCU: Aperitivo saati 18:30-21:00 arası.
+GECEİPUCU: Metro 00:30 civarında kapanır.
+@@napoli/naples
+ÖZET: Pizzanın doğduğu şehir; sokak lezzetleri ve tatlılar çok ucuz.
+YE: Pizza margherita | pizzacılarda | Napoli usulü yumuşak pizza | 5-8 € |
+YE: Pizza fritta | sokak tezgâhlarında | kızarmış dolgulu pizza | 3-6 € |
+YE: Sfogliatella | pastanelerde | kat kat ricottalı tatlı | 1,5-2,5 € |
+YE: Babà | pastanelerde | romlu kek | 2-3 € |
+YE: Cuoppo | sokak tezgâhlarında | külahta kızartma | 5-8 € |
+YE: Spaghetti alle vongole | trattorialarda | midyeli spagetti | 12-16 € |
+İÇ: Caffè napoletano | barlarda | koyu ve şekerli espresso | alkolsüz
+İÇ: Limoncello | restoranlarda | limon likörü | alkollü
+İÇ: Spremuta | tezgâhlarda | taze sıkma portakal | alkolsüz
+RESTORAN: L'Antica Pizzeria da Michele | margherita | Forcella | 5-8 € | ucuz
+RESTORAN: Gino e Toto Sorbillo | pizza | Via dei Tribunali | 6-10 € | ucuz
+RESTORAN: Pasticceria Mary | sfogliatella | Galleria Umberto | 1,5-2,5 € | ucuz
+İPUCU: Popüler pizzacılarda sıra beklenir ama hızlı ilerler.
+İPUCU: Kalabalık sokaklarda çantana dikkat et.
+GECE: Piazza Bellini barları | pub | Centro Storico | akşam | bira 3-5 € | eski surlar yanında barlar
+GECE: Lungomare gece yürüyüşü | alkolsüz akşam | Chiaia | akşam | ücretsiz | Vezüv manzaralı sahil
+GECE: Chiaia barları | kokteyl bar | Chiaia | 22:00 sonrası | kokteyl 7-10 € | şık barlar
+GECE: Castel Sant'Elmo | manzara terası | Vomero | gün batımı | giriş 5 € | körfez manzarası
+SEMT: Chiaia | barlar ve gece hayatı
+SEMT: Centro Storico | öğrenci meydanları
+GECEİPUCU: Taksiye binmeden fiyatı sor ya da uygulama kullan.
+GECEİPUCU: Değerli eşyaları gösterme.
+@@munih/munich
+ÖZET: Bira bahçeleri, beyaz sosis ve Bavyera mutfağı.
+YE: Weißwurst | sabah, bira evlerinde | beyaz sosis ve tatlı hardal | 6-9 € | domuz
+YE: Schweinshaxe | bira evlerinde | kızarmış domuz incik | 18-24 € | domuz
+YE: Brezn | her yerde | büyük pretzel | 2-4 € |
+YE: Obatzda | bira bahçelerinde | baharatlı peynir ezmesi | 6-9 € |
+YE: Käsespätzle | lokantalarda | peynirli erişte | 12-16 € |
+YE: Apfelstrudel | kafelerde | elmalı rulo tatlı | 5-7 € |
+İÇ: Helles | bira bahçelerinde | Münih lager birası, litre | alkollü
+İÇ: Radler | bira bahçelerinde | bira ve limonata | alkollü
+İÇ: Spezi | her yerde | kola ve portakal gazozu | alkolsüz
+RESTORAN: Viktualienmarkt | pazar tezgâhları | Altstadt | 8-15 € | ucuz
+RESTORAN: Augustiner-Keller | Bavyera yemekleri | Maxvorstadt | 15-22 € | orta
+RESTORAN: Hofbräuhaus | bira ve sosis | Altstadt | 15-25 € | orta
+İPUCU: Bira bahçelerine kendi yemeğini getirebilirsin, içeceği oradan al.
+İPUCU: Weißwurst geleneksel olarak öğleden önce yenir.
+GECE: Hofbräuhaus | pub | Altstadt | akşam | litre bira 10-12 € | 1589'dan beri bira evi
+GECE: Augustiner Bräustuben | pub | Westend | akşam | bira 5-6 € | yerel halkın bira evi
+GECE: Jazzbar Vogler | canlı müzik | Altstadt | 21:00 sonrası | içki 7-10 € | küçük caz barı
+GECE: Englischer Garten | alkolsüz akşam | Schwabing | gün batımı | ücretsiz | park ve sörfçüler
+SEMT: Schwabing | barlar
+SEMT: Glockenbachviertel | kokteyl barları
+GECEİPUCU: Bira litreyle gelir, yavaş iç.
+GECEİPUCU: Hafta sonu U-Bahn gece daha geç çalışır.
+@@kopenhag/copenhagen
+ÖZET: Smørrebrød, yeni İskandinav mutfağı ve sokak yemekleri.
+YE: Smørrebrød | geleneksel kafelerde | çavdar ekmeğinde açık sandviç | 70-120 DKK |
+YE: Hot dog (pølse) | sosis arabalarında | Danimarka sosisi | 35-50 DKK | domuz
+YE: Frikadeller | lokantalarda | Danimarka köftesi | 120-160 DKK | domuz
+YE: Kanelsnegl | fırınlarda | tarçınlı çörek | 30-40 DKK |
+YE: Stegt flæsk | lokantalarda | kızarmış domuz göğsü | 140-180 DKK | domuz
+YE: Wienerbrød | fırınlarda | Danimarka hamur işi | 30-45 DKK |
+İÇ: Carlsberg / Tuborg | barlarda | Danimarka birası | alkollü
+İÇ: Akvavit | geleneksel lokantalarda | kimyonlu içki | alkollü
+İÇ: Filtre kahve | kafelerde | İskandinav kahvesi | alkolsüz
+RESTORAN: Torvehallerne | pazar tezgâhları | Nørreport | 80-150 DKK | orta
+RESTORAN: Reffen | sokak yemekleri | Refshaleøen | 80-130 DKK | ucuz
+RESTORAN: Andersen Bakery | hamur işleri | Merkez | 30-60 DKK | ucuz
+İPUCU: Kopenhag pahalıdır; sokak yemekleri en uygun yoldur.
+İPUCU: Musluk suyu içilebilir, şişe alma.
+GECE: Mikkeller Bar | pub | Vesterbro | akşam | bira 60-90 DKK | zanaat birası barı
+GECE: La Fontaine | canlı müzik | Merkez | 22:00 sonrası | giriş 0-100 DKK | küçük köklü caz barı
+GECE: Nyhavn | alkolsüz akşam | Nyhavn | akşam | ücretsiz | renkli evli kanal
+GECE: Tivoli Gardens | manzara terası | Merkez | akşam | giriş 160-200 DKK | ışıklı tarihi lunapark
+SEMT: Vesterbro | barlar ve Meatpacking
+SEMT: Nørrebro | uygun barlar
+GECEİPUCU: Metro 24 saat çalışır.
+GECEİPUCU: İçkiler pahalı, happy hour'ları kolla.
+@@stockholm
+ÖZET: Köfte, fika kültürü ve deniz ürünleriyle İsveç mutfağı.
+YE: Köttbullar | lokantalarda | lingonberry reçelli köfte | 150-220 SEK |
+YE: Kanelbulle | kafelerde | tarçınlı çörek | 35-50 SEK |
+YE: Räksmörgås | kafelerde | karidesli açık sandviç | 150-200 SEK |
+YE: Strömming | Södermalm büfelerinde | kızarmış ringa | 100-150 SEK |
+YE: Kladdkaka | kafelerde | yapışkan çikolatalı kek | 50-70 SEK |
+YE: Pyttipanna | lokantalarda | et ve patates kavurması | 140-180 SEK | domuz
+İÇ: Fika kahvesi | kafelerde | tatlıyla kahve molası | alkolsüz
+İÇ: Snaps | geleneksel lokantalarda | aromalı içki | alkollü
+İÇ: Julmust | kışın | baharatlı gazoz | alkolsüz
+RESTORAN: Östermalms Saluhall | pazar | Östermalm | 150-250 SEK | orta
+RESTORAN: Nystekt Strömming | kızarmış ringa | Slussen | 100-150 SEK | ucuz
+RESTORAN: Vete-Katten | fika | Norrmalm | 60-100 SEK | ucuz
+İPUCU: Öğle "dagens lunch" en uygun yemek yoludur.
+İPUCU: Alkol sadece Systembolaget mağazalarında satılır.
+GECE: Södermalm barları | pub | Södermalm | akşam | bira 70-90 SEK | rahat ve yerel
+GECE: Fasching | canlı müzik | Norrmalm | 20:00 sonrası | giriş 150-300 SEK | caz kulübü
+GECE: Monteliusvägen | manzara terası | Södermalm | gün batımı | ücretsiz | Gamla Stan manzarası
+GECE: Gamla Stan yürüyüşü | alkolsüz akşam | Gamla Stan | akşam | ücretsiz | ışıklı dar sokaklar
+SEMT: Södermalm | barlar
+SEMT: Stureplan | kulüpler
+GECEİPUCU: Kulüplerde yaş sınırı genelde 23'tür.
+GECEİPUCU: Hafta sonu metro gece boyunca çalışır.
+@@dublin
+ÖZET: Pub kültürü, Guinness ve doyurucu İrlanda yemekleri.
+YE: Irish stew | pub'larda | kuzu ve patates yahnisi | 15-20 € |
+YE: Full Irish breakfast | kafelerde | sosis, bacon, black pudding | 12-16 € | domuz
+YE: Fish and chips | Leo Burdock'ta | kızarmış balık | 12-15 € |
+YE: Boxty | lokantalarda | patates pankeki | 14-18 € |
+YE: Soda bread | kafelerde | sodalı ev ekmeği | 3-5 € |
+YE: Seafood chowder | pub'larda | deniz ürünü çorbası | 9-12 € |
+İÇ: Guinness | her pub'da | koyu İrlanda birası | alkollü
+İÇ: Irish coffee | pub'larda | viskili kahve | alkollü
+İÇ: İrlanda çayı | kafelerde | sütlü çay | alkolsüz
+RESTORAN: Leo Burdock | fish and chips | Christchurch | 10-14 € | ucuz
+RESTORAN: The Brazen Head | Irish stew | Usher's Quay | 18-25 € | orta
+RESTORAN: Bewley's | kahvaltı ve çay | Grafton Street | 10-15 € | ucuz
+İPUCU: Temple Bar'da bira diğer bölgelerden çok daha pahalı.
+İPUCU: Pub'larda yemek genelde 21:00'de biter.
+GECE: The Brazen Head | canlı müzik | Usher's Quay | 21:30 sonrası | Guinness 6-7 € | İrlanda'nın en eski pub'ı
+GECE: The Cobblestone | canlı müzik | Smithfield | akşam | Guinness 6 € | geleneksel İrlanda müziği
+GECE: Temple Bar | pub | Temple Bar | akşam | Guinness 8-9 € | kalabalık pub bölgesi
+GECE: Ha'penny Köprüsü yürüyüşü | alkolsüz akşam | Liffey | akşam | ücretsiz | ışıklı nehir kıyısı
+SEMT: Temple Bar | turistik pub'lar
+SEMT: Camden Street | yerel barlar
+GECEİPUCU: Pub'lar genelde 23:30'da kapanır.
+GECEİPUCU: Gece otobüsleri (Nitelink) hafta sonu çalışır.
+@@bruksel/brussels
+ÖZET: Waffle, çikolata, patates kızartması ve yüzlerce çeşit bira.
+YE: Gaufre (waffle) | sokak tezgâhlarında | Brüksel ya da Liège waffle'ı | 3-6 € |
+YE: Frites | fritkotlarda | külahta patates | 4-6 € |
+YE: Moules-frites | restoranlarda | midye ve patates | 20-28 € |
+YE: Carbonnade flamande | lokantalarda | biralı dana yahnisi | 18-24 € |
+YE: Belçika çikolatası | çikolatacılarda | pralin | 5-10 € |
+YE: Speculoos | her yerde | baharatlı bisküvi | 2-4 € |
+İÇ: Belçika birası | barlarda | yüzlerce çeşit | alkollü
+İÇ: Kriek | barlarda | vişneli bira | alkollü
+İÇ: Sıcak çikolata | kafelerde | yoğun çikolata | alkolsüz
+RESTORAN: Maison Dandoy | waffle ve speculoos | Grand-Place | 4-8 € | ucuz
+RESTORAN: Fritland | patates kızartması | Bourse | 4-7 € | ucuz
+RESTORAN: Chez Léon | moules-frites | İlot Sacré | 25-30 € | orta
+İPUCU: Rue des Bouchers'taki hanutçu restoranlar turist tuzağıdır.
+İPUCU: Waffle'ı sade ya da şekerli ye; çok süslü olanlar turistik.
+GECE: Delirium Café | pub | Grand-Place yakını | akşam | bira 5-8 € | 2000+ bira çeşidi
+GECE: À la Mort Subite | pub | Galeries | akşam | bira 4-6 € | 1928'den beri bira evi
+GECE: Grand-Place gece | alkolsüz akşam | Merkez | akşam | ücretsiz | ışıklı tarihi meydan
+GECE: Mont des Arts | manzara terası | Merkez | gün batımı | ücretsiz | şehir manzarası
+SEMT: Saint-Géry | barlar
+SEMT: Ixelles | yerel barlar
+GECEİPUCU: Belçika biraları sert olabilir, etiketteki alkol oranına bak.
+GECEİPUCU: Merkez akşamları yürünebilir.
+@@dubrovnik
+ÖZET: Adriyatik deniz ürünleri ve Dalmaçya mutfağı.
+YE: Crni rižot | konobalarda | mürekkep balıklı siyah risotto | 15-20 € |
+YE: Ston istiridyesi | restoranlarda | taze istiridye | 3-4 € adet |
+YE: Pašticada | konobalarda | şaraplı dana yahnisi | 18-24 € |
+YE: Burek | fırınlarda | peynirli ya da etli börek | 3-4 € |
+YE: Rožata | restoranlarda | Dubrovnik kreması | 5-7 € |
+YE: Izgara balık | sahil restoranlarında | günün balığı | 18-30 € |
+İÇ: Plavac Mali | şarap barlarında | Dalmaçya kırmızı şarabı | alkollü
+İÇ: Rakija | barlarda | meyve brendisi | alkollü
+İÇ: Pipi | her yerde | portakal gazozu | alkolsüz
+RESTORAN: Pekara (fırınlar) | burek | Eski Şehir | 3-5 € | ucuz
+RESTORAN: Lucin Kantun | mezeler | Eski Şehir | 25-35 € | orta
+RESTORAN: Gruž pazarı | taze meyve ve peynir | Gruž | 5-10 € | ucuz
+İPUCU: Sur içi çok pahalı; Lapad ve Gruž daha uygun.
+İPUCU: Yaz aylarında kalabalık, sabah erken gez.
+GECE: Buža Bar | manzara terası | Eski Şehir surları | gün batımı | içki 7-10 € | kayalıklarda deniz manzaralı bar
+GECE: Revelin Club | kulüp | Eski Şehir | 23:00 sonrası, yaz | giriş 15-25 € | kale içinde kulüp
+GECE: Eski Şehir barları | pub | Stradun çevresi | akşam | bira 6-8 € | taş sokaklarda barlar
+GECE: Surlar ve Stradun gece yürüyüşü | alkolsüz akşam | Eski Şehir | akşam | ücretsiz | ışıklı mermer cadde
+SEMT: Eski Şehir | barlar
+SEMT: Lapad | sakin sahil barları
+GECEİPUCU: Kış aylarında birçok mekân kapalıdır.
+GECEİPUCU: Teleferik gün batımı için iyi ama sırası uzun.
+@@porto
+ÖZET: Francesinha, porto şarabı ve nehir kıyısı lezzetleri.
+YE: Francesinha | lokantalarda | soslu, peynirli dev sandviç | 10-14 € | domuz
+YE: Bifana | büfelerde | domuz eti sandviçi | 3-5 € | domuz
+YE: Tripas à moda do Porto | geleneksel lokantalarda | fasulyeli işkembe | 12-15 € |
+YE: Bacalhau | lokantalarda | morina balığı | 14-18 € |
+YE: Pastel de nata | pastanelerde | muhallebili tart | 1,2-1,5 € |
+YE: Sardinhas | yazın ızgaracılarda | ızgara sardalya | 10-13 € |
+İÇ: Porto şarabı | Gaia mahzenlerinde | tatlı şarap | alkollü
+İÇ: Vinho verde | restoranlarda | genç şarap | alkollü
+İÇ: Galão | kafelerde | sütlü kahve | alkolsüz
+RESTORAN: Café Santiago | francesinha | Merkez | 12-15 € | ucuz
+RESTORAN: Conga | bifana | Merkez | 3-6 € | ucuz
+RESTORAN: Mercado do Bolhão | pazar | Merkez | 5-12 € | ucuz
+İPUCU: Porto mahzen turları tadımla birlikte gelir.
+İPUCU: Ribeira kıyısındaki restoranlar turistik.
+GECE: Rua Galeria de Paris barları | pub | Merkez | 23:00 sonrası | bira 2-4 € | sokakta kalabalık barlar
+GECE: Gaia mahzenleri | kokteyl bar | Vila Nova de Gaia | akşam | tadım 15-25 € | porto şarabı tadımı
+GECE: Jardim do Morro | manzara terası | Gaia | gün batımı | ücretsiz | köprü ve şehir manzarası
+GECE: Dom Luís I Köprüsü yürüyüşü | alkolsüz akşam | Ribeira | akşam | ücretsiz | ışıklı nehir
+SEMT: Galeria de Paris | barlar
+SEMT: Ribeira | nehir kıyısı
+GECEİPUCU: Yokuşlar dik, rahat ayakkabı giy.
+GECEİPUCU: Gece hayatı gece yarısından sonra canlanır.
+@@sevilla/seville
+ÖZET: Tapas, flamenko ve Endülüs mutfağının kalbi.
+YE: Salmorejo | tapas barlarında | soğuk domates kreması | 4-6 € |
+YE: Espinacas con garbanzos | tapas barlarında | nohutlu ıspanak | 3-5 € |
+YE: Pescaíto frito | freidurialarda | kızarmış küçük balık | 8-12 € |
+YE: Montadito | barlarda | küçük sandviç | 2-3 € |
+YE: Jamón ibérico | tapas barlarında | kurutulmuş jambon | 8-15 € | domuz
+YE: Torrijas | pastanelerde | şaraplı ekmek tatlısı | 2-4 € |
+İÇ: Tinto de verano | barlarda | şarap ve gazoz | alkollü
+İÇ: Cruzcampo | barlarda | yerel bira | alkollü
+İÇ: Portakal suyu | kafelerde | taze sıkma | alkolsüz
+RESTORAN: El Rinconcillo | tapas | Santa Catalina | 15-20 € | ucuz
+RESTORAN: Bodega Santa Cruz | tapas | Santa Cruz | 10-15 € | ucuz
+RESTORAN: Mercado de Triana | pazar tezgâhları | Triana | 8-15 € | ucuz
+İPUCU: Tapas barlarında ayakta yemek daha ucuz.
+İPUCU: Yazın öğleden sonra çok sıcak, siesta saatini dikkate al.
+GECE: Casa de la Memoria | canlı müzik | Santa Cruz | 19:30 ve 21:00 | giriş 25-30 € | samimi flamenko gösterisi
+GECE: Alameda de Hércules | pub | Alameda | 22:00 sonrası | bira 2-4 € | yerel barlar meydanı
+GECE: Las Setas (Metropol Parasol) | manzara terası | Encarnación | gün batımı | giriş 10-15 € | ahşap yapının tepesinden manzara
+GECE: Plaza de España gece | alkolsüz akşam | María Luisa Parkı | akşam | ücretsiz | ışıklı meydan
+SEMT: Alameda | barlar
+SEMT: Triana | flamenko ve tapas
+GECEİPUCU: Akşam yemeği 21:00'den sonra yenir.
+GECEİPUCU: Yazın gece bile sıcak olur, su taşı.
+@@krakov/krakow
+ÖZET: Pierogi, zurek ve uygun fiyatlı Polonya mutfağı.
+YE: Pierogi | süt barlarında | dolgulu hamur | 20-35 zł |
+YE: Żurek | lokantalarda | ekşi çavdar çorbası | 18-28 zł | domuz
+YE: Zapiekanka | Kazimierz'de | uzun pizza ekmek | 12-20 zł |
+YE: Obwarzanek | sokak arabalarında | Krakov simidi | 3-4 zł |
+YE: Kiełbasa | sosis arabalarında | ızgara sosis | 15-20 zł | domuz
+YE: Szarlotka | kafelerde | elmalı kek | 15-20 zł |
+İÇ: Żubrówka | barlarda | bizon otlu votka | alkollü
+İÇ: Polonya birası | barlarda | yerel bira | alkollü
+İÇ: Kompot | süt barlarında | meyve hoşafı | alkolsüz
+RESTORAN: Milkbar Tomasza | pierogi | Eski Şehir | 25-40 zł | ucuz
+RESTORAN: Plac Nowy zapiekanka | zapiekanka | Kazimierz | 12-20 zł | ucuz
+RESTORAN: Pod Wawelem | Polonya klasikleri | Wawel | 50-80 zł | orta
+İPUCU: Süt barları (bar mleczny) en ucuz yemek yeridir.
+İPUCU: Ana meydanda oturmak pahalıdır.
+GECE: Alchemia | canlı müzik | Kazimierz | akşam | bira 12-16 zł | mumlu bohem bar
+GECE: Kazimierz barları | pub | Kazimierz | 21:00 sonrası | bira 10-15 zł | tarihi mahallede barlar
+GECE: Wawel kıyısı | alkolsüz akşam | Wawel | akşam | ücretsiz | ışıklı kale ve nehir
+GECE: Eski Şehir mahzen kulüpleri | kulüp | Eski Şehir | gece yarısı | giriş 0-30 zł | tonozlu mahzenlerde kulüpler
+SEMT: Kazimierz | bohem barlar
+SEMT: Eski Şehir | kulüpler
+GECEİPUCU: Stag party kalabalığından uzak durmak için Kazimierz'i seç.
+GECEİPUCU: Barlarda hesap ve menü fiyatını karşılaştır.
+@@dubai
+ÖZET: Arap, Hint ve dünya mutfaklarının buluştuğu şehir.
+YE: Shawarma | büfelerde | dürüm döner | 8-15 AED |
+YE: Al machboos | Emirati lokantalarda | baharatlı etli pilav | 40-60 AED |
+YE: Luqaimat | kafelerde | hurma şuruplu lokma | 15-25 AED |
+YE: Manakish | fırınlarda | zahterli pide | 8-15 AED |
+YE: Biryani | Deira lokantalarında | baharatlı pilav | 15-30 AED |
+YE: Kunafa | tatlıcılarda | künefe | 15-25 AED |
+İÇ: Karak çay | çaycılarda | baharatlı sütlü çay | alkolsüz
+İÇ: Arap kahvesi | kafelerde | kakuleli kahve | alkolsüz
+İÇ: Taze meyve kokteyli | büfelerde | katmanlı meyve suyu | alkolsüz
+RESTORAN: Al Ustad Special Kabab | kebap | Bur Dubai | 30-50 AED | ucuz
+RESTORAN: Ravi Restaurant | Pakistan yemekleri | Satwa | 20-40 AED | ucuz
+RESTORAN: Arabian Tea House | Emirati kahvaltısı | Al Fahidi | 50-90 AED | orta
+İPUCU: Deira ve Bur Dubai çok daha ucuzdur.
+İPUCU: Alkol sadece lisanslı otel ve restoranlarda satılır.
+GECE: Dubai Fountain | alkolsüz akşam | Downtown | 18:00 sonrası her yarım saat | ücretsiz | müzikli su gösterisi
+GECE: Global Village | alkolsüz akşam | Dubailand | kışın akşam | giriş 25-30 AED | ülke pavyonları ve yemek
+GECE: Çöl safarisi | alkolsüz akşam | şehir dışı | akşam | 150-300 AED | kum tepeleri ve akşam yemeği
+GECE: Dubai Marina kıyısı | manzara terası | Marina | akşam | ücretsiz | ışıklı gökdelenler
+SEMT: Dubai Marina | barlar ve sahil
+SEMT: Downtown | gösteriler ve manzara
+GECEİPUCU: Kamusal alanda alkollü olmak yasaktır.
+GECEİPUCU: Metro gece yarısı civarı kapanır, taksi ucuzdur.
+@@new york
+ÖZET: Pizza dilimi, bagel ve dünyanın her mutfağı.
+YE: New York pizza dilimi | pizzacılarda | ince, büyük dilim | 3-5 $ |
+YE: Bagel | bagel dükkânlarında | krem peynirli simit | 4-8 $ |
+YE: Pastrami sandviç | Katz's'ta | füme dana sandviç | 25-30 $ |
+YE: Hot dog | sokak arabalarında | sosisli | 3-5 $ |
+YE: Cheesecake | Junior's'ta | New York cheesecake | 8-10 $ |
+YE: Halal kebap tabağı | The Halal Guys | pilav üstü tavuk/et | 10-14 $ |
+İÇ: Egg cream | eski dükkânlarda | sütlü çikolatalı soda | alkolsüz
+İÇ: Manhattan | kokteyl barlarında | viski kokteyli | alkollü
+İÇ: Filtre kahve | diner'larda | sınırsız kahve | alkolsüz
+RESTORAN: Joe's Pizza | pizza dilimi | Greenwich Village | 4-6 $ | ucuz
+RESTORAN: Katz's Delicatessen | pastrami | Lower East Side | 25-35 $ | orta
+RESTORAN: Chelsea Market | yemek tezgâhları | Chelsea | 12-20 $ | ucuz
+İPUCU: Restoranlarda %18-20 bahşiş beklenir.
+İPUCU: Fiyatlara vergi sonradan eklenir.
+GECE: Village Vanguard | canlı müzik | Greenwich Village | 20:00 ve 22:00 | giriş 40-50 $ | efsanevi caz kulübü
+GECE: McSorley's Old Ale House | pub | East Village | akşam | bira 7-10 $ | 1854'ten beri pub
+GECE: Brooklyn Bridge Park | manzara terası | DUMBO | gün batımı | ücretsiz | Manhattan silüeti
+GECE: Times Square | alkolsüz akşam | Midtown | akşam | ücretsiz | ışıklı meydan
+SEMT: East Village | barlar
+SEMT: Williamsburg | barlar ve müzik
+GECEİPUCU: Metro 24 saat çalışır.
+GECEİPUCU: Barlarda kimlik sorulabilir, pasaportu yanında taşı.
+@@tokyo
+ÖZET: Ramen, suşi ve izakayalarla dünyanın en lezzetli şehirlerinden.
+YE: Ramen | ramen dükkânlarında | et suyunda erişte | 900-1.400 ¥ | domuz
+YE: Suşi | kayan bant restoranlarında | çiğ balıklı pirinç | 100-400 ¥ tabak |
+YE: Gyudon | Yoshinoya gibi zincirlerde | dana etli pilav kâsesi | 500-800 ¥ |
+YE: Tonkatsu | lokantalarda | pane domuz pirzola | 1.200-2.000 ¥ | domuz
+YE: Onigiri | konbinilerde | pirinç topu | 150-250 ¥ |
+YE: Taiyaki | sokak tezgâhlarında | balık şeklinde dolgulu kek | 200-300 ¥ |
+İÇ: Matcha | çay evlerinde | toz yeşil çay | alkolsüz
+İÇ: Sake | izakayalarda | pirinç şarabı | alkollü
+İÇ: Highball | izakayalarda | viski soda | alkollü
+RESTORAN: Ichiran | ramen | Shibuya | 1.000-1.500 ¥ | ucuz
+RESTORAN: Tsukiji Dış Pazarı | deniz ürünü tezgâhları | Tsukiji | 1.000-3.000 ¥ | ucuz
+RESTORAN: Omoide Yokocho | yakitori | Shinjuku | 2.000-3.500 ¥ | orta
+İPUCU: Bahşiş verilmez, hatta kabalık sayılabilir.
+İPUCU: Konbiniler (7-Eleven, Lawson) ucuz ve kaliteli yemek satar.
+GECE: Golden Gai | pub | Shinjuku | 21:00 sonrası | içki 700-1.000 ¥ + oturma ücreti | minik barlar sokağı
+GECE: Blue Note Tokyo | canlı müzik | Aoyama | 18:00 ve 20:30 | giriş 8.000-12.000 ¥ | caz kulübü
+GECE: Shibuya Sky | manzara terası | Shibuya | gün batımı | 2.500-3.500 ¥ | açık çatı terası
+GECE: Shibuya kavşağı | alkolsüz akşam | Shibuya | akşam | ücretsiz | dünyanın en kalabalık kavşağı
+SEMT: Shinjuku | barlar ve izakayalar
+SEMT: Shibuya | kulüpler
+GECEİPUCU: Metro gece yarısı kapanır, son treni kaçırma.
+GECEİPUCU: Birçok barda masa ücreti (otoshi) alınır.
+@@seul/seoul
+ÖZET: Kore barbeküsü, kimchi ve renkli sokak yemekleri.
+YE: Kore barbeküsü | samgyeopsal lokantalarında | masada ızgara et | 15.000-20.000 ₩ | domuz
+YE: Bibimbap | lokantalarda | karışık sebzeli pilav | 9.000-12.000 ₩ |
+YE: Tteokbokki | sokak tezgâhlarında | acı soslu pirinç keki | 4.000-6.000 ₩ |
+YE: Kimchi jjigae | lokantalarda | kimchili güveç | 8.000-10.000 ₩ | domuz
+YE: Kore kızarmış tavuğu | chimaek dükkânlarında | çıtır tavuk | 18.000-24.000 ₩ |
+YE: Hotteok | sokak tezgâhlarında | şuruplu pankek | 2.000-3.000 ₩ |
+İÇ: Soju | lokantalarda | Kore içkisi | alkollü
+İÇ: Makgeolli | geleneksel mekânlarda | pirinç şarabı | alkollü
+İÇ: Banana milk | marketlerde | muzlu süt | alkolsüz
+RESTORAN: Gwangjang Pazarı | bindaetteok ve sokak yemekleri | Jongno | 5.000-12.000 ₩ | ucuz
+RESTORAN: Myeongdong sokak tezgâhları | sokak yemekleri | Myeongdong | 3.000-8.000 ₩ | ucuz
+RESTORAN: Tosokchon | samgyetang | Gyeongbokgung | 20.000-25.000 ₩ | orta
+İPUCU: Bahşiş verilmez.
+İPUCU: Su ve yan yemekler (banchan) ücretsiz ve sınırsızdır.
+GECE: Hongdae barları | pub | Hongdae | 21:00 sonrası | bira 5.000-8.000 ₩ | üniversite gece hayatı
+GECE: Hongdae canlı müzik kulüpleri | canlı müzik | Hongdae | akşam | giriş 10.000-20.000 ₩ | indie konserler
+GECE: N Seoul Tower | manzara terası | Namsan | gün batımı | 21.000 ₩ | şehir manzarası
+GECE: Cheonggyecheon deresi | alkolsüz akşam | Jongno | akşam | ücretsiz | ışıklı dere yürüyüşü
+SEMT: Hongdae | gençlik ve müzik
+SEMT: Itaewon | uluslararası barlar
+GECEİPUCU: Metro gece yarısı civarı kapanır.
+GECEİPUCU: Gece pazarları geç saate kadar açıktır.
+@@bangkok
+ÖZET: Sokak yemeklerinin başkenti; ucuz, baharatlı ve taze.
+YE: Pad thai | sokak tezgâhlarında | kızarmış pirinç eriştesi | 60-100 ฿ |
+YE: Som tam | sokak tezgâhlarında | acı papaya salatası | 50-80 ฿ |
+YE: Tom yum | lokantalarda | ekşi acı çorba | 100-200 ฿ |
+YE: Khao man gai | sokak tezgâhlarında | tavuklu pilav | 50-70 ฿ |
+YE: Mango sticky rice | tatlıcılarda | mangolu yapışkan pilav | 80-120 ฿ |
+YE: Moo ping | sokak tezgâhlarında | şiş domuz | 10-20 ฿ adet | domuz
+İÇ: Thai buzlu çay | sokak tezgâhlarında | turuncu sütlü çay | alkolsüz
+İÇ: Hindistan cevizi suyu | tezgâhlarda | taze | alkolsüz
+İÇ: Chang / Singha | barlarda | Tayland birası | alkollü
+RESTORAN: Jay Fai | yengeçli omlet | Phra Nakhon | 1.000-1.500 ฿ | pahalı
+RESTORAN: Thip Samai | pad thai | Phra Nakhon | 100-300 ฿ | ucuz
+RESTORAN: Yaowarat sokak yemekleri | Çin mahallesi lezzetleri | Chinatown | 100-300 ฿ | ucuz
+İPUCU: Kalabalık tezgâhlar taze ve güvenlidir.
+İPUCU: Acı istemiyorsan "mai phet" de.
+GECE: Saxophone Pub | canlı müzik | Victory Monument | 19:30 sonrası | bira 150-200 ฿ | köklü caz ve blues barı
+GECE: Khao San Road | pub | Banglamphu | gece | bira 80-150 ฿ | sırt çantalı gezginler caddesi
+GECE: Çatı barları | çatı barı | Silom / Sukhumvit | gün batımı | kokteyl 400-700 ฿ | gökdelen manzarası
+GECE: Chao Phraya tekne turu | alkolsüz akşam | nehir | akşam | 20-50 ฿ ekspres tekne | ışıklı tapınaklar
+SEMT: Sukhumvit | barlar ve kulüpler
+SEMT: Khao San | ucuz barlar
+GECEİPUCU: Tapınaklara gece girilmez, kıyafet kuralına dikkat.
+GECEİPUCU: Taksi yerine Grab uygulaması kullan.
+@@oslo
+ÖZET: Taze deniz ürünleri ve sade İskandinav mutfağı; pahalı ama kaliteli.
+YE: Fiskesuppe | lokantalarda | kremalı balık çorbası | 180-250 NOK |
+YE: Somon | restoranlarda | Norveç somonu | 250-350 NOK |
+YE: Pølse i lompe | büfelerde | patates lavaşlı sosis | 50-70 NOK | domuz
+YE: Kanelbolle | fırınlarda | tarçınlı çörek | 40-55 NOK |
+YE: Brunost | marketlerde | karamelli kahverengi peynir | 50-80 NOK |
+YE: Reker | balıkçılarda | taze karides | 150-250 NOK |
+İÇ: Akevitt | restoranlarda | kimyonlu içki | alkollü
+İÇ: Filtre kahve | kafelerde | Norveç kahvesi | alkolsüz
+İÇ: Yerel bira | barlarda | zanaat birası | alkollü
+RESTORAN: Mathallen | pazar | Grünerløkka | 150-250 NOK | orta
+RESTORAN: Fiskeriet Youngstorget | balık çorbası | Merkez | 150-250 NOK | orta
+RESTORAN: Tim Wendelboe | kahve | Grünerløkka | 50-80 NOK | ucuz
+İPUCU: Norveç çok pahalıdır; marketler ve sokak yemekleri bütçe dostudur.
+İPUCU: Alkol marketlerde sınırlı saatlerde satılır.
+GECE: Grünerløkka barları | pub | Grünerløkka | akşam | bira 100-120 NOK | yerel barlar
+GECE: Blå | canlı müzik | Grünerløkka | 21:00 sonrası | giriş 100-250 NOK | nehir kenarında caz kulübü
+GECE: Opera binası çatısı | manzara terası | Bjørvika | gün batımı | ücretsiz | çatıda yürüyüş ve fiyort
+GECE: Aker Brygge | alkolsüz akşam | Aker Brygge | akşam | ücretsiz | liman yürüyüşü
+SEMT: Grünerløkka | barlar
+SEMT: Aker Brygge | şık barlar
+GECEİPUCU: İçki çok pahalı, happy hour'ları kolla.
+GECEİPUCU: Kışın çok erken kararır, sıkı giyin.
+@@helsinki
+ÖZET: Rye ekmeği, somon ve sade Fin mutfağı.
+YE: Lohikeitto | lokantalarda | kremalı somon çorbası | 14-18 € |
+YE: Karjalanpiirakka | fırınlarda | pirinçli çavdar pidesi | 2-3 € |
+YE: Korvapuusti | kafelerde | tarçınlı çörek | 3-5 € |
+YE: Ren geyiği (poronkäristys) | geleneksel lokantalarda | sotelenmiş geyik eti | 25-35 € |
+YE: Muikku | Pazar meydanında | kızarmış küçük balık | 12-15 € |
+YE: Salmiakki | marketlerde | tuzlu meyankökü şekeri | 2-4 € |
+İÇ: Filtre kahve | kafelerde | Finler en çok kahve içen millet | alkolsüz
+İÇ: Lonkero | barlarda | greyfurtlu cin içkisi | alkollü
+İÇ: Yaban mersini suyu | marketlerde | mustikka | alkolsüz
+RESTORAN: Vanha Kauppahalli | pazar | Liman | 10-18 € | ucuz
+RESTORAN: Café Regatta | tarçınlı çörek | Töölö | 3-6 € | ucuz
+RESTORAN: Savotta | Fin yemekleri | Senato Meydanı | 35-50 € | pahalı
+İPUCU: Öğle "lounas" büfeleri en uygun yemektir.
+İPUCU: Sauna kültürünü kaçırma.
+GECE: Kallio barları | pub | Kallio | akşam | bira 6-8 € | uygun yerel barlar
+GECE: Löyly | alkolsüz akşam | Hernesaari | akşam | sauna 22-25 € | deniz kıyısında sauna
+GECE: Ateljee Bar | çatı barı | Merkez | akşam | kokteyl 12-15 € | otel çatısında manzara
+GECE: Storyville | canlı müzik | Merkez | 20:00 sonrası | giriş 10-15 € | caz kulübü
+SEMT: Kallio | barlar
+SEMT: Punavuori | tasarım barları
+GECEİPUCU: Kış geceleri çok soğuk, sıkı giyin.
+GECEİPUCU: Alkol fiyatları yüksektir.
+@@reykjavik
+ÖZET: Kuzu, deniz ürünleri ve İzlanda'nın meşhur sosisi.
+YE: Pylsur | Bæjarins Beztu'da | İzlanda sosisli sandviçi | 700-900 ISK |
+YE: Kjötsúpa | lokantalarda | kuzu çorbası | 2.500-3.500 ISK |
+YE: Plokkfiskur | lokantalarda | balık ve patates ezmesi | 3.000-4.000 ISK |
+YE: Skyr | marketlerde | İzlanda yoğurdu | 300-600 ISK |
+YE: Kleina | fırınlarda | kızarmış hamur | 300-500 ISK |
+YE: Balık çorbası | liman restoranlarında | deniz ürünü çorbası | 2.500-3.500 ISK |
+İÇ: Brennivín | barlarda | kimyonlu içki | alkollü
+İÇ: Musluk suyu | her yerde | buzul suyu | alkolsüz
+İÇ: Yerel bira | barlarda | zanaat birası | alkollü
+RESTORAN: Bæjarins Beztu Pylsur | sosisli | Liman | 700-900 ISK | ucuz
+RESTORAN: Sægreifinn | ıstakoz çorbası | Liman | 2.500-3.500 ISK | orta
+RESTORAN: Brauð & Co | çörekler | Merkez | 500-1.000 ISK | ucuz
+İPUCU: İzlanda çok pahalı; marketler (Bónus) en ucuzdur.
+İPUCU: Musluk suyu tertemiz, şişe almana gerek yok.
+GECE: Laugavegur barları | pub | Merkez | Cuma-Cumartesi | bira 1.200-1.500 ISK | ana caddede barlar
+GECE: Kuzey ışıkları turu | alkolsüz akşam | şehir dışı | kışın açık gecelerde | 8.000-12.000 ISK | aurora avı
+GECE: Hallgrímskirkja kulesi | manzara terası | Merkez | gün batımı | 1.400 ISK | şehir manzarası
+GECE: Sky Lagoon | alkolsüz akşam | Kópavogur | akşam | 10.000-15.000 ISK | sıcak su havuzu
+SEMT: Laugavegur | barlar
+SEMT: Liman | restoranlar
+GECEİPUCU: Happy hour'lar bütçeyi kurtarır.
+GECEİPUCU: Kuzey ışıkları için hava durumu tahminini takip et.
+@@zurih/zurich
+ÖZET: Peynir, çikolata ve göl kıyısında İsviçre mutfağı; pahalı.
+YE: Fondü | geleneksel lokantalarda | eritilmiş peynir | 30-40 CHF |
+YE: Zürcher Geschnetzeltes | lokantalarda | kremalı dana ve rösti | 35-45 CHF |
+YE: Rösti | lokantalarda | patates mücveri | 20-30 CHF |
+YE: Bratwurst | sosis büfelerinde | ızgara sosis | 7-10 CHF | domuz
+YE: İsviçre çikolatası | çikolatacılarda | pralin | 5-15 CHF |
+YE: Luxemburgerli | Sprüngli'de | mini makaron | 10-15 CHF |
+İÇ: Rivella | her yerde | sütten yapılan gazoz | alkolsüz
+İÇ: İsviçre şarabı | şarap barlarında | yerel şarap | alkollü
+İÇ: Sıcak çikolata | kafelerde | yoğun çikolata | alkolsüz
+RESTORAN: Sternen Grill | bratwurst | Bellevue | 7-10 CHF | ucuz
+RESTORAN: Zeughauskeller | İsviçre klasikleri | Merkez | 30-45 CHF | orta
+RESTORAN: Confiserie Sprüngli | çikolata ve tatlı | Paradeplatz | 10-20 CHF | orta
+İPUCU: Marketlerin (Coop, Migros) hazır yemekleri en uygundur.
+İPUCU: Çeşmelerden su içilebilir.
+GECE: Langstrasse barları | pub | Kreis 4 | akşam | bira 7-9 CHF | şehrin canlı barları
+GECE: Moods | canlı müzik | Zürih Batı | 20:00 sonrası | giriş 25-50 CHF | caz kulübü
+GECE: Lindenhof | manzara terası | Altstadt | gün batımı | ücretsiz | eski şehir manzarası
+GECE: Göl kıyısı yürüyüşü | alkolsüz akşam | Seefeld | akşam | ücretsiz | göl manzarası
+SEMT: Langstrasse | barlar
+SEMT: Zürih Batı | kulüpler
+GECEİPUCU: Çok pahalı, içki için bütçe ayır.
+GECEİPUCU: Hafta sonu gece toplu taşıma var.
+@@cenevre/geneva
+ÖZET: Fondü, raclette ve göl kıyısında Fransız-İsviçre mutfağı.
+YE: Fondü | lokantalarda | peynir fondüsü | 28-38 CHF |
+YE: Raclette | lokantalarda | eritilmiş peynir ve patates | 25-35 CHF |
+YE: Filets de perche | göl kıyısı restoranlarında | göl levreği | 35-45 CHF |
+YE: Longeole | şarküterilerde | Cenevre sosisi | 15-25 CHF | domuz
+YE: Çikolata | çikolatacılarda | İsviçre çikolatası | 5-15 CHF |
+YE: Crêpe | kafelerde | krep | 8-14 CHF |
+İÇ: Chasselas | şarap barlarında | yerel beyaz şarap | alkollü
+İÇ: Rivella | her yerde | İsviçre gazozu | alkolsüz
+İÇ: Sıcak çikolata | kafelerde | yoğun çikolata | alkolsüz
+RESTORAN: Café du Soleil | fondü | Petit-Saconnex | 30-40 CHF | orta
+RESTORAN: Bains des Pâquis | fondü (kışın) | Pâquis | 20-30 CHF | ucuz
+RESTORAN: Pâquis lokantaları | dünya mutfağı | Pâquis | 15-25 CHF | ucuz
+İPUCU: Otelinden ücretsiz toplu taşıma kartı iste.
+İPUCU: Pâquis bölgesi en uygun yemek yeridir.
+GECE: Bains des Pâquis | alkolsüz akşam | Pâquis | akşam | ücretsiz giriş | göl kıyısı iskele
+GECE: Eski Şehir barları | pub | Vieille-Ville | akşam | bira 7-9 CHF | taş sokaklarda barlar
+GECE: Jet d'Eau | manzara terası | Eaux-Vives | akşam | ücretsiz | ışıklı göl fıskiyesi
+GECE: Plainpalais barları | kokteyl bar | Plainpalais | 22:00 sonrası | kokteyl 14-18 CHF | öğrenci barları
+SEMT: Pâquis | uygun barlar
+SEMT: Carouge | İtalyan havalı barlar
+GECEİPUCU: Şehir erken sakinleşir.
+GECEİPUCU: Gece taksisi pahalı, toplu taşıma kullan.
+@@salzburg
+ÖZET: Avusturya mutfağı, Mozart çikolatası ve bira bahçeleri.
+YE: Salzburger Nockerl | restoranlarda | sufle tatlısı | 12-16 € |
+YE: Wiener Schnitzel | lokantalarda | kızarmış pirzola | 16-22 € |
+YE: Bosna | Balkan Grill'de | baharatlı sosisli sandviç | 4-5 € | domuz
+YE: Kasnocken | lokantalarda | peynirli erişte | 13-16 € |
+YE: Mozartkugel | çikolatacılarda | fıstık ezmeli çikolata | 1-2 € adet |
+YE: Apfelstrudel | kafelerde | elmalı rulo | 5-7 € |
+İÇ: Augustiner birası | bira bahçesinde | manastır birası | alkollü
+İÇ: Melange | kafelerde | köpüklü kahve | alkolsüz
+İÇ: Almdudler | her yerde | bitkili gazoz | alkolsüz
+RESTORAN: Augustiner Bräu Mülln | bira ve atıştırmalık | Mülln | 10-18 € | ucuz
+RESTORAN: Balkan Grill | bosna | Getreidegasse | 4-5 € | ucuz
+RESTORAN: Café Tomaselli | tatlı ve kahve | Altstadt | 8-15 € | orta
+İPUCU: Augustiner'de bira kendi bardağını alıp doldurursun.
+İPUCU: Getreidegasse çevresi turistik ve pahalı.
+GECE: Augustiner Bräu | pub | Mülln | akşam | bira 4-5 € | 1621'den beri manastır bira salonu
+GECE: Mozart konseri | canlı müzik | Hohensalzburg / Mirabell | akşam | 30-60 € | klasik konser
+GECE: Kapuzinerberg | manzara terası | Neustadt | gün batımı | ücretsiz | kale manzarası
+GECE: Salzach kıyısı yürüyüşü | alkolsüz akşam | Merkez | akşam | ücretsiz | ışıklı eski şehir
+SEMT: Rudolfskai | barlar
+SEMT: Mülln | bira bahçeleri
+GECEİPUCU: Şehir küçük, gece erken sakinleşir.
+GECEİPUCU: Kış akşamları Noel pazarları açıktır.
+@@tiflis/tbilisi
+ÖZET: Hinkali, haçapuri ve Gürcü şarabıyla doyurucu bir mutfak.
+YE: Hinkali | lokantalarda | et suyu dolu mantı | 1-1,5 ₾ adet |
+YE: Acaruli haçapuri | lokantalarda | yumurtalı kayık pide | 15-25 ₾ |
+YE: Badrijani nigvzit | lokantalarda | cevizli patlıcan rulo | 10-15 ₾ |
+YE: Mtsvadi | lokantalarda | Gürcü şişi | 20-30 ₾ | domuz
+YE: Lobio | lokantalarda | fasulye güveci | 8-12 ₾ |
+YE: Çurçhela | sokak tezgâhlarında | üzüm pekmezli cevizli sucuk | 3-5 ₾ |
+İÇ: Saperavi | şarap barlarında | Gürcü kırmızı şarabı | alkollü
+İÇ: Çaça | barlarda | üzüm rakısı | alkollü
+İÇ: Lagidze limonatası | eski limonatacılarda | bitkili şuruplu gazoz | alkolsüz
+RESTORAN: Pasanauri | hinkali | Merkez | 20-35 ₾ | ucuz
+RESTORAN: Sakhli #11 | Gürcü yemekleri | Sololaki | 30-50 ₾ | orta
+RESTORAN: Dezerter Pazarı | taze ürünler | İstasyon | 5-20 ₾ | ucuz
+İPUCU: Hinkalinin kulpu yenmez, tabağa bırakılır.
+İPUCU: Porsiyonlar büyük, paylaşarak sipariş et.
+GECE: Fabrika | pub | Chughureti | akşam | bira 6-10 ₾ | eski fabrikada bar avlusu
+GECE: Şarap barları | kokteyl bar | Eski Tiflis | akşam | kadeh 10-20 ₾ | doğal Gürcü şarapları
+GECE: Narikala Kalesi | manzara terası | Eski Tiflis | gün batımı | teleferik 2,5 ₾ | şehir manzarası
+GECE: Kükürt hamamları | alkolsüz akşam | Abanotubani | akşam | özel oda 50-150 ₾ | tarihi hamam
+SEMT: Eski Tiflis | şarap barları
+SEMT: Vake | şık barlar
+GECEİPUCU: Taksi için Bolt uygulaması kullan.
+GECEİPUCU: Gürcü sofralarında kadeh kaldırmalar uzundur, acele etme.
+@@batum/batumi
+ÖZET: Acaruli haçapuri'nin memleketi; Karadeniz ve Gürcü lezzetleri.
+YE: Acaruli haçapuri | lokantalarda | yumurtalı kayık pide | 12-20 ₾ |
+YE: Hinkali | lokantalarda | et suyu dolu mantı | 1-1,5 ₾ adet |
+YE: Borano | lokantalarda | tereyağlı eritilmiş peynir | 12-18 ₾ |
+YE: Izgara balık | balık pazarında | aldığın balığı pişirirler | 15-30 ₾ |
+YE: Mtsvadi | lokantalarda | şiş | 18-25 ₾ | domuz
+YE: Pelamushi | tatlıcılarda | üzüm pelteli tatlı | 5-8 ₾ |
+İÇ: Gürcü şarabı | restoranlarda | kırmızı ve beyaz | alkollü
+İÇ: Çaça | barlarda | üzüm rakısı | alkollü
+İÇ: Lagidze limonatası | kafelerde | bitkili gazoz | alkolsüz
+RESTORAN: Retro | haçapuri | Merkez | 15-25 ₾ | ucuz
+RESTORAN: Balık pazarı | balık | Liman | 20-35 ₾ | ucuz
+RESTORAN: Heart of Batumi | Gürcü yemekleri | Eski Batum | 30-50 ₾ | orta
+İPUCU: Balık pazarında balığı seçip yan restoranda pişirt.
+İPUCU: Kumarhane çevresindeki mekânlar pahalı.
+GECE: Sahil bulvarı barları | pub | Bulvar | akşam | bira 6-10 ₾ | deniz kıyısında barlar
+GECE: Ali ve Nino heykeli | alkolsüz akşam | Bulvar | akşam | ücretsiz | hareketli ışıklı heykel
+GECE: Alfabe Kulesi | manzara terası | Bulvar | akşam | giriş değişken | ışıklı kule
+GECE: Dans eden çeşmeler | alkolsüz akşam | 6 Mayıs Parkı | yaz akşamları | ücretsiz | müzikli su gösterisi
+SEMT: Bulvar | sahil barları
+SEMT: Eski Batum | kafeler
+GECEİPUCU: Yazın çok canlı, kışın sakin.
+GECEİPUCU: Taksi için Bolt kullan.
+@@baku
+ÖZET: Plov, kebap ve çay kültürüyle Azerbaycan mutfağı.
+YE: Plov | lokantalarda | şahplov ve pilav çeşitleri | 10-20 ₼ |
+YE: Dolma | lokantalarda | yaprak ve sebze dolması | 8-12 ₼ |
+YE: Kutab | büfelerde | ince dolgulu gözleme | 1-2 ₼ adet |
+YE: Lülə kebab | kebapçılarda | kıyma kebap | 8-14 ₼ |
+YE: Düşbərə | lokantalarda | minik mantı çorbası | 6-10 ₼ |
+YE: Paxlava | tatlıcılarda | Bakü baklavası | 2-4 ₼ |
+İÇ: Çay | çayhanelerde | reçelle demli çay | alkolsüz
+İÇ: Ayran | lokantalarda | ayran | alkolsüz
+İÇ: Azerbaycan şarabı | restoranlarda | yerel şarap | alkollü
+RESTORAN: Şirvanşah Muzey Restoranı | yöresel yemekler | İçerişehir | 30-50 ₼ | orta
+RESTORAN: Firuze | plov ve dolma | Merkez | 15-25 ₼ | ucuz
+RESTORAN: Yaşıl Bazar | taze ürünler | Nərimanov | 5-15 ₼ | ucuz
+İPUCU: Çay her yemekte ikram edilir.
+İPUCU: Turistik restoranlarda hesabı kontrol et.
+GECE: Fıskiye Meydanı barları | pub | Merkez | akşam | bira 4-6 ₼ | canlı meydan
+GECE: Caz kulüpleri | canlı müzik | Merkez | 21:00 sonrası | giriş 10-30 ₼ | Bakü caz geleneği
+GECE: Dağüstü Park | manzara terası | Şəhidlər Xiyabanı | gece | ücretsiz | Alev Kuleleri manzarası
+GECE: Bakü Bulvarı | alkolsüz akşam | Sahil | akşam | ücretsiz | Hazar kıyısı yürüyüşü
+SEMT: Fıskiye Meydanı | barlar
+SEMT: Bulvar | sahil
+GECEİPUCU: Taksi için Bolt kullan.
+GECEİPUCU: Metro gece yarısı kapanır.
+@@belgrad/belgrade
+ÖZET: Izgara etler, kaymak ve canlı bir gece hayatı.
+YE: Ćevapi | ızgaracılarda | kaymaklı köfte | 600-900 RSD |
+YE: Pljeskavica | ızgaracılarda | Balkan hamburgeri | 500-800 RSD |
+YE: Burek | fırınlarda | börek | 200-300 RSD |
+YE: Karađorđeva šnicla | lokantalarda | rulo şinitzel | 1.000-1.500 RSD | domuz
+YE: Sarma | lokantalarda | lahana sarması | 800-1.100 RSD | domuz
+YE: Palačinke | kafelerde | krep | 300-500 RSD |
+İÇ: Rakija | kafanalarda | meyve brendisi | alkollü
+İÇ: Jelen / Lav | barlarda | Sırp birası | alkollü
+İÇ: Domaća kafa | kafelerde | Türk kahvesi tarzı | alkolsüz
+RESTORAN: Walter | ćevapi | Merkez | 600-900 RSD | ucuz
+RESTORAN: Pekara Trpković | burek | Merkez | 200-400 RSD | ucuz
+RESTORAN: Skadarlija kafanaları | Sırp yemekleri ve müzik | Skadarlija | 1.500-2.500 RSD | orta
+İPUCU: Porsiyonlar büyük, paylaşın.
+İPUCU: Burek'i yoğurtla iç.
+GECE: Splav'lar | kulüp | Sava ve Tuna kıyısı | gece yarısı sonrası | giriş 0-1.000 RSD | nehir üstü kulüpler
+GECE: Skadarlija | canlı müzik | Skadarlija | akşam | içki 300-500 RSD | bohem sokakta tamburaşi müziği
+GECE: Savamala barları | pub | Savamala | 22:00 sonrası | bira 300-400 RSD | alternatif barlar
+GECE: Kalemegdan | manzara terası | Stari Grad | gün batımı | ücretsiz | iki nehrin birleştiği yer
+SEMT: Savamala | barlar
+SEMT: Dorćol | kafeler
+GECEİPUCU: Belgrad gece hayatı sabaha kadar sürer.
+GECEİPUCU: Taksi için uygulama kullan.
+@@saraybosna/sarajevo
+ÖZET: Osmanlı izleri taşıyan, cevapçı ve börekçi dolu bir mutfak.
+YE: Ćevapi | ćevabdžinicalarda | pidede kebap ve soğan | 8-12 KM |
+YE: Burek | buregdžinicalarda | etli börek | 4-6 KM |
+YE: Begova čorba | lokantalarda | bey çorbası | 5-7 KM |
+YE: Klepe | lokantalarda | Boşnak mantısı | 8-12 KM |
+YE: Baklava | tatlıcılarda | baklava | 2-4 KM |
+YE: Tufahija | tatlıcılarda | cevizli elma tatlısı | 3-5 KM |
+İÇ: Boşnak kahvesi | kafelerde | cezvede kahve | alkolsüz
+İÇ: Rakija | barlarda | meyve brendisi | alkollü
+İÇ: Salep | kafelerde | sıcak süt | alkolsüz
+RESTORAN: Željo | ćevapi | Başçarşı | 8-12 KM | ucuz
+RESTORAN: Buregdžinica Sač | börek | Başçarşı | 4-8 KM | ucuz
+RESTORAN: Inat Kuća | Boşnak yemekleri | Miljacka kıyısı | 20-30 KM | orta
+İPUCU: Ćevapi küçük, orta, büyük porsiyon olarak sipariş edilir.
+İPUCU: Kahve geleneksel takımla gelir, acele etme.
+GECE: Başçarşı kafeleri | alkolsüz akşam | Başçarşı | akşam | kahve 2-3 KM | nargile ve kahve
+GECE: Sarı Tabya | manzara terası | Vratnik | gün batımı | ücretsiz | ezan eşliğinde şehir manzarası
+GECE: Merkez barları | pub | Ferhadija | akşam | bira 3-5 KM | rahat barlar
+GECE: Jazz Bar | canlı müzik | Merkez | akşam | içki 4-6 KM | küçük canlı müzik barları
+SEMT: Başçarşı | kafeler
+SEMT: Ferhadija | barlar
+GECEİPUCU: Şehir güvenli ama mayın uyarılı bölgelere girme.
+GECEİPUCU: Akşamları çabuk soğur.
+@@sofya/sofia
+ÖZET: Banitsa, şopska salatası ve uygun fiyatlı Bulgar mutfağı.
+YE: Banitsa | fırınlarda | peynirli börek | 1-2 € |
+YE: Şopska salatası | lokantalarda | domates, salatalık, sirene peyniri | 4-6 € |
+YE: Kebapche | ızgaracılarda | uzun köfte | 1,5-2,5 € adet |
+YE: Tarator | lokantalarda | soğuk yoğurt çorbası | 2,5-3,5 € |
+YE: Kavarma | lokantalarda | güveçte et | 8-11 € | domuz
+YE: Mekitsa | kafelerde | pişi | 1-2 € |
+İÇ: Rakia | lokantalarda | meyve brendisi | alkollü
+İÇ: Ayran | her yerde | ayran | alkolsüz
+İÇ: Boza | fırınlarda | boza | alkolsüz
+RESTORAN: Hadjidraganovite Kashti | Bulgar yemekleri | Merkez | 13-20 € | orta
+RESTORAN: Supa Star | çorba | Merkez | 4-6 € | ucuz
+RESTORAN: Banitsa fırınları | banitsa ve boza | şehir geneli | 1,5-3 € | ucuz
+İPUCU: Bulgaristan'da baş sallamak "evet", başı yukarı kaldırmak "hayır" anlamına gelir.
+İPUCU: Öğle menüleri çok uygundur.
+GECE: Vitosha Bulvarı barları | pub | Merkez | akşam | bira 2-3 € | ana caddede barlar
+GECE: Sofia Live Club | canlı müzik | NDK | 21:00 sonrası | giriş 8-15 € | konser kulübü
+GECE: Aleksandr Nevski Katedrali | alkolsüz akşam | Merkez | akşam | ücretsiz | ışıklı katedral
+GECE: Çatı barları | çatı barı | Merkez | gün batımı | kokteyl 5-8 € | Vitoşa dağı manzarası
+SEMT: Vitosha Bulvarı | barlar
+SEMT: Studentski Grad | kulüpler
+GECEİPUCU: Taksi uygulaması kullan.
+GECEİPUCU: Gece hayatı ucuzdur.
+@@varsova/warsaw
+ÖZET: Pierogi, süt barları ve modern Polonya mutfağı.
+YE: Pierogi | süt barlarında | dolgulu hamur | 20-35 zł |
+YE: Żurek | lokantalarda | ekşi çavdar çorbası | 18-28 zł | domuz
+YE: Bigos | lokantalarda | lahanalı etli güveç | 25-35 zł | domuz
+YE: Placki ziemniaczane | süt barlarında | patates mücveri | 18-25 zł |
+YE: Pączki | fırınlarda | dolgulu pişi | 4-7 zł |
+YE: Zapiekanka | büfelerde | uzun pizza ekmek | 12-20 zł |
+İÇ: Polonya votkası | barlarda | votka | alkollü
+İÇ: Yerel bira | barlarda | Polonya birası | alkollü
+İÇ: Kompot | süt barlarında | meyve hoşafı | alkolsüz
+RESTORAN: Bar Prasowy | süt barı yemekleri | Śródmieście | 20-35 zł | ucuz
+RESTORAN: Zapiecek | pierogi | Eski Şehir | 40-60 zł | orta
+RESTORAN: Hala Koszyki | yemek tezgâhları | Śródmieście | 40-70 zł | orta
+İPUCU: Süt barları en uygun yerel yemeği sunar.
+İPUCU: Eski Şehir meydanı turistik ve pahalı.
+GECE: Pawilony | pub | Nowy Świat | 22:00 sonrası | içki 10-20 zł | pavyonlarda onlarca küçük bar
+GECE: Jazz Club Tygmont | canlı müzik | Śródmieście | 21:00 sonrası | giriş 20-50 zł | caz kulübü
+GECE: Kültür Sarayı terası | manzara terası | Śródmieście | akşam | 25-30 zł | şehir manzarası
+GECE: Eski Şehir gece yürüyüşü | alkolsüz akşam | Stare Miasto | akşam | ücretsiz | ışıklı meydan
+SEMT: Nowy Świat | barlar
+SEMT: Praga | alternatif barlar
+GECEİPUCU: Gece otobüsleri ve hafta sonu metro geç saate kadar çalışır.
+GECEİPUCU: Barlarda kimlik sorulabilir.
+@@kahire/cairo
+ÖZET: Koşari, ful ve bol baharatlı Mısır sokak yemekleri.
+YE: Koşari | koşaricilerde | pirinç, mercimek, makarna, sos | 40-80 EGP |
+YE: Ful medames | sabah büfelerinde | bakla ezmesi | 15-30 EGP |
+YE: Taameya | büfelerde | Mısır falafeli | 10-20 EGP |
+YE: Molokhia | lokantalarda | mulukhiya çorbası | 60-120 EGP |
+YE: Hawawshi | büfelerde | kıymalı pide | 50-90 EGP |
+YE: Om Ali | tatlıcılarda | sütlü yufka tatlısı | 50-80 EGP |
+İÇ: Karkade | kafelerde | hibiskus çayı | alkolsüz
+İÇ: Şeker kamışı suyu | tezgâhlarda | taze sıkma | alkolsüz
+İÇ: Nane çayı | kahvehanelerde | şekerli çay | alkolsüz
+RESTORAN: Abou Tarek | koşari | Downtown | 50-90 EGP | ucuz
+RESTORAN: Felfela | Mısır klasikleri | Downtown | 150-300 EGP | ucuz
+RESTORAN: Naguib Mahfouz Kafe | Mısır yemekleri | Han el-Halili | 400-700 EGP | orta
+İPUCU: Musluk suyu içme, şişe su al.
+İPUCU: Pazarlık normaldir, fiyatı önceden sor.
+GECE: El Fishawy Kahvesi | alkolsüz akşam | Han el-Halili | akşam | çay 50-100 EGP | 200 yıllık kahvehane
+GECE: Nil feluka turu | alkolsüz akşam | Nil | gün batımı | 300-600 EGP | yelkenli tekne
+GECE: Tannoura gösterisi | canlı müzik | Wikala el-Ghuri | haftada birkaç akşam | 150-250 EGP | dönen derviş gösterisi
+GECE: Zamalek barları | pub | Zamalek | akşam | içki 150-300 EGP | sakin barlar
+SEMT: Zamalek | barlar
+SEMT: Han el-Halili | gece çarşısı
+GECEİPUCU: Taksi yerine Uber kullan.
+GECEİPUCU: Alkol sadece belirli mekânlarda bulunur.
+@@marakes/marrakech
+ÖZET: Tajin, kuskus ve Jemaa el-Fnaa'nın gece pazarı.
+YE: Tajin | lokantalarda | toprak kapta güveç | 50-90 MAD |
+YE: Kuskus | cuma günleri lokantalarda | sebzeli etli kuskus | 60-100 MAD |
+YE: Tanjia | Mechouar yakınında | çömlekte kuzu | 60-100 MAD |
+YE: Harira | sokak tezgâhlarında | mercimekli çorba | 10-15 MAD |
+YE: Msemen | sokak tezgâhlarında | katmerli gözleme | 5-10 MAD |
+YE: Pastilla | restoranlarda | tavuklu tatlı börek | 60-100 MAD |
+İÇ: Naneli çay | her yerde | Fas çayı | alkolsüz
+İÇ: Portakal suyu | Jemaa el-Fnaa tezgâhlarında | taze sıkma | alkolsüz
+İÇ: Avokado smoothie | kafelerde | avokadolu süt | alkolsüz
+RESTORAN: Jemaa el-Fnaa tezgâhları | tajin ve ızgara | Medina | 50-100 MAD | ucuz
+RESTORAN: Chez Lamine Hadj Mustapha | tanjia ve mechoui | Medina | 60-120 MAD | ucuz
+RESTORAN: Café des Épices | tajin ve çay | Rahba Kedima | 80-150 MAD | orta
+İPUCU: Fiyatı sormadan oturma, menü olmayan yerlerde pazarlık yap.
+İPUCU: Rehberlik teklif eden yabancılara nazikçe "la, shukran" de.
+GECE: Jemaa el-Fnaa | alkolsüz akşam | Medina | gün batımından sonra | ücretsiz | yemek tezgâhları, müzisyenler
+GECE: Çatı kafeleri | çatı barı | Medina | gün batımı | çay 20-40 MAD | meydan manzarası
+GECE: Gnawa müziği | canlı müzik | Medina | akşam | bahşiş | meydanda geleneksel müzik
+GECE: Gueliz barları | pub | Gueliz | akşam | içki 60-100 MAD | modern şehirde barlar
+SEMT: Medina | gece pazarı
+SEMT: Gueliz | barlar
+GECEİPUCU: Medina'da gece kaybolmak kolay, haritayı indir.
+GECEİPUCU: Fotoğraf çekerken izin iste, ücret isteyebilirler.
+@@santorini
+ÖZET: Taze deniz ürünleri, domates köftesi ve volkanik şaraplar.
+YE: Domatokeftedes | tavernalarda | domates köftesi | 7-10 € |
+YE: Fava | tavernalarda | sarı bezelye ezmesi | 6-9 € |
+YE: Gyros pita | büfelerde | dürüm döner | 4-5 € | domuz
+YE: Izgara ahtapot | sahil tavernalarında | ızgara ahtapot | 15-22 € |
+YE: Horiatiki | tavernalarda | Yunan salatası | 9-12 € |
+YE: Loukoumades | tatlıcılarda | ballı lokma | 5-7 € |
+İÇ: Assyrtiko | şarap evlerinde | volkanik beyaz şarap | alkollü
+İÇ: Vinsanto | şarap evlerinde | tatlı şarap | alkollü
+İÇ: Freddo cappuccino | kafelerde | buzlu kahve | alkolsüz
+RESTORAN: Lucky's Souvlakis | souvlaki | Fira | 4-6 € | ucuz
+RESTORAN: Metaxi Mas | Girit yemekleri | Exo Gonia | 25-35 € | orta
+RESTORAN: Ammoudi Körfezi tavernaları | balık | Oia altı | 25-40 € | pahalı
+İPUCU: Oia'daki manzaralı restoranlar çok pahalıdır.
+İPUCU: Musluk suyu içilmez, şişe su al.
+GECE: Oia gün batımı | alkolsüz akşam | Oia | gün batımı | ücretsiz | dünyaca ünlü gün batımı
+GECE: Fira barları | pub | Fira | 22:00 sonrası | kokteyl 10-15 € | kaldera manzaralı barlar
+GECE: Santo Wines | manzara terası | Pyrgos | gün batımı | tadım 20-40 € | şarap tadımı ve manzara
+GECE: Fira kulüpleri | kulüp | Fira | gece yarısı | giriş 10-20 € | yaz kulüpleri
+SEMT: Fira | barlar
+SEMT: Oia | gün batımı
+GECEİPUCU: Gün batımı için Oia'ya erken git, çok kalabalık olur.
+GECEİPUCU: Kış aylarında çoğu mekân kapalı.
+@@singapur/singapore
+ÖZET: Hawker merkezlerinde Çin, Malay ve Hint mutfaklarının buluşması.
+YE: Hainanese tavuklu pilav | hawker merkezlerinde | haşlanmış tavuk ve pilav | 4-6 S$ |
+YE: Laksa | hawker merkezlerinde | baharatlı erişte çorbası | 5-7 S$ |
+YE: Chili crab | deniz ürünü restoranlarında | acı soslu yengeç | 80-120 S$ kg |
+YE: Char kway teow | hawker merkezlerinde | kızarmış yassı erişte | 5-7 S$ | domuz
+YE: Roti prata | Hint tezgâhlarında | katmerli ekmek ve köri | 2-4 S$ |
+YE: Kaya toast | kopitiamlarda | hindistan cevizli reçelli tost | 3-5 S$ |
+İÇ: Kopi | kopitiamlarda | yoğunlaştırılmış sütlü kahve | alkolsüz
+İÇ: Teh tarik | Hint tezgâhlarında | çekilmiş sütlü çay | alkolsüz
+İÇ: Singapore Sling | Raffles'ta | cin kokteyli | alkollü
+RESTORAN: Maxwell Food Centre | tavuklu pilav | Chinatown | 4-8 S$ | ucuz
+RESTORAN: Lau Pa Sat | satay ve hawker | CBD | 6-12 S$ | ucuz
+RESTORAN: Jumbo Seafood | chili crab | Clarke Quay | 60-90 S$ | pahalı
+İPUCU: Hawker merkezleri ucuz, temiz ve lezzetlidir.
+İPUCU: Masaya peçete bırakmak yerin dolu olduğunu gösterir.
+GECE: Long Bar (Raffles) | kokteyl bar | City Hall | akşam | kokteyl 30-40 S$ | Singapore Sling'in doğduğu bar
+GECE: Gardens by the Bay ışık gösterisi | alkolsüz akşam | Marina Bay | 19:45 ve 20:45 | ücretsiz | Supertree gösterisi
+GECE: Clarke Quay | pub | Clarke Quay | akşam | bira 12-18 S$ | nehir kıyısı barlar
+GECE: Gece Safarisi | alkolsüz akşam | Mandai | akşam | 50-60 S$ | gece hayvanat bahçesi
+SEMT: Clarke Quay | barlar
+SEMT: Kampong Glam | kafeler ve barlar
+GECEİPUCU: Alkol pahalı, happy hour'ları kolla.
+GECEİPUCU: Sokakta çöp atmak ve sakız çok yüksek cezalıdır.
+@@kyoto
+ÖZET: Geleneksel kaiseki, tofu ve matcha'nın şehri.
+YE: Yudofu | tapınak çevresi lokantalarda | haşlanmış tofu | 2.500-4.000 ¥ |
+YE: Kaiseki | ryokan ve restoranlarda | çok tabaklı geleneksel menü | 8.000-20.000 ¥ |
+YE: Kyoto ramen | ramen dükkânlarında | soya soslu ramen | 900-1.300 ¥ | domuz
+YE: Nishin soba | soba dükkânlarında | ringalı soba | 1.300-1.800 ¥ |
+YE: Yatsuhashi | hediyelik dükkânlarda | tarçınlı mochi | 500-1.000 ¥ |
+YE: Matcha parfe | çay evlerinde | yeşil çaylı tatlı | 1.200-1.800 ¥ |
+İÇ: Matcha | çay evlerinde | toz yeşil çay | alkolsüz
+İÇ: Fushimi sakesi | sake evlerinde | yerel sake | alkollü
+İÇ: Hojicha | kafelerde | kavrulmuş çay | alkolsüz
+RESTORAN: Nishiki Pazarı | sokak lezzetleri | Merkez | 1.000-2.500 ¥ | ucuz
+RESTORAN: Honke Owariya | soba | Karasuma | 1.000-2.000 ¥ | ucuz
+RESTORAN: Pontocho restoranları | kaiseki | Pontocho | 5.000-15.000 ¥ | pahalı
+İPUCU: Tapınaklar erken kapanır, akşamı yemeğe ayır.
+İPUCU: Gion'da geyşalara izinsiz fotoğraf çekme.
+GECE: Pontocho Sokağı | pub | Pontocho | akşam | içki 600-1.000 ¥ | dar fenerli sokakta barlar
+GECE: Gion akşam yürüyüşü | alkolsüz akşam | Gion | akşam | ücretsiz | ahşap evli sokaklar
+GECE: Kyoto Kulesi | manzara terası | Kyoto İstasyonu | akşam | 900 ¥ | şehir manzarası
+GECE: Kiyamachi barları | kokteyl bar | Kiyamachi | akşam | kokteyl 1.000-1.500 ¥ | kanal kıyısı barlar
+SEMT: Pontocho | barlar
+SEMT: Kiyamachi | barlar
+GECEİPUCU: Şehir erken sakinleşir.
+GECEİPUCU: Otobüsler gece erken biter, taksiye hazırlıklı ol.`;
+let CFMAP=null;const CFP={};
+function cfGet(key){if(!key)return null;const c=String(key).split('|')[1];if(!c)return null;
+  if(!CFMAP){CFMAP={};CF_SRC.split('@@').forEach(b=>{b=b.trim();if(!b)return;const i=b.indexOf('\n');const ks=b.slice(0,i),body=b.slice(i+1);ks.split('/').forEach(k=>CFMAP[norm(k)]=body)})}
+  const k=norm(c),body=CFMAP[k]||CFMAP[k.replace(/ /g,'')];if(!body)return null;if(!CFP[k]){const d=parseFood(body);if(!d)return null;CFP[k]={at:'',d,b:'',builtin:1}}return CFP[k]}
+const getFood=k=>k?(PF()[k]||cfGet(k)):null;
 function vRehber(t){const g=t.guide,city=t.name.split(',')[0].trim(),fl=flag(cc(t.name));
   if(gBusy===t.id)return `<div class="card" style="text-align:center;padding:26px 16px"><div class="spin"></div><h3 style="margin:12px 0 4px">${esc(city)} araştırılıyor…</h3><p class="sm" id="gProg" style="margin:0">Güncel kaynaklara bakılıyor. Bu 1-2 dakika sürebilir, sayfadan ayrılma.</p></div>`;
   if(!g)return `<div class="card" style="text-align:center;padding:26px 16px"><div style="font-size:44px;line-height:1">${fl||'🧭'}</div><h3 style="font-size:19px;margin:10px 0 6px">${esc(city)} rehberi</h3><p class="sm" style="margin:0 0 14px">Görülecek yerler, iyi restoranlar, mutlaka denemen gereken yemekler ve içecekler, pratik ipuçları. ${smp?'Claude güncel kaynaklara bakıp senin için hazırlar; ':''}Bir kez hazırlanınca gezinde saklanır.</p>${smp?`<button class="o" data-a="gGen">${ic('spark')} Rehberi hazırla</button>`:''}</div>`+(smp?'':gManual(false));
@@ -1141,7 +2348,7 @@ function vBilgi(t){const I=t.info,F=[['emerg','Acil durum numarası'],['embassy'
   <details style="margin-top:12px"><summary class="sm" style="cursor:pointer">Metin olarak yedek (fotoğrafsız)</summary><div class="row" style="margin-top:8px"><button class="g" data-a="bak">Kopyala</button></div><label class="f" style="margin-top:8px"><span>Kopyalanmış yedeği yapıştır</span><textarea id="imp" rows="3"></textarea></label><button class="g" data-a="imp">Geri yükle</button></details>
   <div class="sm" style="margin-top:8px">${live?'Her şey hesabına kaydediliyor; başka cihazdan açınca da gelir.':'Veriler bu telefonda saklanıyor. Ayda bir “Yedeği dosyaya kaydet” ile yedek al.'}</div></div>`}
 
-function vArac(t){return `<div class="seg">${[['para','Bütçe'],['belge','Belgeler'],['valiz','Valiz'],['bilgi','Bilgi']].map(([k,l])=>`<button data-a="sub" data-c="${k}" class="${S.sub===k?'on':''}">${l}</button>`).join('')}</div>`+({para:vPara,belge:vBelge,valiz:vValiz,bilgi:vBilgi}[S.sub])(t)}
+function vArac(t){if(S.sub==='belge'||S.sub==='valiz')S.sub='para';return `<div class="seg">${[['para','Bütçe'],['bilgi','Bilgi']].map(([k,l])=>`<button data-a="sub" data-c="${k}" class="${S.sub===k?'on':''}">${l}</button>`).join('')}</div>`+({para:vPara,belge:vBelge,valiz:vValiz,bilgi:vBilgi}[S.sub])(t)}
 
 function render(){try{renderMain()}finally{setTimeout(()=>{wikiHydrate();mountMaps()},0)}}
 function renderMain(){const t0=trip();if(t0){autoRate(t0);if(S.tab==='yer'||(S.tab==='plan'&&S.pv!=='list'))setTimeout(()=>geoPlaces(t0),0)}if(S.tab==='ig'&&t0&&IG.t!==t0.id)igInit(t0);renderNav();renderHead();const t=trip(),v=$('view');
@@ -1372,7 +2579,7 @@ function ctyView(c){const v=visited(),ms=c.length===2?[...v.entries()].filter(([
   ${[...by.entries()].map(([city,L0])=>{const CMs=L0.filter(m=>isCM(m,city)),L=L0.filter(m=>!isCM(m,city)),cm=CMs[0],cph=CMs.flatMap(m=>m.ph||[]);return `<div class="card"><div class="sh" style="margin:0 0 4px"><h3 style="margin:0;flex:1">${esc(city)}${cm?.r?` <span style="font-size:15px">${stars(cm.r)}</span>`:''}${L.length?` <span class="sm" style="font-weight:500">· ${L.length} yer</span>`:''}</h3>${city!=='Şehir belirtilmemiş'?`<button class="x" data-a="cityEdit" data-c="${c}" data-v="${esc(city)}" aria-label="Şehri düzenle" style="min-height:32px;font-size:16px">${ic('pen','style="width:18px;height:18px"')}</button>${L.length?'':`<button class="x" data-a="cityDel" data-c="${c}" data-v="${esc(city)}" aria-label="Şehri kaldır" style="min-height:32px">×</button>`}`:''}</div>
     ${cm?`<button class="cr" data-a="memView" data-i="${esc(cm.id)}" style="border-top:0">${cph.length?`<img src="${IMG(cph[0])}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none">`:`<span class="cov2">${ini(city)}</span>`}<span class="tx"><b>Şehir notum</b><span class="sm">${cph.length?cph.length+' fotoğraf · ':''}${esc((cm.note||'').slice(0,60)||'Yorum yok')}</span></span><span style="color:var(--mut)">›</span></button>`:''}
     ${L.map(m=>`<button class="cr" data-a="memView" data-i="${esc(m.id)}">${m.ph?.length?`<img src="${IMG(m.ph[0])}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none">`:`<span class="cov2">${ini(m.n)}</span>`}<span class="tx"><b>${esc(m.n)}</b><span class="sm">${esc(m.type)}${m.dt?' · '+esc(dateLbl(m.dt)):''}</span></span>${stars(m.r)}</button><div class="acts" style="margin:-4px 0 6px 60px"><button class="lnk" data-a="memEditQ" data-i="${esc(m.id)}">${ic('pen','style="width:15px;height:15px"')}Düzenle</button><button class="lnk" data-a="memDel" data-i="${esc(m.id)}" data-c2="${c}" style="color:var(--bad)">Sil</button></div>`).join('')}
-    ${city!=='Şehir belirtilmemiş'?`<div class="acts"><button class="lnk" data-a="cityMem" data-c="${c}" data-v="${esc(city)}">${ic('plus')}${L.length?'Bu şehre yer ekle':'Gezdiğin bir yer ekle'}</button>${cm?'':`<button class="lnk" data-a="cityRate" data-c="${c}" data-v="${esc(city)}">${ic('star')}Şehre puan ve fotoğraf</button>`}<button class="lnk" data-a="foodCity" data-c="${c}" data-v="${esc(city)}" style="color:var(--ac)">🍽 Ne yenir?${PF()[c+'|'+norm(city)]?' ✓':''}</button></div>`:''}</div>`}).join('')}
+    ${city!=='Şehir belirtilmemiş'?`<div class="acts"><button class="lnk" data-a="cityMem" data-c="${c}" data-v="${esc(city)}">${ic('plus')}${L.length?'Bu şehre yer ekle':'Gezdiğin bir yer ekle'}</button>${cm?'':`<button class="lnk" data-a="cityRate" data-c="${c}" data-v="${esc(city)}">${ic('star')}Şehre puan ve fotoğraf</button>`}<button class="lnk" data-a="foodCity" data-c="${c}" data-v="${esc(city)}" style="color:var(--ac)">🍽 Ne yenir?${getFood(c+'|'+norm(city))?' ✓':''}</button></div>`:''}</div>`}).join('')}
   ${vis?`<div class="card"><h3>Gittiğin şehri ekle</h3><form class="row" data-f="cityAdd" data-c="${c}"><input name="n" list="cityDL" required placeholder="Şehir adı" aria-label="Şehir adı"><button>Ekle</button></form><datalist id="cityDL">${sugg.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   ${sugg.length?`<div class="fl" style="margin-top:10px">${sugg.slice(0,12).map(x=>`<button data-a="cityQuick" data-c="${c}" data-v="${esc(x)}">${ic('plus','style="width:16px;height:16px"')}${esc(x)}</button>`).join('')}</div>`:''}</div>`:''}
   ${stt!=='git'?`<button class="g" data-a="foodCty" data-c="${c}" style="width:100%;margin-bottom:12px">🍽 ${esc(cname(c))} mutfağı: ne yenir?${PF()[c]?' ✓':''}</button>`:''}
@@ -1401,14 +2608,11 @@ function tripCal(t){const e=[],dt=s=>{const d=new Date(s);return s&&!isNaN(d)?d:
   if(!dep&&t.start)e.push({title:`🧳 ${t.name} gezisi başlıyor`,day:t.start,alarms:[24*60]});
   if(t.start){let acc=0;stopsOf(t).forEach(st=>{const h=stayOf(t,st.c);const D=dayList(t);const dk=D[Math.min(acc,D.length-1)];acc+=Math.max(1,+st.n||1);if(h&&dk){const [hh,mm]=(h.ci||'14:00').split(':');const d0=pd(dk);d0.setHours(+hh||14,+mm||0,0,0);e.push({title:`🏨 Otel girişi: ${h.n}`,start:d0,dur:30,alarms:[120],desc:[h.a,h.ar].filter(Boolean).join(' · ')})}});
     const rz=t.places.filter(p=>p.rz&&!p.d);if(rz.length){const d0=pd(t.start);d0.setDate(d0.getDate()-14);d0.setHours(19,0,0,0);if(d0<new Date()){d0.setTime(Date.now()+864e5);d0.setHours(19,0,0,0)}if(d0<pd(t.start))e.push({title:`🎟 Rezervasyon yap: ${rz.map(p=>p.n).join(', ')}`,start:d0,dur:30,alarms:[0],desc:'Gezi listende rezervasyon gerektiren yerler'})}
-    const pe=S.prefs.passExp;if(pe){const lim=pd(t.end);lim.setMonth(lim.getMonth()+6);if(pd(pe)<lim){const d0=new Date();d0.setDate(d0.getDate()+1);d0.setHours(10,0,0,0);e.push({title:'🛂 Pasaportunu yenile',start:d0,dur:30,alarms:[0],desc:`Pasaportun ${dateLbl(pe)} tarihinde bitiyor; birçok ülke dönüşten sonra 6 ay geçerlilik ister`})}}}
+    const pe=false;if(pe){const lim=pd(t.end);lim.setMonth(lim.getMonth()+6);if(pd(pe)<lim){const d0=new Date();d0.setDate(d0.getDate()+1);d0.setHours(10,0,0,0);e.push({title:'🛂 Pasaportunu yenile',start:d0,dur:30,alarms:[0],desc:`Pasaportun ${dateLbl(pe)} tarihinde bitiyor; birçok ülke dönüşten sonra 6 ay geçerlilik ister`})}}}
   return e}
 function alerts(t){if(!t.start)return'';const A=[],now=new Date(),pe=S.prefs.passExp;
-  if(pe){const lim=pd(t.end);lim.setMonth(lim.getMonth()+6);if(pd(pe)<lim&&t.end>=today())A.push(['bad',`Pasaportun ${dateLbl(pe)} tarihinde bitiyor. Birçok ülke dönüşten sonra en az 6 ay geçerlilik ister; gitmeden yenilemeyi düşün.`])}
-  else if(t.end>=today())A.push(['info','Pasaport bitiş tarihini Araçlar › Belgeler’e yazarsan geçerlilik süresini senin için kontrol ederim.']);
   const dep=t.dep?new Date(t.dep):null;if(dep&&!isNaN(dep)){const h=(dep-now)/36e5;if(h>0&&h<=48)A.push(['ac',`Uçuşa ${Math.round(h)} saat kaldı. Online check-in genelde uçuştan 24 saat önce açılır.`])}
   const ret=t.ret?new Date(t.ret):null;if(ret&&!isNaN(ret)){const h=(ret-now)/36e5;if(h>0&&h<=48)A.push(['ac',`Dönüş uçuşuna ${Math.round(h)} saat kaldı; check-in’i unutma.`])}
-  const days=Math.round((pd(t.start)-pd(today()))/864e5),np=t.pack.filter(x=>!x.d).length;if(days>=0&&days<=3&&np)A.push(['ac',`Gezine ${days?days+' gün':'bugün'}! Valizde ${np} eksik var.`]);
   return A.map(([k,m])=>`<div class="al ${k}">${esc(m)}</div>`).join('')}
 
 
@@ -1441,8 +2645,8 @@ function vTripFood(t){const cities=[...new Set(stopsOf(t).map(x=>x.c))];if(!S.fc
   FV={key,label:city,cc:cc(city),inline:true};
   return `${cities.length>1?`<div class="chips">${cities.map(c=>`<button data-a="fcity" data-c="${esc(c)}" class="${c===city?'on':''}">${flag(cc(c))} ${esc(c.split(',')[0])}</button>`).join('')}</div>`:''}${foodBody(FV)}`}
 function openFood(key,label,cc0){FV={key,label,cc:cc0};drawFood()}
-function foodBody(F){const g=PF()[F.key],d=g?.d;FCC=F.cc||'';const bud=fbud();
-  const bsel=`<div class="card" style="padding:10px 12px"><div class="row" style="align-items:center;flex-wrap:nowrap"><b style="flex:0 0 auto">💰 Bütçe</b><div class="seg sg2" style="margin:0;flex:1">${Object.entries(FBL).map(([k,l])=>`<button data-a="fBud" data-c="${k}" class="${bud===k?'on':''}">${l}</button>`).join('')}</div></div>${d&&g.b!==bud?`<p class="sm" style="margin:8px 0 0">Bu öneriler ${g.b?'“'+FBL[g.b]+'” bütçeyle':'bütçe seçilmeden'} hazırlandı. “${FBL[bud]}” için ${smp?'aşağıdan <b>Yenile</b>’ye dokun':'İstemi kopyalayıp yeniden hazırlat'}.</p>`:''}</div>`;
+function foodBody(F){const g=getFood(F.key),d=g?.d;FCC=F.cc||'';const bud=fbud();
+  const bsel=`<div class="card" style="padding:10px 12px"><div class="row" style="align-items:center;flex-wrap:nowrap"><b style="flex:0 0 auto">💰 Bütçe</b><div class="seg sg2" style="margin:0;flex:1">${Object.entries(FBL).map(([k,l])=>`<button data-a="fBud" data-c="${k}" class="${bud===k?'on':''}">${l}</button>`).join('')}</div></div>${d&&g.builtin?`<p class="sm" style="margin:8px 0 0">📚 Bu, uygulamadaki hazır rehber: yemekler, semtler ve köklü mekânlar. Mekânların açık olduğunu gitmeden kontrol et. Bütçene göre güncel liste için ${smp?'aşağıdan <b>Yenile</b>’ye dokun':'aşağıdaki istemle Claude’a hazırlat'}.</p>`:d&&g.b!==bud?`<p class="sm" style="margin:8px 0 0">Bu öneriler ${g.b?'“'+FBL[g.b]+'” bütçeyle':'bütçe seçilmeden'} hazırlandı. “${FBL[bud]}” için ${smp?'aşağıdan <b>Yenile</b>’ye dokun':'İstemi kopyalayıp yeniden hazırlat'}.</p>`:''}</div>`;
   const map=n=>`<a class="lnk" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n+' '+F.label)}" target="_blank" rel="noopener">${ic('map')}Harita</a>`;
   const day=F.inline?(n,v)=>`<button class="ib add2" data-a="toDay" data-n="${esc(n)}" data-v="${esc(v)}" aria-label="${esc(n)} programa ekle">${ic('plus')}</button>`:null;
   const src=d?arr(d.kaynaklar).filter(x=>/^https:\/\//.test(str(x.url))).slice(0,8):[];
@@ -1485,7 +2689,7 @@ HR:Europe/Zagreb|F|EUR|112|Zorunlu değil; %10 bırakılabilir.|R
 SI:Europe/Ljubljana|F|EUR|112|Zorunlu değil; yuvarlamak yeterli.|R
 SK:Europe/Bratislava|E|EUR|112|Yuvarlamak ya da %5-10.|R
 RO:Europe/Bucharest|F|RON|112|%10 civarı bırakılır.|R
-BG:Europe/Sofia|F|BGN|112|%10 civarı bırakılır.|R
+BG:Europe/Sofia|F|EUR|112|%10 civarı bırakılır.|R
 RS:Europe/Belgrade|F|RSD|112|%10 civarı bırakılır.|R
 BA:Europe/Sarajevo|F|BAM|112|Yuvarlamak ya da %10.|R
 ME:Europe/Podgorica|F|EUR|112|Zorunlu değil; %10 bırakılabilir.|R
@@ -1564,9 +2768,9 @@ function wxChip(t,k,i){const W=wxFor(t);if(!W)return'';const x=W[dayCity(t,i)+'|
 function wxSummary(t){if(CL||!t.start||t.end<today())return'';const W=wxFor(t);if(!W)return WXT.busy?'<div class="card sm">Hava durumu yükleniyor…</div>':'';const V=Object.values(W);if(!V.length)return'';
   const fc=V.some(x=>x.fc),mn=Math.min(...V.map(x=>x.mn).filter(x=>x!=null)),mx=Math.max(...V.map(x=>x.mx).filter(x=>x!=null)),wet=V.filter(x=>(x.pp??0)>=50||(x.ps??0)>2).length;
   const tips=[];if(mn<=8)tips.push(['Mont','Kalın mont / ceket']);if(mn<=3)tips.push(['Atkı','Atkı, bere ve eldiven']);if(wet)tips.push(['Şemsiye','Şemsiye ya da yağmurluk']);if(mx>=27)tips.push(['Güneş','Güneş kremi ve şapka']);
-  const miss=tips.filter(([,x])=>!t.pack.some(p=>norm(p.t).includes(norm(x.split(' ')[0]))));
+  const miss=tips;
   return `<div class="card wxs"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>${fc?'Hava tahmini':'Geçen yıl bu günlerde'}</b><div class="sm">${Math.round(mn)}° ile ${Math.round(mx)}° arası${wet?` · ${wet} gün yağışlı`:''}${fc?'':' · gerçek tahmin gezine 16 gün kala gelir'}</div></div><span style="font-size:30px">${wet?'🌧️':mx>=24?'☀️':'⛅'}</span></div>
-  ${miss.length?`<div class="row" style="margin-top:10px"><span class="sm" style="flex:1">Valizine öneri: ${miss.map(x=>x[1]).join(', ')}</span><button class="g" data-a="wxPack" data-v="${esc(miss.map(x=>x[1]).join('|'))}">Valize ekle</button></div>`:''}</div>`}
+  ${miss.length?`<div class="sm" style="margin-top:10px">🧳 Yanına al: ${miss.map(x=>x[1]).join(', ')}</div>`:''}</div>`}
 // ---- exchange rates (both: Claude blocks network, so standalone only)
 const okCur=c=>/^[A-Z]{3}$/.test(String(c||''));
 function fixCur(t){if(okCur(t.cur))return false;const x=ciOf(cc(t.name)||cc(stopsOf(t)[0].c));t.cur=x?x.cu:'EUR';t.rate=0;return true}
