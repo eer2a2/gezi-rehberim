@@ -117,7 +117,17 @@ label.f{display:block;margin-bottom:10px}label.f>span{display:block;font-size:13
 @keyframes flyt{0%{opacity:0;transform:scale(.9)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 .cvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.cvi{aspect-ratio:4/3;min-height:0;padding:0;border-radius:12px;background:var(--br2) center/cover no-repeat;border:3px solid transparent}.cvi.on{border-color:var(--ac)}
 .cvbtn{position:absolute;right:12px;bottom:12px;z-index:3;min-height:0;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5);font-size:13px;font-weight:600;backdrop-filter:blur(4px)}
-.dsel{display:flex;gap:6px}.dsel select{flex:1;min-width:0;padding-left:8px;padding-right:4px}.dsel select.dd{flex:0 0 64px}.dsel select.yy{flex:0 0 84px}
+.dsel{display:flex}.dbtn{flex:1;display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;min-height:50px;padding:6px 12px;text-align:left;font-weight:600}
+.dbtn.emp .dtx b{color:var(--mut);font-weight:500}.dic{font-size:18px}.dtx{flex:1;display:flex;flex-direction:column;line-height:1.2}.dtx small{color:var(--mut);font-weight:500;font-size:13px}.dclr{color:var(--mut);font-size:22px;padding:0 4px}
+.calD{width:min(720px,96vw)}.calS{min-height:28px;margin-bottom:10px;font-size:16px}
+.calM{display:flex;align-items:flex-start;gap:4px}.cms{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.cnav{flex:0 0 40px;min-height:40px;padding:0;border-radius:50%;background:var(--br2);color:var(--ink);font-size:22px;margin-top:-2px}.cnav:disabled{opacity:.3}
+.cmh{text-align:center;font-weight:700;font-size:17px;margin:6px 0 10px}.cg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px}
+.cw{text-align:center;font-size:12px;color:var(--mut);font-weight:600;padding-bottom:4px}
+.cd{min-height:40px;padding:0;border-radius:50%;background:none;color:var(--ink);font-weight:600;font-size:15px;position:relative}
+.cd.past{color:var(--mut);opacity:.4}.cd.tdy2{box-shadow:inset 0 0 0 1.5px var(--ac)}.cd.hl:not(.sel):not(.inr){background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.cd.inr{background:var(--br2);border-radius:0}.cd.sel{background:var(--br);color:#fff}.cd.rs{border-radius:50% 0 0 50%;box-shadow:none}.cd.re{border-radius:0 50% 50% 0;box-shadow:none}
+.calF{margin-top:14px}.calF #calOk{min-width:120px}
 .tdy{width:100%;margin-bottom:10px;justify-content:center;font-size:15px}
 .air summary{cursor:pointer}.aps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .ar{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.ar .ae{font-size:22px;width:32px;text-align:center;flex:none}.ar .tx{flex:1;min-width:0}.ar .ap{text-align:right;flex:none;max-width:42%}.ar .ap small{display:block;color:var(--mut);font-size:11.5px}
@@ -285,8 +295,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <div class="dh"><h2 id="tdT">Yeni plan</h2><button type="button" class="x" data-close="tripDlg" aria-label="Kapat">×</button></div>
   <div class="db">
   <label class="f"><span>Nereye? (şehir, ülke) <b id="fFlag" class="fe"></b></span><input id="fName" required placeholder="Örn. Roma, İtalya"></label>
-  <label class="f"><span>Gidiş</span><input id="fStart" type="hidden"><div class="dsel" data-for="fStart"></div></label>
-  <label class="f"><span>Dönüş</span><input id="fEnd" type="hidden"><div class="dsel" data-for="fEnd"></div></label>
+  <div class="f"><span>Tarihler</span><input id="fStart" type="hidden"><input id="fEnd" type="hidden"><div class="dsel" data-for="fStart" data-range="fEnd"></div></div>
   <p class="sm" style="margin:-4px 0 10px">Tarih belli değilse boş bırak; plan “fikir” olarak saklanır.</p>
   <label class="f"><span>Toplam bütçe (TL)</span><input id="fBud" type="number" inputmode="decimal" placeholder="İsteğe bağlı"></label>
   <details class="fmore"><summary class="chd"><span class="chi">⚙️</span><span class="cht"><b>Diğer ayarlar</b><span class="sm">Nereden, uçuş, para birimi, renk, kapak</span></span></summary>
@@ -314,6 +323,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   </div>
 </form></dialog>
 
+<dialog id="calDlg" class="calD"><div class="dh"><h2 id="calT">Tarih seç</h2><button type="button" class="x" data-close="calDlg" aria-label="Kapat">×</button></div><div class="db"><div class="calS" id="calS"></div><div class="calM" id="calM"></div><div class="row calF"><button type="button" class="g" id="calR">Sıfırla</button><span style="flex:1"></span><button type="button" id="calOk">Tamam</button></div></div></dialog>
 <dialog id="editDlg"><form id="editForm"><div class="dh"><h2 id="edT">Düzenle</h2><button type="button" class="x" data-close="editDlg" aria-label="Kapat">×</button></div><div class="db" id="edB"></div></form></dialog>
 <dialog id="viewDlg"><div id="viewBody"></div></dialog>
 <dialog id="lb"><div class="dh"><span id="lbN"></span><div class="row" style="flex:0 0 auto"><button class="g" id="lbDel" style="display:none">Fotoğrafı sil</button><button class="x" data-close="lb" style="color:#fff" aria-label="Kapat">×</button></div></div><div class="gal" id="lbG"></div></dialog>
@@ -334,7 +344,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='24.12 · 5';
+const CL=!!(window.claude&&window.claude.use);const VER='24.12 · 6';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -2293,17 +2303,45 @@ async function coverPick(city){const c0=city.split(',')[0].trim(),k=norm(c0);
 
 /* ===== tarih seçici (gün · ay · yıl) ===== */
 const AYL=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-function dselDraw(id){const box=document.querySelector(`.dsel[data-for="${id}"]`);if(!box)return;const v=$(id).value,y0=new Date().getFullYear();
-  const [y,m,d]=v?v.split('-').map(Number):[0,0,0];const nd=y&&m?new Date(y,m,0).getDate():31;
-  box.innerHTML=`<select class="dd" aria-label="Gün"><option value="">Gün</option>${Array.from({length:nd},(_,i)=>`<option${d===i+1?' selected':''}>${i+1}</option>`).join('')}</select><select aria-label="Ay"><option value="">Ay</option>${AYL.map((a,i)=>`<option value="${i+1}"${m===i+1?' selected':''}>${a}</option>`).join('')}</select><select class="yy" aria-label="Yıl"><option value="">Yıl</option>${[y0,y0+1,y0+2,y0+3].concat(y&&y<y0?[y]:[]).sort().map(x=>`<option${y===x?' selected':''}>${x}</option>`).join('')}</select>`}
+const fmtD=v=>{if(!v)return'';const d=pd(v);return d.getDate()+' '+AYL[d.getMonth()].slice(0,3)+' '+['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'][d.getDay()]};
+function dselDraw(id){const box=document.querySelector(`.dsel[data-for="${id}"]`);if(!box){const rb=document.querySelector(`.dsel[data-range="${id}"]`);if(rb)dselDraw(rb.dataset.for);return}
+  const a=$(id).value,r=box.dataset.range,b=r?$(r).value:'';let txt,sub='';
+  if(r){if(a){const n=b?Math.round((pd(b)-pd(a))/864e5)+1:1;txt=fmtD(a)+' – '+(b?fmtD(b):'?');sub=n+' gün';if(pd(a).getFullYear()!==new Date().getFullYear())sub+=' · '+pd(a).getFullYear()}else txt='Gidiş – Dönüş seç'}
+  else{txt=a?fmtD(a)+' '+pd(a).getFullYear():'Tarih seç'}
+  box.innerHTML=`<button type="button" class="dbtn${a?'':' emp'}" data-cal="${id}"><span class="dic">📅</span><span class="dtx"><b>${txt}</b>${sub?`<small>${sub}</small>`:''}</span>${a?`<span class="dclr" data-calclr="${id}" aria-label="Temizle">×</span>`:''}</button>`}
+/* --- takvim --- */
+let CAL=null;const DOW=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+function calOpen(id){const box=document.querySelector(`.dsel[data-for="${id}"]`),r=box?.dataset.range||'';const a=$(id).value,b=r?$(r).value:'';
+  const ts=$('fStart').value,te=$('fEnd').value,base=a||(r?'':ts)||today();const d=pd(base);
+  CAL={id,r,a,b,step:a&&!r?1:a&&b?2:a?1:0,ym:new Date(d.getFullYear(),d.getMonth(),1),hl:r?null:(ts?[ts,te||ts]:null)};
+  $('calT').textContent=r?'Gezi tarihleri':id==='fDepD'?'Gidiş uçuşu':id==='fRetD'?'Dönüş uçuşu':'Tarih seç';calDraw();const dl=$('calDlg');try{dl.showModal()}catch(_){dl.setAttribute('open','')}}
+function calDraw(){if(!CAL)return;const two=innerWidth>=760,td=today(),{a,b,r}=CAL;
+  const S1=r?(a?`<b>${fmtD(a)}</b> – <b>${b?fmtD(b):'dönüş seç'}</b>${a&&b?` <span class="sm">· ${Math.round((pd(b)-pd(a))/864e5)+1} gün</span>`:''}`:'<span class="sm">Önce gidiş gününe, sonra dönüş gününe dokun</span>'):(a?`<b>${fmtD(a)} ${pd(a).getFullYear()}</b>`:'<span class="sm">Bir güne dokun</span>');
+  $('calS').innerHTML=S1;
+  const mon=k=>{const m=new Date(CAL.ym.getFullYear(),CAL.ym.getMonth()+k,1),y=m.getFullYear(),mo=m.getMonth(),nd=new Date(y,mo+1,0).getDate(),off=(m.getDay()+6)%7;
+    let c='';for(let i=0;i<off;i++)c+='<span></span>';
+    for(let d=1;d<=nd;d++){const v=y+'-'+p2(mo+1)+'-'+p2(d),past=v<td,sel=v===a||v===b,inr=a&&b&&v>a&&v<b,hl=CAL.hl&&v>=CAL.hl[0]&&v<=CAL.hl[1];
+      c+=`<button type="button" class="cd${sel?' sel':''}${inr?' inr':''}${a&&b&&v===a&&a!==b?' rs':''}${a&&b&&v===b&&a!==b?' re':''}${v===td?' tdy2':''}${past?' past':''}${hl?' hl':''}" data-cd="${v}"${past?' disabled':''}>${d}</button>`}
+    return `<div class="cm"><div class="cmh">${AYL[mo]} ${y}</div><div class="cg">${DOW.map(x=>`<span class="cw">${x}</span>`).join('')}${c}</div></div>`};
+  const prevOk=CAL.ym>new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  $('calM').innerHTML=`<button type="button" class="cnav l" data-cnav="-1"${prevOk?'':' disabled'} aria-label="Önceki ay">‹</button><div class="cms">${mon(0)}${two?mon(1):''}</div><button type="button" class="cnav r" data-cnav="1" aria-label="Sonraki ay">›</button>`}
+function calPick(v){const c=CAL;if(!c.r){c.a=v;c.b='';calDraw();return}
+  if(!c.a||c.b){c.a=v;c.b=''}else if(v<c.a){c.a=v}else c.b=v;calDraw()}
+function calSave(){const c=CAL;if(!c)return;$(c.id).value=c.a||'';if(c.r)$(c.r).value=c.a?(c.b||c.a):'';
+  if(c.id==='fStart'&&c.a&&!c.b){}dselDraw(c.id);$('calDlg').close();CAL=null;upFlags?.()}
+document.addEventListener('click',e=>{const t=e.target;
+  const clr=t.closest?.('[data-calclr]');if(clr){e.preventDefault();e.stopPropagation();const id=clr.dataset.calclr,box=document.querySelector(`.dsel[data-for="${id}"]`);$(id).value='';if(box?.dataset.range)$(box.dataset.range).value='';dselDraw(id);return}
+  const op=t.closest?.('[data-cal]');if(op){e.preventDefault();calOpen(op.dataset.cal);return}
+  const cd=t.closest?.('[data-cd]');if(cd&&CAL){calPick(cd.dataset.cd);return}
+  const nv=t.closest?.('[data-cnav]');if(nv&&CAL){CAL.ym=new Date(CAL.ym.getFullYear(),CAL.ym.getMonth()+(+nv.dataset.cnav),1);calDraw();return}
+  if(t.id==='calR'&&CAL){CAL.a='';CAL.b='';calDraw();return}
+  if(t.id==='calOk'){calSave();return}},true);
+addEventListener('resize',()=>{if(CAL)calDraw()});
 function dtSplit(id,v){const [d,tm]=String(v||'').split('T');$(id).value=v||'';$(id+'D').value=d||'';$(id+'T').value=(tm||'').slice(0,5);dselDraw(id+'D')}
 function dtJoin(id){const d=$(id+'D').value,tm=$(id+'T').value;return d?d+'T'+(tm||'00:00'):''}
 function dselRead(id){const box=document.querySelector(`.dsel[data-for="${id}"]`);const [sd,sm,sy]=[...box.querySelectorAll('select')].map(x=>+x.value||0);
   if(sd&&sm&&sy){const nd=new Date(sy,sm,0).getDate();$(id).value=`${sy}-${String(sm).padStart(2,'0')}-${String(Math.min(sd,nd)).padStart(2,'0')}`}else $(id).value=''}
-document.addEventListener('change',e=>{const box=e.target.closest?.('.dsel');if(!box)return;const id=box.dataset.for,sels=[...box.querySelectorAll('select')];
-  if(id==='fStart'||id==='fEnd'||id==='fDepD'||id==='fRetD'){const [sd,sm,sy]=sels.map(x=>+x.value||0);if(sm&&!sy){sels[2].value=String(new Date().getFullYear()+(sm<new Date().getMonth()+1?1:0))}if(sm&&!sd)sels[0].value='1'}
-  dselRead(id);dselDraw(id);
-  if(id==='fStart'&&$('fStart').value&&(!$('fEnd').value||$('fEnd').value<$('fStart').value)){const d=pd($('fStart').value);d.setDate(d.getDate()+3);$('fEnd').value=ymd(d);dselDraw('fEnd')}});
+
 
 /* ===== havalimanından şehre ===== */
 const AIR_SRC=`@@edinburgh/edinburg
