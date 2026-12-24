@@ -154,6 +154,14 @@ header #tripSel{flex:0 1 auto;width:auto;max-width:min(360px,70vw);min-height:40
 button.g.on{background:var(--br);color:#fff}
 .shh{font-weight:700;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 4px}.shh:first-of-type{margin-top:2px}
 .shr{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.shr:last-child{border-bottom:0}.shm{flex:1;min-width:0}.shm .badge{font-size:11.5px;vertical-align:1px}
+.txi{margin-top:4px;font-size:13.5px;font-weight:600;color:var(--ink)}.txi span{font-weight:500;color:var(--mut)}
+.hsr{padding:12px 0;border-bottom:1px solid var(--line)}.hsr:last-of-type{border-bottom:0}.hst{margin:6px 0;line-height:1.5;font-size:15px}
+.fx.ph{cursor:zoom-in}.phero{cursor:zoom-in}
+.zmD{padding:0;border:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh;margin:0}
+.zmD::backdrop{background:rgba(0,0,0,.88)}.zmD[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#zmI{max-width:94vw;max-height:72vh;border-radius:14px;object-fit:contain;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.zmC{color:#fff;text-align:center;max-width:600px;padding:0 18px;line-height:1.45;font-size:15px}.zmC b{font-size:19px;display:block;margin-bottom:4px}.zmC .zmP{margin-top:6px;opacity:.85}.zmC small{display:block;opacity:.8}
+.zmx{position:fixed;top:14px;right:14px;background:rgba(255,255,255,.18);color:#fff;z-index:2}
 .bgh{background:var(--br);color:#fff;border:0}
 .qk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.qk button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:22px;min-height:0}.qk span{font-size:12.5px;font-weight:600}
 .fr .pr small{display:block;font-size:11.5px;color:var(--mut);font-weight:500;white-space:nowrap}
@@ -325,6 +333,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   </div>
 </form></dialog>
 
+<dialog id="zmDlg" class="zmD"><button type="button" class="x zmx" data-close="zmDlg" aria-label="Kapat">×</button><img id="zmI" alt=""><div class="zmC" id="zmC"></div></dialog>
 <dialog id="calDlg" class="calD"><div class="dh"><h2 id="calT">Tarih seç</h2><button type="button" class="x" data-close="calDlg" aria-label="Kapat">×</button></div><div class="db"><div class="calS" id="calS"></div><div class="calM" id="calM"></div><div class="row calF"><button type="button" class="g" id="calR">Sıfırla</button><span style="flex:1"></span><button type="button" id="calOk">Tamam</button></div></div></dialog>
 <dialog id="editDlg"><form id="editForm"><div class="dh"><h2 id="edT">Düzenle</h2><button type="button" class="x" data-close="editDlg" aria-label="Kapat">×</button></div><div class="db" id="edB"></div></form></dialog>
 <dialog id="viewDlg"><div id="viewBody"></div></dialog>
@@ -346,7 +355,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='24.12 · 7';
+const CL=!!(window.claude&&window.claude.use);const VER='24.12 · 8';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -2311,6 +2320,15 @@ function dselDraw(id){const box=document.querySelector(`.dsel[data-for="${id}"]`
   if(r){if(a){const n=b?Math.round((pd(b)-pd(a))/864e5)+1:1;txt=fmtD(a)+' – '+(b?fmtD(b):'?');sub=n+' gün';if(pd(a).getFullYear()!==new Date().getFullYear())sub+=' · '+pd(a).getFullYear()}else txt='Gidiş – Dönüş seç'}
   else{txt=a?fmtD(a)+' '+pd(a).getFullYear():'Tarih seç'}
   box.innerHTML=`<button type="button" class="dbtn${a?'':' emp'}" data-cal="${id}"><span class="dic">📅</span><span class="dtx"><b>${txt}</b>${sub?`<small>${sub}</small>`:''}</span>${a?`<span class="dclr" data-calclr="${id}" aria-label="Temizle">×</span>`:''}</button>`}
+/* --- foto büyüt --- */
+const bigU=u=>String(u||'').replace(/\/(\d+)px-/,'/960px-');
+function zmOpen(u,cap){if(!u)return;const im=$('zmI');im.onerror=()=>{if(im.dataset.f!=='1'){im.dataset.f='1';im.src=u}};im.dataset.f='';im.src=bigU(u);$('zmC').innerHTML=cap||'';const d=$('zmDlg');try{d.showModal()}catch(_){d.setAttribute('open','')}}
+document.addEventListener('click',e=>{const t=e.target;
+  const fi=t.closest?.('.fx.ph');if(fi){const im=fi.querySelector('img');if(!im)return;e.preventDefault();e.stopPropagation();const r=fi.closest('.fr');
+    const n=r?.querySelector('.tx>b')?.textContent||'',ds=r?.querySelector('.ds')?.textContent||'',pr=r?.querySelector('.pr')?.innerHTML||'';
+    zmOpen(im.src,`<b>${esc(n)}</b>${ds?`<div>${esc(ds)}</div>`:''}${pr?`<div class="zmP">${pr}</div>`:''}`);return}
+  const ph=t.closest?.('.phero');if(ph&&!t.closest('button,a')){const bg=(ph.style.backgroundImage||'').match(/url\(["']?(.*?)["']?\)/)?.[1]||ph.querySelector('img')?.src;if(bg){e.preventDefault();const n=document.querySelector('#viewBody h2')?.textContent||'';zmOpen(bg,n?`<b>${esc(n)}</b>`:'')}return}
+  if(t.id==='zmDlg'||t.id==='zmI'){$('zmDlg').close();return}},true);
 /* --- takvim --- */
 let CAL=null;const DOW=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 function calOpen(id){const box=document.querySelector(`.dsel[data-for="${id}"]`),r=box?.dataset.range||'';const a=$(id).value,b=r?$(r).value:'';
@@ -3104,7 +3122,7 @@ function openFood(key,label,cc0){FV={key,label,cc:cc0};drawFood()}
 
 /* ===== alışveriş rehberi ===== */
 const SHOP_SRC=`@@edinburgh/edinburg
-OUT: Livingston Designer Outlet | merkeze 25 km | Waverley'den Livingston North'a tren + kısa yürüyüş | Next, Gap, Levi's, Nike
+OUT: Livingston Designer Outlet | merkeze 25 km | Waverley'den Livingston North'a tren + kısa yürüyüş | Next, Gap, Levi's, Nike | GBP 40-50 | tren ~6 GBP
 CAD: Princes Street | Orta | Büyük mağazalar ve zincirler, kale manzarası eşliğinde
 CAD: George Street ve Multrees Walk | Lüks | Harvey Nichols, Louis Vuitton ve şık butikler
 CAD: Victoria Street ve Grassmarket | Yerel | Renkli dükkânlar, vintage ve hediyelik
@@ -3115,8 +3133,8 @@ AL: Shortbread | süpermarketler | Walkers kutuları ucuz ve şık hediye
 İP: Royal Mile'daki ucuz "kaşmir" etiketlerine dikkat; karışım olabilir, etikete bak.
 İP: Dükkânlar pazar günü de açık, ama daha kısa saatlerle.
 @@londra/london
-OUT: Bicester Village | merkeze 100 km | Marylebone'dan Bicester Village istasyonuna tren, ~50 dk | Burberry, Gucci, Prada, Mulberry
-OUT: Wembley Park London Designer Outlet | şehir içi, Wembley | Metro Jubilee/Metropolitan hattı | Nike, Adidas, Gap, Superdry
+OUT: Bicester Village | merkeze 100 km | Marylebone'dan Bicester Village istasyonuna tren, ~50 dk | Burberry, Gucci, Prada, Mulberry | GBP 150-180 | tren ~20-30 GBP
+OUT: Wembley Park London Designer Outlet | şehir içi, Wembley | Metro Jubilee/Metropolitan hattı | Nike, Adidas, Gap, Superdry | GBP 35-50 | metro ~3 GBP
 CAD: Oxford Street | Orta | Selfridges, Primark, John Lewis ve yüzlerce zincir
 CAD: Bond Street ve Knightsbridge | Lüks | Harrods, Harvey Nichols, dünya markaları
 CAD: Covent Garden ve Carnaby Street | Orta | Butikler, ayakkabı ve tasarım dükkânları
@@ -3130,8 +3148,8 @@ AL: Kraliyet temalı hediyelik | şehir geneli | Kupa, çay kutusu, magnet
 İP: Tax-free iade İngiltere'de yok; fiyatlar KDV dahil, iade beklemeyin.
 İP: Ocak ve Temmuz sonu büyük indirim dönemleridir.
 @@paris
-OUT: La Vallée Village | merkeze 40 km, Disneyland yakını | RER A ile Val d'Europe, ~40 dk | Balenciaga, Gucci, Sandro, Maje
-OUT: One Nation Paris | merkeze 30 km, batı | Shopping Express servisi veya taksi | Ralph Lauren, Lacoste, Furla
+OUT: La Vallée Village | merkeze 40 km, Disneyland yakını | RER A ile Val d'Europe, ~40 dk | Balenciaga, Gucci, Sandro, Maje | EUR 70-90 | RER ~5 EUR
+OUT: One Nation Paris | merkeze 30 km, batı | Shopping Express servisi veya taksi | Ralph Lauren, Lacoste, Furla | EUR 50-70 | servis ~25 EUR gidiş-dönüş
 CAD: Galeries Lafayette ve Printemps (Haussmann) | Lüks | Dev mağazalar, Lafayette'nin terası ücretsiz manzara
 CAD: Avenue Montaigne ve Faubourg Saint-Honoré | Lüks | Chanel, Dior, Hermès'in ana mağazaları
 CAD: Le Marais | Orta | Butikler, Fransız markaları, konsept mağazalar
@@ -3144,8 +3162,8 @@ AL: Şarap ve peynir | Monoprix, Nicolas | Vakumlu peynir uçakta sorun olmaz
 İP: Aynı mağazada aynı gün 100 €'yu geçen alışverişte tax-free iste, pasaportunu yanında taşı.
 İP: Soldes (indirim) Ocak ve Temmuz'da başlar.
 @@roma/rome
-OUT: Castel Romano Designer Outlet | merkeze 25 km, güney | Termini'den servis otobüsü, ~40 dk | Prada, Armani, Michael Kors, Furla
-OUT: Valmontone Outlet | merkeze 45 km | Termini'den tren veya servis | Nike, Guess, Calvin Klein
+OUT: Castel Romano Designer Outlet | merkeze 25 km, güney | Termini'den servis otobüsü, ~40 dk | Prada, Armani, Michael Kors, Furla | EUR 50-60 | servis ~15 EUR gidiş-dönüş
+OUT: Valmontone Outlet | merkeze 45 km | Termini'den tren veya servis | Nike, Guess, Calvin Klein | EUR 70-90 | tren ~3 EUR
 CAD: Via del Corso | Orta | Ana alışveriş caddesi, zincirler
 CAD: Via dei Condotti | Lüks | İspanyol Merdivenleri önünde Gucci, Bulgari, Valentino
 CAD: Via del Governo Vecchio ve Monti | Vintage | Bağımsız butikler, ikinci el
@@ -3157,7 +3175,7 @@ AL: Kahve ve moka pot | Tazza d'Oro yakınları | Bialetti klasik hediye
 İP: Turist bölgesindeki "Made in Italy" deri tezgâhlarına dikkat; dükkân içinde, etiketli al.
 İP: Saldi (indirim) Ocak ve Temmuz başında.
 @@barselona/barcelona
-OUT: La Roca Village | merkeze 40 km | Passeig de Gràcia'dan Shopping Express servisi | Desigual, Hugo Boss, Loewe, Michael Kors
+OUT: La Roca Village | merkeze 40 km | Passeig de Gràcia'dan Shopping Express servisi | Desigual, Hugo Boss, Loewe, Michael Kors | EUR 60-75 | servis ~25 EUR gidiş-dönüş
 CAD: Passeig de Gràcia | Lüks | Gaudí binaları arasında büyük markalar
 CAD: Portal de l'Àngel | Orta | Zara, Mango, Massimo Dutti; İspanyol markaları burada ucuz
 CAD: El Born ve Gràcia | Vintage | Tasarımcı butikleri ve bağımsız dükkânlar
@@ -3169,7 +3187,7 @@ AL: Espadril | La Manual Alpargatera | El yapımı klasik
 İP: La Rambla'da cep hırsızlarına dikkat; çantanı önde taşı.
 İP: Dükkânların çoğu pazar günü kapalıdır.
 @@madrid
-OUT: Las Rozas Village | merkeze 25 km | Shopping Express servisi veya otobüs 625 | Loewe, Camper, Hugo Boss
+OUT: Las Rozas Village | merkeze 25 km | Shopping Express servisi veya otobüs 625 | Loewe, Camper, Hugo Boss | EUR 35-45 | otobüs ~2 EUR
 CAD: Gran Vía ve Calle Preciados | Orta | Zincirler ve El Corte Inglés
 CAD: Barrio de Salamanca (Calle Serrano) | Lüks | Lüks markalar ve İspanyol tasarımcılar
 CAD: Malasaña ve Chueca | Vintage | Bağımsız butikler, ikinci el
@@ -3181,7 +3199,7 @@ AL: Espadril ve deri | Malasaña | Yerel markalar
 İP: Mağazalar pazar günü de açıktır; Madrid bu konuda İspanya'dan ayrılır.
 İP: El Rastro'da kalabalıkta cüzdanına dikkat et.
 @@amsterdam
-OUT: Batavia Stad Fashion Outlet | merkeze 55 km, Lelystad | Lelystad'a tren, ardından otobüs | Tommy Hilfiger, Scotch & Soda, G-Star
+OUT: Batavia Stad Fashion Outlet | merkeze 55 km, Lelystad | Lelystad'a tren, ardından otobüs | Tommy Hilfiger, Scotch & Soda, G-Star | EUR 100-130 | tren+otobüs ~15 EUR
 CAD: Kalverstraat ve Nieuwendijk | Orta | Ana zincirler
 CAD: De Negen Straatjes | Yerel | Kanallar arasında dokuz sokak dolusu butik
 CAD: P.C. Hooftstraat | Lüks | Lüks markalar
@@ -3193,7 +3211,7 @@ AL: Lale soğanı | Bloemenmarkt | Sertifikalı olanı al, gümrükte sorun olma
 İP: Bloemenmarkt'ta fiyat karşılaştır, süpermarket daha ucuz olabilir.
 İP: Pazar günü mağazalar öğleden sonra açılır.
 @@prag/prague
-OUT: Fashion Arena Prague Outlet | merkeze 10 km, Štěrboholy | Metro A hattı Depo Hostivař + kısa otobüs | Nike, Adidas, Guess, Puma
+OUT: Fashion Arena Prague Outlet | merkeze 10 km, Štěrboholy | Metro A hattı Depo Hostivař + kısa otobüs | Nike, Adidas, Guess, Puma | CZK 350-450 | metro+otobüs ~40 CZK
 CAD: Na Příkopě ve Václavské náměstí | Orta | Zincirler ve AVM'ler
 CAD: Pařížská | Lüks | Yahudi Mahallesi'nde lüks markalar
 CAD: Malá Strana sokakları | Yerel | El yapımı ve kristal dükkânları
@@ -3205,7 +3223,7 @@ AL: Kukla ve ahşap oyuncak | Eski Şehir | Geleneksel Çek hediyesi
 İP: Euro ile ödeme kötü kur verir; kartla CZK ile öde.
 İP: Döviz bürolarında "0% komisyon" yazılarına aldanma, kuru sor.
 @@viyana/vienna
-OUT: Designer Outlet Parndorf | merkeze 45 km | Westbahnhof veya Opera'dan servis otobüsü | Burberry, Prada, Hugo Boss, Swarovski
+OUT: Designer Outlet Parndorf | merkeze 45 km | Westbahnhof veya Opera'dan servis otobüsü | Burberry, Prada, Hugo Boss, Swarovski | EUR 70-90 | servis ~15 EUR
 CAD: Mariahilfer Straße | Orta | Viyana'nın en uzun alışveriş caddesi
 CAD: Kärntner Straße ve Graben | Lüks | Katedral çevresinde lüks markalar
 CAD: Neubau (7. bölge) | Vintage | Tasarımcı butikleri
@@ -3216,7 +3234,7 @@ AL: Julius Meinl kahvesi | Graben'deki Meinl am Graben | Gurme market
 İP: Pazar günü neredeyse tüm dükkânlar kapalı; sadece istasyondakiler açık.
 İP: Parndorf'ta tax-free formunu outletin kendisinden al.
 @@budapeste/budapest
-OUT: Premier Outlet | merkeze 20 km, Biatorbágy | Kelenföld'den otobüs | Nike, Levi's, Puma, Guess
+OUT: Premier Outlet | merkeze 20 km, Biatorbágy | Kelenföld'den otobüs | Nike, Levi's, Puma, Guess | HUF 9.000-12.000 | otobüs ~1.000 HUF
 CAD: Váci utca | Orta | Ana yaya caddesi, zincirler
 CAD: Andrássy út | Lüks | Lüks markalar, opera yolunda
 CAD: Király utca ve Yahudi Mahallesi | Vintage | Tasarımcı ve vintage butikler
@@ -3228,8 +3246,8 @@ AL: Herend porseleni | Andrássy út | Pahalı ama ünlü
 İP: Pazar günü çoğu mağaza kapalıdır.
 İP: Váci utca'da fiyatlar turist fiyatı; Merkez Çarşı'nın üst katında hediyelik daha uygun.
 @@istanbul
-OUT: Olivium Outlet | Zeytinburnu | Marmaray ile Kazlıçeşme, sonra kısa yürüyüş | Spor ve günlük giyim markaları
-OUT: Viaport Outlet | Pendik | Metro M4 Kaynarca + otobüs veya taksi | Çok sayıda yerli ve yabancı marka
+OUT: Olivium Outlet | Zeytinburnu | Marmaray ile Kazlıçeşme, sonra kısa yürüyüş | Spor ve günlük giyim markaları | TRY 400-600 | Marmaray ~40 TL
+OUT: Viaport Outlet | Pendik | Metro M4 Kaynarca + otobüs veya taksi | Çok sayıda yerli ve yabancı marka | TRY 900-1.300 | metro ~60 TL (Kadıköy'den)
 CAD: İstiklal Caddesi | Orta | Zincirler, kitapçılar, plakçılar
 CAD: Nişantaşı (Abdi İpekçi) | Lüks | Lüks markalar ve Türk tasarımcılar
 CAD: Kadıköy (Moda ve çarşı) | Vintage | İkinci el, plak, yerel butikler
@@ -3239,7 +3257,7 @@ AL: Lokum ve baharat | Mısır Çarşısı | Pazarlık yapılabilir
 AL: Peştemal ve seramik | Kapalıçarşı | Fiyat karşılaştır
 İP: Kapalıçarşı'da pazarlık normaldir, ilk fiyatı kabul etme.
 @@atina/athens
-OUT: McArthurGlen Athens | havalimanı yanında | Metro veya banliyö treni ile Koropi | Nike, Michael Kors, Lacoste
+OUT: McArthurGlen Athens | havalimanı yanında | Metro veya banliyö treni ile Koropi | Nike, Michael Kors, Lacoste | EUR 35-45 | banliyö treni ~5 EUR
 CAD: Ermou Caddesi | Orta | Syntagma'dan Monastiraki'ye zincirler
 CAD: Kolonaki | Lüks | Lüks markalar ve şık butikler
 CAD: Plaka | Yerel | Hediyelik, deri sandalet
@@ -3250,7 +3268,7 @@ AL: Deri sandalet | Plaka (ör. Melissinos) | El yapımı
 AL: Ouzo ve mastika | süpermarketler | Ucuz ve klasik
 İP: Ermou Caddesi'nde dükkânlar pazar günü kapalıdır.
 @@lizbon/lisbon
-OUT: Freeport Lisboa Fashion Outlet | merkeze 35 km, Alcochete | Oriente'den otobüs | Hugo Boss, Nike, Adidas
+OUT: Freeport Lisboa Fashion Outlet | merkeze 35 km, Alcochete | Oriente'den otobüs | Hugo Boss, Nike, Adidas | EUR 40-55 | otobüs ~5 EUR
 CAD: Rua Augusta ve Chiado | Orta | Zincirler ve tarihi dükkânlar
 CAD: Avenida da Liberdade | Lüks | Lüks markalar
 CAD: Príncipe Real | Yerel | Konsept mağazalar ve tasarımcılar
@@ -3261,7 +3279,7 @@ AL: Azulejo karo | Alfama dükkânları | El boyaması olanı tercih et
 AL: Porto şarabı ve ginjinha | süpermarketler | Ucuz ve yaygın
 İP: Rua Augusta'daki "kokain/esrar" teklif eden satıcılara aldırma; sahte ürün satarlar.
 @@berlin
-OUT: Designer Outlet Berlin | merkeze 30 km, Wustermark | Bölgesel tren + servis | Hugo Boss, Adidas, Tommy Hilfiger
+OUT: Designer Outlet Berlin | merkeze 30 km, Wustermark | Bölgesel tren + servis | Hugo Boss, Adidas, Tommy Hilfiger | EUR 70-90 | tren+servis ~6 EUR
 CAD: Kurfürstendamm | Lüks | Lüks markalar ve KaDeWe
 CAD: Alexanderplatz ve Friedrichstraße | Orta | Zincirler ve AVM'ler
 CAD: Mitte (Hackescher Markt) ve Kreuzberg | Vintage | Bağımsız butikler, vintage
@@ -3273,8 +3291,8 @@ AL: Birkenstock ve Adidas | Ku'damm | Türkiye'den uygun olabilir
 İP: Pazar günü mağazalar kapalıdır; o gün bit pazarına git.
 İP: Tax-free için mağazadan Global Blue formu iste.
 @@floransa/florence
-OUT: The Mall Luxury Outlet | merkeze 30 km, Leccio | Otogardan servis otobüsü, ~50 dk | Gucci, Prada, Saint Laurent, Valentino
-OUT: Barberino Designer Outlet | merkeze 35 km | Santa Maria Novella'dan servis | Michael Kors, Furla, Nike
+OUT: The Mall Luxury Outlet | merkeze 30 km, Leccio | Otogardan servis otobüsü, ~50 dk | Gucci, Prada, Saint Laurent, Valentino | EUR 90-110 | servis ~8 EUR tek yön
+OUT: Barberino Designer Outlet | merkeze 35 km | Santa Maria Novella'dan servis | Michael Kors, Furla, Nike | EUR 90-110 | servis ~15 EUR
 CAD: Via de' Tornabuoni | Lüks | Gucci'nin doğduğu şehirde lüks markalar
 CAD: Via Roma ve Via dei Calzaiuoli | Orta | Zincirler
 CAD: Oltrarno | Yerel | Zanaatkâr atölyeleri
@@ -3285,7 +3303,7 @@ AL: Ebru kâğıdı | Oltrarno atölyeleri | Floransa'ya özgü
 AL: Chianti şarabı | şarap dükkânları | Ucuzu süpermarkette
 İP: The Mall'da kalabalık olur; sabah ilk servisle git.
 @@venedik/venice
-OUT: Noventa di Piave Designer Outlet | merkeze 40 km | Piazzale Roma'dan servis | Prada, Versace, Moncler
+OUT: Noventa di Piave Designer Outlet | merkeze 40 km | Piazzale Roma'dan servis | Prada, Versace, Moncler | EUR 90-120 | servis ~12 EUR
 CAD: Mercerie | Orta | San Marco ile Rialto arası
 CAD: Calle Larga XXII Marzo | Lüks | Lüks markalar
 CAD: Dorsoduro | Yerel | Sanat galerileri ve atölyeler
@@ -3295,8 +3313,8 @@ AL: Karnaval maskesi | atölyeler (ör. Ca' Macana) | El yapımı olanı seç
 AL: Burano dantel | Burano adası | Gerçek dantel pahalıdır
 İP: Ucuz "Murano" camların çoğu ithaldir; etiket ve sertifikaya bak.
 @@milano/milan
-OUT: Serravalle Designer Outlet | merkeze 100 km | Castello'dan servis otobüsü, ~1,5 saat | Avrupa'nın en büyük outleti: Armani, Prada, Dolce & Gabbana
-OUT: Scalo Milano Outlet | merkeze 15 km, Locate | Famagosta'dan servis | Moda ve ev tasarımı
+OUT: Serravalle Designer Outlet | merkeze 100 km | Castello'dan servis otobüsü, ~1,5 saat | Avrupa'nın en büyük outleti: Armani, Prada, Dolce & Gabbana | EUR 180-220 | servis ~25 EUR gidiş-dönüş
+OUT: Scalo Milano Outlet | merkeze 15 km, Locate | Famagosta'dan servis | Moda ve ev tasarımı | EUR 40-50 | servis ~5 EUR
 CAD: Quadrilatero della Moda (Via Montenapoleone) | Lüks | Dünya modasının merkezi
 CAD: Corso Buenos Aires | Orta | Avrupa'nın en uzun alışveriş caddelerinden
 CAD: Brera ve Navigli | Vintage | Butikler, vintage, tasarım
@@ -3306,7 +3324,7 @@ AL: Panettone | Pasticceria Marchesi | Noel klasiği
 AL: Espresso fincanı ve kahve | şehir geneli | Hafif hediye
 İP: Galleria Vittorio Emanuele'deki boğa mozaiğinde topuk çevirmek uğur sayılır.
 @@napoli/naples
-OUT: La Reggia Designer Outlet | merkeze 30 km, Marcianise | Piazza Garibaldi'den servis | Prada, Armani, Nike
+OUT: La Reggia Designer Outlet | merkeze 30 km, Marcianise | Piazza Garibaldi'den servis | Prada, Armani, Nike | EUR 70-90 | servis ~15 EUR
 CAD: Via Toledo | Orta | Ana alışveriş caddesi
 CAD: Via Chiaia ve Via dei Mille | Lüks | Şık butikler
 CAD: Via San Gregorio Armeno | Yerel | Presepe (Noel figürü) sokağı
@@ -3316,7 +3334,7 @@ AL: Limoncello | şehir geneli | Amalfi limonuyla
 AL: Kravat | E. Marinella | Napoli'nin ünlü kravatçısı
 İP: Kalabalık sokaklarda çantanı önde taşı.
 @@munih/munich
-OUT: Ingolstadt Village | merkeze 80 km | Hauptbahnhof'tan tren veya Shopping Express | Hugo Boss, Gucci, Prada
+OUT: Ingolstadt Village | merkeze 80 km | Hauptbahnhof'tan tren veya Shopping Express | Hugo Boss, Gucci, Prada | EUR 150-180 | tren ~20-25 EUR
 CAD: Kaufingerstraße ve Neuhauser Straße | Orta | Ana yaya caddesi
 CAD: Maximilianstraße | Lüks | Lüks markalar
 CAD: Glockenbachviertel | Vintage | Butikler ve vintage
@@ -3326,7 +3344,7 @@ AL: Dirndl ve Lederhosen | Angermaier | Oktoberfest dönemi pahalanır
 AL: Hardal ve bratwurst | Viktualienmarkt | Vakumlu paket
 İP: Pazar günü mağazalar kapalıdır.
 @@kopenhag/copenhagen
-OUT: Copenhagen Designer Outlet | merkeze 60 km, Køge | Bölgesel tren + kısa yürüyüş | Hugo Boss, Lacoste, Adidas
+OUT: Copenhagen Designer Outlet | merkeze 60 km, Køge | Bölgesel tren + kısa yürüyüş | Hugo Boss, Lacoste, Adidas | DKK 900-1.100 | tren ~80 DKK
 CAD: Strøget | Orta | Avrupa'nın en uzun yaya alışveriş caddelerinden
 CAD: Østerbro ve Nørrebro | Vintage | İkinci el ve tasarım butikleri
 CAD: Illums Bolighus | Tasarım | İskandinav ev tasarımı
@@ -3336,7 +3354,7 @@ AL: Lego | Lego Store Strøget | Danimarka klasiği
 AL: Royal Copenhagen porseleni | Amagertorv | Pahalı ama ikonik
 İP: Danimarka pahalıdır; tax-free için 300 DKK üstü alışverişte form iste.
 @@stockholm
-OUT: Barkarby Outlet | merkeze 20 km | Banliyö treni ile Barkarby | Nike, Levi's, Puma
+OUT: Barkarby Outlet | merkeze 20 km | Banliyö treni ile Barkarby | Nike, Levi's, Puma | SEK 400-500 | banliyö treni ~45 SEK
 CAD: Drottninggatan | Orta | Ana alışveriş caddesi
 CAD: Biblioteksgatan | Lüks | Lüks markalar
 CAD: Södermalm (SoFo) | Vintage | İkinci el ve İsveç tasarımı
@@ -3346,7 +3364,7 @@ AL: İsveç markaları | Drottninggatan | Acne, COS, & Other Stories
 AL: Hafif hediyelik | Svenskt Tenn | Tasarım kumaşlar
 İP: Nakit neredeyse hiç kullanılmaz; kartla öde.
 @@dublin
-OUT: Kildare Village | merkeze 55 km | Heuston'dan tren veya Shopping Express | Burberry, Hugo Boss, Kate Spade
+OUT: Kildare Village | merkeze 55 km | Heuston'dan tren veya Shopping Express | Burberry, Hugo Boss, Kate Spade | EUR 90-110 | tren ~15 EUR
 CAD: Grafton Street | Orta | Ana yaya caddesi, Brown Thomas
 CAD: Henry Street | Orta | Zincirler ve Arnotts
 CAD: Creative Quarter (South William St.) | Yerel | Bağımsız butikler
@@ -3356,7 +3374,7 @@ AL: İrlanda viskisi | şehir geneli | Jameson, Teeling
 AL: Guinness hediyelik | Guinness Storehouse | Kupa ve tişört
 İP: Kildare Village'da İrlanda dışı ziyaretçiler tax-free alabilir.
 @@bruksel/brussels
-OUT: Maasmechelen Village | merkeze 100 km | Tren ve otobüs veya Shopping Express | Hugo Boss, Gucci, Diane von Furstenberg
+OUT: Maasmechelen Village | merkeze 100 km | Tren ve otobüs veya Shopping Express | Hugo Boss, Gucci, Diane von Furstenberg | EUR 130-160 | servis ~30 EUR
 CAD: Rue Neuve | Orta | Ana zincir caddesi
 CAD: Avenue Louise | Lüks | Lüks markalar
 CAD: Galeries Royales Saint-Hubert | Yerel | Tarihi pasaj, çikolatacılar
@@ -3374,7 +3392,7 @@ AL: Kravat | Croata | Kravatın doğduğu ülkeden
 AL: Rakija ve likör | pazar | Yerel meyve likörleri
 İP: Surların içi pahalıdır; Lapad'daki marketler daha uygun.
 @@porto
-OUT: Vila do Conde Porto Fashion Outlet | merkeze 25 km | Metro B hattı veya otobüs | Nike, Levi's, Calvin Klein
+OUT: Vila do Conde Porto Fashion Outlet | merkeze 25 km | Metro B hattı veya otobüs | Nike, Levi's, Calvin Klein | EUR 35-45 | metro ~3 EUR
 CAD: Rua de Santa Catarina | Orta | Ana alışveriş caddesi
 CAD: Rua das Flores | Yerel | Tasarım ve gurme dükkânlar
 CAD: Avenida da Boavista | Lüks | Lüks markalar
@@ -3403,7 +3421,7 @@ AL: Bolesławiec seramiği | şehir geneli | Mavi desenli Polonya seramiği
 AL: Votka | süpermarketler | Żubrówka klasik
 İP: Polonya'da pazar günleri mağazaların çoğu kapalıdır.
 @@dubai
-OUT: Dubai Outlet Mall | merkeze 30 km | Taksi veya servis | Yüzlerce markada indirim
+OUT: Dubai Outlet Mall | merkeze 30 km | Taksi veya servis | Yüzlerce markada indirim | AED 60-90 | toplu taşıma zayıf, taksi önerilir
 CAD: Dubai Mall | Lüks | Dünyanın en büyük AVM'lerinden
 CAD: Mall of the Emirates | Lüks | Kayak pisti olan AVM
 CAD: City Walk ve Al Seef | Orta | Açık hava alışveriş
@@ -3414,8 +3432,8 @@ AL: Oud parfüm | çarşılar ve AVM'ler | Arap parfümü
 İP: Dubai Shopping Festival (Aralık-Ocak) büyük indirim dönemidir.
 İP: Turistler AVM'lerde KDV iadesi alabilir; faturayı sisteme kaydettir.
 @@new york
-OUT: Woodbury Common Premium Outlets | merkeze 80 km | Port Authority'den otobüs, ~1 saat | Gucci, Prada, Nike, Coach
-OUT: Jersey Gardens | New Jersey, Newark yakını | Port Authority'den otobüs | Nike, Gap, Levi's
+OUT: Woodbury Common Premium Outlets | merkeze 80 km | Port Authority'den otobüs, ~1 saat | Gucci, Prada, Nike, Coach | USD 200-250 | otobüs ~45 USD gidiş-dönüş
+OUT: Jersey Gardens | New Jersey, Newark yakını | Port Authority'den otobüs | Nike, Gap, Levi's | USD 70-90 | otobüs ~10 USD
 CAD: Fifth Avenue | Lüks | Saks, Tiffany ve dev markalar
 CAD: SoHo | Orta | Butikler ve markaların konsept mağazaları
 CAD: Williamsburg (Brooklyn) | Vintage | İkinci el ve bağımsız tasarımcılar
@@ -3427,7 +3445,7 @@ AL: Macy's ve TJ Maxx | şehir geneli | Markalı ürünlerde indirim
 İP: Etiket fiyatına eyalet vergisi eklenir; New York'ta yaklaşık %9.
 İP: Thanksgiving sonrası Black Friday en büyük indirim günüdür.
 @@tokyo
-OUT: Gotemba Premium Outlets | merkeze 100 km, Fuji eteği | Shinjuku'dan otobüs, ~1,5 saat | Fuji manzaralı, 200'den fazla marka
+OUT: Gotemba Premium Outlets | merkeze 100 km, Fuji eteği | Shinjuku'dan otobüs, ~1,5 saat | Fuji manzaralı, 200'den fazla marka | JPY 35.000+ | otobüs ~1.800 JPY
 CAD: Ginza | Lüks | Lüks markalar ve Uniqlo'nun dev mağazası
 CAD: Shibuya ve Harajuku | Orta | Gençlik modası, Takeshita Sokağı
 CAD: Shimokitazawa | Vintage | Tokyo'nun vintage merkezi
@@ -3438,7 +3456,7 @@ AL: Japon bıçağı | Kappabashi | Mutfak bıçakları
 AL: Kit Kat çeşitleri | süpermarketler | Japonya'ya özel tatlar
 İP: 5.000 yen üstü alışverişte pasaportla vergisiz al; mağazada sor.
 @@seul/seoul
-OUT: Lotte Premium Outlets Paju | merkeze 40 km | Hapjeong'dan otobüs | Kore ve dünya markaları
+OUT: Lotte Premium Outlets Paju | merkeze 40 km | Hapjeong'dan otobüs | Kore ve dünya markaları | KRW 60.000-80.000 | otobüs ~3.000 KRW
 CAD: Myeongdong | Orta | Kozmetik cenneti
 CAD: Gangnam ve Garosu-gil | Lüks | Şık butikler
 CAD: Hongdae | Vintage | Genç tasarımcılar, ucuz moda
@@ -3487,7 +3505,7 @@ AL: Volkan tuzu ve lav taşı takı | Laugavegur | Hafif hediye
 AL: İzlanda çikolatası | süpermarket | Omnom
 İP: Alkol sadece Vínbúðin mağazalarında satılır; havalimanı duty-free daha ucuzdur.
 @@zurih/zurich
-OUT: Fox Town Mendrisio | İsviçre'nin güneyi, ~2,5 saat | Tren ile Mendrisio | Gucci, Prada, Armani
+OUT: Fox Town Mendrisio | İsviçre'nin güneyi, ~2,5 saat | Tren ile Mendrisio | Gucci, Prada, Armani | CHF 500+ | tren ~60 CHF
 CAD: Bahnhofstrasse | Lüks | Dünyanın en pahalı caddelerinden
 CAD: Niederdorf | Yerel | Eski şehir butikleri
 CAD: Zürich West | Vintage | Freitag ve tasarım dükkânları
@@ -3506,7 +3524,7 @@ AL: Çikolata | Favarger, Auer | Yerel ünlü çikolatacılar
 AL: Gruyère peyniri | süpermarket | Vakumlu paket
 İP: Fransa sınırındaki AVM'ler genelde daha uygundur.
 @@salzburg
-OUT: Designer Outlet Salzburg | şehir kenarı | Otobüs ile | Hugo Boss, Nike, Adidas
+OUT: Designer Outlet Salzburg | şehir kenarı | Otobüs ile | Hugo Boss, Nike, Adidas | EUR 15-20 | otobüs ~3 EUR
 CAD: Getreidegasse | Orta | Tarihi demir tabelalı cadde
 CAD: Linzer Gasse | Yerel | Daha sakin, yerel dükkânlar
 PAZ: Grünmarkt | Pazar hariç, Universitätsplatz | Yerel ürünler
@@ -3561,7 +3579,7 @@ AL: Boşnak kahvesi | Başçarşı | Cezveyle birlikte
 AL: Lokum ve kuruyemiş | Başçarşı | Yöresel
 İP: Başçarşı'da pazarlık yapılabilir.
 @@sofya/sofia
-OUT: Sofia Outlet Center | şehir kenarı | Taksi veya otobüs | Spor ve günlük markalar
+OUT: Sofia Outlet Center | şehir kenarı | Taksi veya otobüs | Spor ve günlük markalar | EUR 10-15 | otobüs ~1 EUR
 CAD: Vitosha Bulvarı | Orta | Ana alışveriş caddesi
 CAD: Graf Ignatiev | Yerel | Küçük dükkânlar
 CAD: Serdika ve Mall of Sofia | Orta | AVM'ler
@@ -3572,7 +3590,7 @@ AL: Bulgar yoğurdu ve sirene | süpermarket | Peynir vakumlu
 AL: Rakia | süpermarket | Meyve rakısı
 İP: Bulgaristan Euro'ya geçti; fiyatlar artık EUR.
 @@varsova/warsaw
-OUT: Factory Warszawa Ursus | şehir kenarı | Tramvay veya otobüs | Nike, Adidas, Tommy Hilfiger
+OUT: Factory Warszawa Ursus | şehir kenarı | Tramvay veya otobüs | Nike, Adidas, Tommy Hilfiger | PLN 50-70 | tramvay ~5 PLN
 CAD: Nowy Świat | Orta | Şık cadde
 CAD: Złote Tarasy | Orta | İstasyon yanında AVM
 CAD: Mokotowska | Lüks | Lüks markalar
@@ -3637,12 +3655,135 @@ function shopGet(key){if(!key)return null;const c=String(key).split('|')[1];if(!
 const SHT={'Lüks':'💎','Orta':'🛍','Vintage':'🧥','Yerel':'🏺','Tasarım':'🪑','Elektronik':'🔌'};
 function shopHTML(key,map){const d=shopGet(key);if(!d)return'';map=map||(()=>'');const n=d.o.length+d.c.length+d.p.length;
   const hd=t=>`<div class="shh">${t}</div>`;
-  const out=d.o.length?hd('🏷 Outletler')+d.o.map(([a,b,c,e])=>`<div class="shr"><div class="shm"><b>${esc(a)}</b><div class="sm">📍 ${esc(b||'')}${c?' · 🚌 '+esc(c):''}</div>${e?`<div class="sm">${esc(e)}</div>`:''}</div>${map(a)}</div>`).join(''):'';
+  const out=d.o.length?hd('🏷 Outletler')+d.o.map(([a,b,c,e,tx,ch])=>`<div class="shr"><div class="shm"><b>${esc(a)}</b><div class="sm">📍 ${esc(b||'')}${c?' · 🚌 '+esc(c):''}</div>${e?`<div class="sm">${esc(e)}</div>`:''}${tx?`<div class="txi">🚕 Taksi ${esc(fareLbl(tx))}${ch?`<span> · 💸 ${esc(ch)}</span>`:''}</div>`:''}</div>${map(a)}</div>`).join(''):'';
   const cad=d.c.length?hd('🛍 Alışveriş caddeleri')+d.c.map(([a,b,c])=>`<div class="shr"><div class="shm"><b>${esc(a)}</b> <span class="badge">${SHT[b]||'🛍'} ${esc(b||'')}</span><div class="sm">${esc(c||'')}</div></div>${map(a)}</div>`).join(''):'';
   const paz=d.p.length?hd('🧺 Pazarlar')+d.p.map(([a,b,c])=>`<div class="shr"><div class="shm"><b>${esc(a)}</b><div class="sm">🗓 ${esc(b||'')}${c?' · '+esc(c):''}</div></div>${map(a)}</div>`).join(''):'';
   const al=d.a.length?hd('🎁 Ne alınır')+d.a.map(([a,b,c])=>`<div class="shr"><div class="shm"><b>${esc(a)}</b><div class="sm">${esc(b||'')}${c?' · '+esc(c):''}</div></div></div>`).join(''):'';
   const tp=d.t.length?`<ul class="sm" style="margin:10px 0 0;padding-left:18px">${d.t.map(x=>`<li style="margin:4px 0">💡 ${esc(x)}</li>`).join('')}</ul>`:'';
-  return `<details class="card" data-fo="s"${foOpen('s')?' open':''}><summary class="chd">${CH('🛍️','Alışveriş',(d.o.length?d.o.length+' outlet · ':'')+d.c.length+' cadde · '+d.p.length+' pazar')}</summary>${out}${cad}${paz}${al}${tp}<p class="sm" style="margin:10px 0 0;opacity:.75">Servis saatleri ve açılış günleri değişebilir, gitmeden kontrol et.</p></details>`}
+  return `<details class="card" data-fo="s"${foOpen('s')?' open':''}><summary class="chd">${CH('🛍️','Alışveriş',(d.o.length?d.o.length+' outlet · ':'')+d.c.length+' cadde · '+d.p.length+' pazar')}</summary>${out}${cad}${paz}${al}${tp}<p class="sm" style="margin:10px 0 0;opacity:.75">Taksi ücretleri şehir merkezinden tek yön, yaklaşık rakamlardır. Servis saatleri ve açılış günleri değişebilir, gitmeden kontrol et.</p></details>`}
+const CSYM={EUR:'€',GBP:'£',USD:'$',TRY:'₺'};
+function fareLbl(f){const m=String(f).match(/^([A-Z]{3})\s+(.+)$/);if(!m)return f;const cu=m[1],v=m[2],t=trip();
+  const nums=v.replace(/\./g,'').match(/\d+/g)||[];const r=cu==='TRY'?1:t?rOf(t,cu):0;
+  const base='~'+v+' '+(CSYM[cu]||cu);if(cu==='TRY'||!r||!nums.length)return base;
+  const tl=nums.map(n=>money(Math.round(+n*r/50)*50,0));return base+' · ~'+tl.join('-')+(/\+$/.test(v)?'+':'')+' ₺'}
+/* ===== hikâyesi olan mekânlar ===== */
+const HIS_SRC=`@@viyana/vienna
+HİK: Café Central | Kahvehane | 1876'dan beri açık. Troçki burada satranç oynardı; Freud ve şair Peter Altenberg müdavimdi. 1913'te Viyana'da yaşayan Hitler, Stalin ve Tito'nun da uğradığı anlatılır. Girişteki Altenberg heykeli masada oturur. | Melange ve Apfelstrudel | kahve 5-7 €
+HİK: Café Sacher | Kahvehane | Ünlü Sacher Torte'nin evi; tarif 1832'de Franz Sacher'e uzanır. | Sacher Torte ve Einspänner | dilim ~9 €
+HİK: Café Landtmann | Kahvehane | 1873'ten beri; Freud'un en sevdiği kahvehane olarak bilinir. Burgtheater'in karşısında. | Wiener Melange | kahve 5-7 €
+@@prag/prague
+HİK: Kavárna Slavia | Kahvehane | Nazım Hikmet sürgün yıllarında burada şair dostlarıyla buluşurdu, fotoğrafı duvarda asılı. Neruda, Havel ve Seifert de müdavimdi. Pencereden Ulusal Tiyatro ve Prag Kalesi görünür. | Kahve ve elmalı strudel | kahve 70-100 CZK
+HİK: Café Louvre | Kahvehane | 1902'de açıldı. Kafka ve dostu Max Brod burada okuma yapardı; Einstein Prag'da profesörken müdavimdi. | Çek usulü kahve ve tatlı | kahve 70-90 CZK
+HİK: U Fleků | Birahane | 1499'dan beri kendi birasını üreten birahane. Akordeon eşliğinde uzun masalarda içilir. | Koyu lager (Flekovský tmavý ležák) | bira 0,4 L ~95 CZK
+@@paris
+HİK: Les Deux Magots | Kafe | Sartre ve Simone de Beauvoir'ın yazı masası; Hemingway, Picasso ve Camus da gelirdi. Saint-Germain'in kalbinde. | Chocolat chaud (sıcak çikolata) | ~9-10 €
+HİK: Café de Flore | Kafe | Deux Magots'nun komşusu ve rakibi. Varoluşçuların ikinci evi; Sartre üst katta çalışırdı. | Café crème ve kruvasan | kahve ~6-7 €
+HİK: Le Procope | Restoran | 1686'da açılan Paris'in en eski kafesi. Voltaire ve Benjamin Franklin gelirdi; Napolyon'un parasız kalınca bıraktığı söylenen şapkası sergilenir. | Coq au vin | ana yemek 25-35 €
+HİK: Shakespeare and Company | Kitapçı | Hemingway'in "Paris Bir Şenliktir"de anlattığı efsanevi kitapçının devamı; Notre-Dame'ın karşısında, yanında küçük kafesi var. | Kafede kahve ve kek | kahve ~4 €
+@@roma/rome
+HİK: Antico Caffè Greco | Kahvehane | 1760'tan beri açık, Roma'nın en eski kafesi. Goethe, Byron, Keats ve Casanova'nın uğrak yeri. | Cappuccino (ayakta barda içmek daha ucuz) | masada 8-10 €
+HİK: Babington's Tea Rooms | Çay salonu | 1893'te iki İngiliz kadın tarafından İspanyol Merdivenleri'nin dibinde açıldı. | İngiliz çayı ve scone | çay ~10 €
+@@floransa/florence
+HİK: Caffè Gilli | Kahvehane | 1733'ten beri açık, Floransa'nın en eski kafelerinden; Piazza della Repubblica'da. | Cioccolata calda ve pasta | kahve 3-8 €
+HİK: Rivoire | Kafe | 1872'den beri Piazza della Signoria'da; koyu sıcak çikolatasıyla ünlü. | Cioccolata con panna | ~8 €
+@@venedik/venice
+HİK: Caffè Florian | Kahvehane | 1720'de açılan, İtalya'nın en eski kafesi. Casanova, Goethe ve Byron müşterisiydi; San Marco'da orkestra çalar. | Cioccolata calda | masada 10-15 € + müzik ücreti
+HİK: Harry's Bar | Bar | Hemingway'in barı. Bellini kokteyli ve carpaccio burada icat edildi. | Bellini | ~22 €
+@@milano/milan
+HİK: Camparino in Galleria | Bar | 1915'te Campari ailesi tarafından Galleria'nın girişinde açıldı; Milano aperitivo geleneğinin simgesi. | Campari Seltz | ~10-15 €
+HİK: Bar Basso | Bar | Negroni Sbagliato bu barda, yanlışlıkla cin yerine köpüklü şarap konunca doğdu. | Negroni Sbagliato (dev kadehte) | ~10 €
+HİK: Pasticceria Marchesi | Pastane | 1824'ten beri; Prada'nın himayesinde süregelen klasik Milano pastanesi. | Panettone ve kahve | ~6-10 €
+@@napoli/naples
+HİK: Gran Caffè Gambrinus | Kahvehane | 1860'tan beri. Oscar Wilde, Hemingway ve D'Annunzio uğrardı. "Caffè sospeso" (askıda kahve) geleneğinin yaşatıldığı yer. | Espresso ve sfogliatella | ~3-5 €
+@@lizbon/lisbon
+HİK: A Brasileira | Kafe | 1905'ten beri Chiado'da. Şair Fernando Pessoa'nın müdavimi olduğu kafe; kapıda masasına oturmuş bronz heykeli var. | Bica (Lizbon espressosu) ve pastel de nata | ~2-4 €
+HİK: Pastéis de Belém | Pastane | 1837'den beri Jerónimos Manastırı'nın gizli tarifiyle pastel de nata yapılır. | Pastel de Belém, tarçın ve pudra şekeriyle | tanesi ~1,5 €
+@@porto
+HİK: Majestic Café | Kafe | 1921'de açılan Belle Époque kafesi, dünyanın en güzel kafeleri arasında sayılır. J.K. Rowling'in Porto'da yaşadığı yıllarda burada yazdığı söylenir. | Rabanadas (Portekiz usulü tatlı) | kahve 5-6 €
+@@madrid
+HİK: Sobrino de Botín | Restoran | 1725'ten beri açık; Guinness'e göre dünyanın en eski restoranı. Hemingway'in romanlarında geçer, genç Goya'nın burada çalıştığı anlatılır. | Cordero asado (fırın kuzu); ünlü cochinillo domuz etidir | ana yemek 25-30 €
+HİK: Chocolatería San Ginés | Kafe | 1894'ten beri, gece geç saate kadar açık churros ve kalın çikolata durağı. | Churros con chocolate | ~5-7 €
+HİK: Café Gijón | Kahvehane | 1888'den beri yazar ve sanatçıların toplandığı edebiyat kafesi. | Café con leche | ~3-4 €
+@@barselona/barcelona
+HİK: Els Quatre Gats | Kafe-restoran | 1897'de açıldı; genç Picasso ilk kişisel sergisini 1900'de burada açtı ve menünün kapağını çizdi. | Crema catalana | menü ~15-20 €
+HİK: Bar Marsella | Bar | 1820'den beri açık, şehrin en eski barı; tozlu şişeleri ve absintiyle ünlü. | Absent (şekerle, geleneksel usul) | ~5-7 €
+@@londra/london
+HİK: Ye Olde Cheshire Cheese | Pub | 1666 Büyük Yangını'ndan sonra yeniden yapılan pub. Dickens ve Samuel Johnson müdavimdi; mum ışıklı mahzen salonları var. | Bir pint ale ve pie | pint ~6 £
+HİK: Rules | Restoran | 1798'den beri; Londra'nın en eski restoranı. Dickens, Chaplin ve Kral VII. Edward gelirdi. | Av eti ve pudingler | ana yemek 30-45 £
+@@edinburgh/edinburg
+HİK: The Elephant House | Kafe | J.K. Rowling ilk Harry Potter kitabının bir kısmını burada yazdı. 2021'deki yangından sonra Aralık 2025'te yeniden açıldı. | Kahve ve kek; tuvaletteki hayran yazılarına bak | ~4-8 £
+HİK: Deacon Brodie's Tavern | Pub | Gündüz saygın marangoz, gece hırsız olan Deacon Brodie'nin adını taşır; Jekyll ve Hyde'a ilham verdiği söylenir. | Haggis ve bir pint | ~15-20 £
+@@dublin
+HİK: Davy Byrnes | Pub | James Joyce'un Ulysses romanında geçer; kahraman Leopold Bloom burada peynirli sandviç ve şarap ısmarlar. | Gorgonzola sandviç ve bir kadeh şarap | ~12 €
+HİK: The Brazen Head | Pub | 1198'e uzanan, İrlanda'nın en eski pub'ı olduğunu söyleyen meyhane; akşamları geleneksel müzik çalınır. | Guinness ve İrlanda yahnisi | pint ~7 €
+@@budapeste/budapest
+HİK: New York Café | Kahvehane | 1894'te açıldı, "dünyanın en güzel kafesi" diye anılır. Macar yazarların buluşma yeriydi; Nyugat dergisinin yazarları burada toplanırdı. | Kahve ve Dobos torta | kahve 8-12 €
+HİK: Gerbeaud | Pastane | 1858'den beri Vörösmarty Meydanı'nda; Macar pastacılığının simgesi. | Gerbeaud dilimi | ~3.000-4.000 HUF
+@@istanbul
+HİK: Pera Palace | Otel-kafe | 1892'de Orient Express yolcuları için açıldı. Agatha Christie'nin 411 numaralı odada kaldığı anlatılır; Atatürk'ün kaldığı 101 numaralı oda müze olarak korunur. Patisserie de Pera'da çay içilebilir. | Pastane'de çay ve Agatha keki | ~400-600 ₺
+HİK: Vefa Bozacısı | Bozacı | 1876'dan beri aynı yerde boza satan dükkân. Atatürk'ün 1937'de boza içtiği bardak duvardaki camekânda saklanır. | Tarçınlı boza ve leblebi | ~80-120 ₺
+HİK: Pierre Loti Kahvesi | Kahvehane | Fransız yazar Pierre Loti'nin Haliç'e bakan tepede saatlerce oturduğu kahve; teleferikle çıkılır. | Türk kahvesi veya çay | ~100-200 ₺
+@@berlin
+HİK: Zur letzten Instanz | Restoran | 1621'den beri; Berlin'in en eski restoranı. Napolyon'un çini sobanın yanında oturduğu anlatılır. | Eisbein veya köfte (Bulette) ve fıçı bira | ana yemek 20-28 €
+@@munih/munich
+HİK: Hofbräuhaus | Birahane | 1589'da Bavyera dükünün birahanesi olarak kuruldu. Tarihi ağır da: Nazi partisi 1920'de ilk büyük toplantısını burada yaptı. Bugün bando eşliğinde dev kupalarla bira içilir. | Bir Maß (1 L) bira ve pretzel | Maß ~12-14 €
+@@salzburg
+HİK: Café Tomaselli | Kahvehane | 1700'e uzanan, Avusturya'nın en eski kahvehanesi. Mozart'ın burada badem sütü içtiği anlatılır. | Tomaselli Melange ve çilekli tart | kahve 5-7 €
+@@zurih/zurich
+HİK: Café Odeon | Kafe-bar | 1911'de açıldı. Lenin, Einstein, James Joyce ve Dadacılar müdavimdi; Lenin Rusya'ya dönüş yolculuğunu burada konuştuğu anlatılır. | Bir kadeh şampanya (Cüpli) | ~12-16 CHF
+HİK: Cabaret Voltaire | Bar | Dadaizm 1916'da burada doğdu. Bugün hem bar hem küçük bir sanat mekânı. | Bira veya kahve | ~6-8 CHF
+@@kopenhag/copenhagen
+HİK: H.C. Andersens Café | Kafe | Nyhavn 67'de, Andersen'in yaklaşık 20 yıl yaşadığı binada. | Smørrebrød | ~120-160 DKK
+HİK: Det Lille Apotek | Restoran | 1720'den beri; Kopenhag'ın en eski restoranı. | Smørrebrød veya geleneksel Danimarka yemekleri | ana yemek 200-280 DKK
+@@stockholm
+HİK: Den Gyldene Freden | Restoran | 1722'den beri aynı binada; dünyanın en eski restoranlarından. Bina İsveç Akademisi'ne aittir; şair Bellman'ın uğrak yeriydi. | Köfte veya ringa balığı | ana yemek 300-400 SEK
+@@oslo
+HİK: Grand Café | Kafe-restoran | Henrik Ibsen her gün aynı saatte buraya gelip öğle yemeği yerdi; duvarlarda dönemin sanatçılarının resmi var. | Norveç somonu | ana yemek 300-400 NOK
+@@helsinki
+HİK: Kappeli | Kafe-restoran | 1867'den beri Esplanadi'de. Sibelius, şair Eino Leino ve ressam Gallen-Kallela müdavimdi; Leino'nun masası hâlâ duruyor. | Somon çorbası | ana yemek 25-35 €
+@@reykjavik
+HİK: Bæjarins Beztu Pylsur | Sosisli büfe | 1937'den beri limanın yanında. Bill Clinton 2004'te burada sosisli yemiştir. | "Eina með öllu" (her şeyli sosisli) | ~800 ISK
+@@amsterdam
+HİK: Café Americain | Kafe | 1900'lerin başından beri Leidseplein'de Art Deco kafe; Mata Hari düğün davetini burada verdi. | Kahve ve apple pie | kahve ~4-5 €
+HİK: Café Hoppe | Kahverengi kafe | 1670'ten beri; zemine talaş serilen klasik Amsterdam "bruin café"si. | Jenever (Hollanda cini) | ~4-5 €
+@@bruksel/brussels
+HİK: La Maison du Cygne | Restoran | Grand Place'taki "Kuğu Evi". Marx ve Engels sürgündeyken burada toplantılar yaptı; Komünist Manifesto'nun fikirleri bu çevrede şekillendi. | Fransız-Belçika mutfağı | ana yemek 40-60 €
+HİK: À la Mort Subite | Kafe | 1928'den beri; adını müdavimlerin oynadığı bir zar oyunundan alır; aynı adlı bira da buradan doğdu. | Mort Subite gueuze birası | ~5-6 €
+@@krakov/krakow
+HİK: Jama Michalika | Kahvehane | 1895'ten beri; Polonya'nın ilk edebi kabaresi "Yeşil Balon" burada doğdu. | Kahve ve sernik (cheesecake) | ~20-30 PLN
+HİK: Wierzynek | Restoran | Efsaneye göre 1364'te burada beş kralı ağırlayan bir ziyafet verildi. | Ördek veya pierogi | ana yemek 80-120 PLN
+@@varsova/warsaw
+HİK: Café Blikle | Pastane | 1869'dan beri Nowy Świat'ta; ünlü pączki'si (gül reçelli Polonya lokması) için kuyruk olur. | Pączek | tanesi ~8 PLN
+@@belgrad/belgrade
+HİK: Kafana ? (Znak Pitanja) | Meyhane | 1823'ten beri, Belgrad'ın en eski kafanası. Adı bir soru işaretidir: kilisenin karşısında "Katedral Meyhanesi" adı yasaklanınca sahibi tabelaya geçici olarak "?" koydu, öyle kaldı. | Ćevapi ve rakija | ana yemek 900-1.500 RSD
+@@saraybosna/sarajevo
+HİK: Inat Kuća | Restoran | "İnat Evi". Avusturyalılar belediye binası yapmak isteyince yaşlı ev sahibi evini taş taş söküp nehrin karşısına taşıttı; ev bugün restoran. | Boşnak tabağı (begova çorba, dolma) | ana yemek 15-25 BAM
+@@sevilla/seville
+HİK: El Rinconcillo | Tapas barı | 1670'ten beri; Sevilla'nın en eski barı. Hesap hâlâ tebeşirle tezgâha yazılır. | Espinacas con garbanzos ve jamón | tapa 3-5 €
+@@kahire/cairo
+HİK: El Fishawy | Kahvehane | 1773'ten beri Han el-Halili'de açık; Nobel ödüllü yazar Necib Mahfuz'un müdavimi olduğu aynalı kahve. | Nane çayı veya karkade | ~50-100 EGP
+@@marakes/marrakech
+HİK: La Mamounia | Otel-bar | Winston Churchill'in "dünyanın en güzel yeri" dediği otel; burada resim yapardı. Churchill Bar'da bir içki içilebilir. | Çay ve Fas tatlıları | çay ~150 MAD
+@@new york
+HİK: McSorley's Old Ale House | Pub | 1854'ten beri açık; duvarları eski gazete ve fotoğraflarla dolu. Abraham Lincoln'ün uğradığı anlatılır. | Ev yapımı ale (iki kupa birden gelir) | ~$8-10
+HİK: Katz's Delicatessen | Restoran | 1888'den beri; "Harry Met Sally" filmindeki ünlü sahne burada çekildi, o masa işaretli. | Pastrami sandviç | ~$28
+@@tokyo
+HİK: Bar Lupin | Bar | 1928'den beri Ginza'da bir bodrum barı. Yazar Dazai Osamu'nun bar taburesinde çekilen ünlü fotoğrafı burada; taburelerin hâlâ aynı olduğu söylenir. | Klasik kokteyl (Gimlet) | ~¥1.500-2.000
+@@kyoto
+HİK: Tsuen Çay Evi | Çay evi | 1160'tan beri Uji köprüsünün yanında; dünyanın en eski çay dükkânlarından biri sayılır. | Matcha ve wagashi tatlısı | ~¥1.000
+@@seul/seoul
+HİK: Hakrim Dabang | Kahvehane | 1956'dan beri; Seul'ün en eski kahvehanesi. Demokrasi hareketi yıllarında öğrencilerin buluşma yeriydi. | Ev harmanı kahve ve kremalı peynir keki | ~₩6.000-8.000
+@@bangkok
+HİK: Mandarin Oriental Yazarlar Salonu | Otel-çay salonu | 1876'da açılan otelde Somerset Maugham ve Joseph Conrad kaldı; Authors' Lounge onların adını taşır. | İkindi çayı | ~2.000 THB
+@@singapur/singapore
+HİK: Raffles Hotel Long Bar | Bar | Singapore Sling kokteyli 1915 civarında burada icat edildi; yer fıstığı kabuklarını yere atmak gelenek. | Singapore Sling | ~SGD 35-40`;
+let HSMAP=null;
+function hisGet(key){if(!key)return null;const c=String(key).split('|')[1];if(!c)return null;
+  if(!HSMAP){HSMAP={};HIS_SRC.split('@@').forEach(b=>{b=b.trim();if(!b)return;const i=b.indexOf('\n'),ks=b.slice(0,i),L=[];
+    b.slice(i+1).split('\n').forEach(l=>{const m=l.match(/^HİK:\s*(.*)$/);if(m)L.push(m[1].split('|').map(x=>x.trim()))});ks.split('/').forEach(k=>HSMAP[norm(k)]=L)})}
+  const k=norm(c);return HSMAP[k]||HSMAP[k.replace(/ /g,'')]||null}
+function hisHTML(key,map){const L=hisGet(key);if(!L||!L.length)return'';map=map||(()=>'');
+  return `<details class="card" data-fo="h"${foOpen('h')?' open':''}><summary class="chd">${CH('📜','Hikâyesi olan mekânlar',L.length+' mekân · kim gelmiş, ne olmuş')}</summary>${L.map(([a,b,c,e,f])=>`<div class="hsr"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:8px"><div><b>${esc(a)}</b> <span class="badge">${esc(b||'')}</span></div>${map(a)}</div><p class="hst">${esc(c||'')}</p>${e?`<div class="sm">☕ <b>Ne sipariş et:</b> ${esc(e)}${f?' · '+esc(f):''}</div>`:''}</div>`).join('')}</details>`}
 function foodBody(F){const g=getFood(F.key),d=g?.d;FCC=F.cc||'';const bud=fbud();
   const bsel=`<div class="card" style="padding:10px 12px"><div class="row" style="align-items:center;flex-wrap:nowrap"><b style="flex:0 0 auto">💰 Bütçe</b><div class="seg sg2" style="margin:0;flex:1">${Object.entries(FBL).map(([k,l])=>`<button data-a="fBud" data-c="${k}" class="${bud===k?'on':''}">${l}</button>`).join('')}</div></div>${d&&g.builtin?`<p class="sm" style="margin:8px 0 0">📚 Bu, uygulamadaki hazır rehber: yemekler, semtler ve köklü mekânlar. Mekânların açık olduğunu gitmeden kontrol et. Bütçene göre güncel liste için ${smp?'aşağıdan <b>Yenile</b>’ye dokun':'aşağıdaki istemle Claude’a hazırlat'}.</p>`:d&&g.b!==bud?`<p class="sm" style="margin:8px 0 0">Bu öneriler ${g.b?'“'+FBL[g.b]+'” bütçeyle':'bütçe seçilmeden'} hazırlandı. “${FBL[bud]}” için ${smp?'aşağıdan <b>Yenile</b>’ye dokun':'İstemi kopyalayıp yeniden hazırlat'}.</p>`:''}</div>`;
   const map=n=>`<a class="lnk" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n+' '+F.label)}" target="_blank" rel="noopener">${ic('map')}Harita</a>`;
@@ -3650,7 +3791,7 @@ function foodBody(F){const g=getFood(F.key),d=g?.d;FCC=F.cc||'';const bud=fbud()
   const src=d?arr(d.kaynaklar).filter(x=>/^https:\/\//.test(str(x.url))).slice(0,8):[];
   const manual=`<div class="card"><h3>${d?'Yenile':'Claude’da hazırlat'}</h3><ol class="sm" style="margin:0 0 10px;padding-left:18px"><li>“İstemi kopyala”ya dokun.</li><li>Claude’da yeni sohbete yapıştırıp gönder.</li><li>Gelen cevabın tamamını kopyala, aşağıya yapıştır. Uygulama onu düzenli bir listeye çevirir.</li></ol><div class="row" style="margin-bottom:8px"><button data-a="fCopy">${ic('copy')} İstemi kopyala</button><a class="lnk" href="https://claude.ai/new" target="_blank" rel="noopener">Claude’u aç</a></div><textarea id="fPaste" rows="4" placeholder="Claude’un cevabını buraya yapıştır" aria-label="Claude’un cevabı"></textarea><button class="g" data-a="fPaste" style="margin-top:8px">Kaydet</button></div>`;
   return fBusy?`<div class="card" style="text-align:center;padding:26px 16px"><div class="spin"></div><p class="sm" id="fProg" style="margin:12px 0 0">Güncel kaynaklara bakılıyor, 1-2 dakika sürebilir.</p></div>`:
-   d?`${bsel}${str(d.ozet)?`<div class="card" style="background:var(--br);color:#fff;border:0"><b>${flag(F.cc)} ${esc(F.label.split(',')[0])} mutfağı</b><div style="opacity:.92;margin-top:4px">${esc(str(d.ozet))}</div></div>`:''}${F.inline?'<p class="sm" style="margin:0 0 10px">Beğendiğine + ile dokun, istediğin güne eklensin.</p>':''}${foodHTML(d,null,map,day)}${shopHTML(F.key,map)}<div class="card"><div class="sm">${esc(dateLbl(g.at))} tarihinde hazırlandı. Restoranların açık olduğunu gitmeden haritadan kontrol et.${CL?'':' Yemek fotoğrafları Wikipedia / Wikimedia Commons’tan gelir.'}</div>${src.length?`<div class="sm" style="margin-top:8px;font-weight:600">Kaynaklar</div>${src.map(x=>`<div><a class="lnk" style="min-height:28px" href="${esc(str(x.url))}" target="_blank" rel="noopener">${esc(str(x.baslik||x.title)||str(x.url))}</a></div>`).join('')}`:''}${smp?`<button class="g" data-a="fGen" style="margin-top:10px">Yenile</button>`:''}</div>${smp?'':manual}`:
+   d?`${bsel}${str(d.ozet)?`<div class="card" style="background:var(--br);color:#fff;border:0"><b>${flag(F.cc)} ${esc(F.label.split(',')[0])} mutfağı</b><div style="opacity:.92;margin-top:4px">${esc(str(d.ozet))}</div></div>`:''}${F.inline?'<p class="sm" style="margin:0 0 10px">Beğendiğine + ile dokun, istediğin güne eklensin.</p>':''}${foodHTML(d,null,map,day)}${hisHTML(F.key,map)}${shopHTML(F.key,map)}<div class="card"><div class="sm">${esc(dateLbl(g.at))} tarihinde hazırlandı. Restoranların açık olduğunu gitmeden haritadan kontrol et.${CL?'':' Yemek fotoğrafları Wikipedia / Wikimedia Commons’tan gelir.'}</div>${src.length?`<div class="sm" style="margin-top:8px;font-weight:600">Kaynaklar</div>${src.map(x=>`<div><a class="lnk" style="min-height:28px" href="${esc(str(x.url))}" target="_blank" rel="noopener">${esc(str(x.baslik||x.title)||str(x.url))}</a></div>`).join('')}`:''}${smp?`<button class="g" data-a="fGen" style="margin-top:10px">Yenile</button>`:''}</div>${smp?'':manual}`:
    `${bsel}<div class="card" style="text-align:center;padding:22px 16px"><div style="font-size:40px">🍝</div><p class="sm" style="margin:8px 0 14px">${esc(F.label)} için restoranlar ve orada ne sipariş edileceği, meşhur yemekler, tatlılar, sokak lezzetleri, fiyatlar ve içecekler. Bir kez hazırlanınca saklanır; Gezdiklerim’de de aynı öneriler görünür.</p>${smp?`<button class="o" data-a="fGen">${ic('spark')} Hazırla</button>`:''}</div>${smp?'':manual}`}
 function drawFood(){if(!FV)return;FV.inline=false;
   $('viewBody').innerHTML=`<div class="dh"><div class="row" style="flex:1;flex-wrap:nowrap;gap:4px"><button class="x" data-a="fBack" aria-label="Geri" style="font-size:26px">‹</button><h2>🍽 ${flag(FV.cc)} ${esc(FV.label)}: ne yenir?</h2></div><button class="x" data-close="viewDlg" aria-label="Kapat">×</button></div><div class="db">${foodBody(FV)}</div>`;
