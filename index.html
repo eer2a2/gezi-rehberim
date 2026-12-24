@@ -166,8 +166,9 @@ button.g.on{background:var(--br);color:#fff}
 .tvp{flex:1;display:flex;align-items:center;gap:12px;background:none;color:#fff;padding:0;text-align:left;min-height:52px}.tvp .sm{color:rgba(255,255,255,.8)}
 .tvi{flex:0 0 46px;height:46px;border-radius:50%;background:#ff8c42;display:grid;place-items:center;font-size:18px;padding-left:3px}.tvt{display:flex;flex-direction:column;gap:2px}.tvt b{font-size:16.5px}
 .tvc .x{color:#fff;background:rgba(255,255,255,.15)}
-.tvD{padding:0;border:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh;margin:0}.tvD::backdrop{background:rgba(0,0,0,.92)}
-.tvD[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}#tvV{max-width:96vw;max-height:88vh;border-radius:14px;background:#000}.tvE{color:#fff;margin-top:14px;text-align:center;padding:0 20px}
+.tvD{padding:0;border:0;background:transparent;max-width:100vw;max-height:100vh;max-height:100dvh;width:100vw;height:100vh;height:100dvh;margin:0;inset:0}.tvD::backdrop{background:rgba(0,0,0,.92)}
+.tvD[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}#tvV{max-width:96vw;max-height:84vh;max-height:84dvh;border-radius:14px;background:#000}.tvE{color:#fff;margin-top:14px;text-align:center;padding:0 20px}
+.hlp{flex:0 0 auto;width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;justify-content:center;font-size:21px;font-weight:800;background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.45);backdrop-filter:blur(6px)}
 .bgh{background:var(--br);color:#fff;border:0}
 .qk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.qk button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:22px;min-height:0}.qk span{font-size:12.5px;font-weight:600}
 .fr .pr small{display:block;font-size:11.5px;color:var(--mut);font-weight:500;white-space:nowrap}
@@ -362,7 +363,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='24.12 · 10';
+const CL=!!(window.claude&&window.claude.use);const VER='24.12 · 12';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -558,7 +559,7 @@ function renderHead(){const hd=$('hd'),t=trip();let top='',T='',sub='',st=[],cov
   if(S.tab==='plan'&&S.pv==='list'){const up=S.trips.filter(x=>x.start&&x.end>=today()).sort((a,b)=>a.start.localeCompare(b.start)),idea=S.trips.filter(x=>!x.start),nx=up[0];
     T='Planlarım';sub='Gideceğin yerler, gün gün.';ban=true;const dd=nx?Math.max(0,Math.round((pd(nx.start)-pd(today()))/864e5)):null;
     st=[[up.length,'yaklaşan'],[idea.length,'fikir'],[dd===null?'—':dd,nx?'gün kaldı':'sıradaki'],[new Set(S.trips.filter(x=>upcoming(x)).flatMap(x=>stopsOf(x).map(y=>cc(y.c))).filter(Boolean)).size,'ülke planda']];
-    top=`<span style="flex:1;font-weight:700;opacity:.9">Gezi Rehberim</span>`}
+    top=`<span style="flex:1;font-weight:700;opacity:.9">Gezi Rehberim</span><button class="hlp" data-a="tvOpen" aria-label="Nasıl kullanılır? Tanıtım videosu" title="Nasıl kullanılır?">?</button>`}
   else if(S.tab==='gez'){const n=S.mems.length,ctr=visited().size,cities=new Set(S.mems.map(m=>(m.city||'').trim().toLocaleLowerCase('tr')).filter(Boolean)).size,r=S.mems.filter(m=>m.r),avg=r.length?r.reduce((a,m)=>a+m.r,0)/r.length:0,ph=S.mems.reduce((a,m)=>a+(m.ph||[]).length,0);
     const withPh=S.mems.filter(m=>m.ph?.length).sort((a,b)=>(b.dt||'').localeCompare(a.dt||''));cov=withPh[0]?.ph[0]||'';
     T='Gezdiklerim';sub='Gittiğin her yer, fotoğrafları ve notlarınla.';st=[[n,'yer'],[ctr,'ülke'],[cities,'şehir'],[avg?money(avg,1):'–','ort. puan']];
@@ -596,7 +597,7 @@ function vPlans(){const up=S.trips.filter(t=>t.start&&t.end>=today()).sort((a,b)
   const sec=(h,L)=>L.length?`<div class="sh"><h2>${h}</h2><span class="sm">${L.length}</span></div><div class="tg">${L.map(tripCard).join('')}</div>`:'';
   const act=activeTrip();
   return (act?`<button class="g tdy" data-a="openToday" data-i="${esc(act.id)}">☀ Gezidesin: ${flag(cc(act.name))} ${esc(act.name.split(',')[0])} · <b>Bugün ekranı ›</b></button>`:'')+(S.prefs.tv?'':`<div class="card tvc"><button class="tvp" data-a="tvOpen"><span class="tvi">▶</span><span class="tvt"><b>Uygulamayı 1 dakikada tanı</b><span class="sm">Kısa tanıtım videosu</span></span></button><button class="x" data-a="tvHide" aria-label="Kapat">×</button></div>`)+`<button class="o" data-a="tripNew" style="width:100%;margin-bottom:16px">${ic('plus')} Yeni plan oluştur</button>`+
-  (S.trips.length?sec('Yaklaşan geziler',up)+sec('Fikirler (tarihsiz)',idea)+sec('Geçmiş geziler',past)+`<p class="sm">${CL?'':'Kendi kapak fotoğrafı olmayan planlarda şehir fotoğrafları Wikipedia / Wikimedia Commons’tan gelir. '}Sürüm ${VER}</p><button class="g" data-a="tvOpen" style="margin:4px 0 8px">▶ Nasıl kullanılır?</button>`:'<div class="card"><p class="sm" style="margin:0">Henüz planın yok. İstediğin kadar plan ekleyebilirsin; tarihi belli değilse boş bırak, fikir olarak saklansın.</p></div>'+'<button class="g" data-a="tvOpen" style="margin:12px 0 8px">▶ Nasıl kullanılır?</button>')}
+  (S.trips.length?sec('Yaklaşan geziler',up)+sec('Fikirler (tarihsiz)',idea)+sec('Geçmiş geziler',past)+`<p class="sm">${CL?'':'Kendi kapak fotoğrafı olmayan planlarda şehir fotoğrafları Wikipedia / Wikimedia Commons’tan gelir. '}Sürüm ${VER}</p>`:'<div class="card"><p class="sm" style="margin:0">Henüz planın yok. İstediğin kadar plan ekleyebilirsin; tarihi belli değilse boş bırak, fikir olarak saklansın.</p></div>')}
 function vStops(t){const st=t.stops||[];const tot=tripLen(t),SO=stopsOf(t),col=tCol(t);
   const legs=SO.map((x,i)=>`<div class="lg"><span class="sm" style="flex:1;min-width:0">${i===0?'🏠 '+esc(fromOf(t).split(',')[0]):flag(cc(SO[i-1].c))+' '+esc(SO[i-1].c.split(',')[0])} → <b>${flag(cc(x.c))} ${esc(x.c.split(',')[0])}</b></span><span class="vsel">${Object.entries(VEH).map(([k,[e,l]])=>`<button data-a="stV" data-i="${i}" data-v="${k}" class="${vehOf(t,i)===k?'on':''}" aria-label="${l}" style="${vehOf(t,i)===k?`background:${col};border-color:${col}`:''}">${e}</button>`).join('')}</span></div>`).join('');
   const jour=`<div class="jr"><form class="row" data-f="frSet" style="flex-wrap:nowrap"><label class="f" style="margin:0;flex:1"><span>Nereden yola çıkıyorsun?</span><input name="c" list="stDL" value="${esc(fromOf(t))}" placeholder="İstanbul, Türkiye"></label><button style="align-self:flex-end">Kaydet</button></form>
