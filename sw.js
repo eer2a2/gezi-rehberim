@@ -1,5 +1,5 @@
 // Gezi Rehberim - çevrimdışı çalışma için önbellek
-const CACHE = 'gezi-rehberim-v17';
+const CACHE = 'gezi-rehberim-v18';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './banner.jpg'];
 
 self.addEventListener('install', e => {
@@ -14,6 +14,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Tanıtım videosu önbelleğe alınmaz (uygulama hafif kalsın)
+  if (url.pathname.endsWith('.mp4')) return;
   // Sayfa: önce internetten dene (güncellemeler gelsin), olmazsa önbellekten aç
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; })
