@@ -138,6 +138,10 @@ details[open]>summary.chd{margin-bottom:12px;padding-bottom:12px;border-bottom:1
 header.cmp{min-height:0}header.cmp .ht{padding-top:22px}
 header #tripSel{flex:0 1 auto;width:auto;max-width:min(360px,70vw);min-height:40px;padding:0 34px 0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background-color:rgba(0,0,0,.35);color:#fff;font-weight:600;backdrop-filter:blur(6px)}header #tripSel option{color:#000}
 @media (min-width:1000px){.lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:16px;align-items:start}.lay>div{min-width:0}.kpis{grid-template-columns:1fr 1fr}.kpis:has(>.card:nth-child(3)){grid-template-columns:1fr 1fr 2fr}.kpis>.card:nth-child(3){grid-column:auto;display:flex;flex-direction:column;justify-content:center}.seg{max-width:760px}header.cmp .hw{padding-bottom:16px}}
+.fmore{border:1px solid var(--line);border-radius:14px;padding:6px 12px;margin:4px 0 12px}.fmore>summary.chd{min-height:52px}.fmore[open]>summary.chd{margin-bottom:12px}
+.addb{margin-top:8px;min-height:38px;font-size:14px;padding:0 14px;display:inline-flex;gap:6px;align-items:center}
+.mmb{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+button.g.on{background:var(--br);color:#fff}
 .bgh{background:var(--br);color:#fff;border:0}
 .qk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.qk button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:22px;min-height:0}.qk span{font-size:12.5px;font-weight:600}
 .fr .pr small{display:block;font-size:11.5px;color:var(--mut);font-weight:500;white-space:nowrap}
@@ -283,13 +287,16 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <label class="f"><span>Nereye? (şehir, ülke) <b id="fFlag" class="fe"></b></span><input id="fName" required placeholder="Örn. Roma, İtalya"></label>
   <label class="f"><span>Gidiş</span><input id="fStart" type="hidden"><div class="dsel" data-for="fStart"></div></label>
   <label class="f"><span>Dönüş</span><input id="fEnd" type="hidden"><div class="dsel" data-for="fEnd"></div></label>
-  <div class="row"><label class="f"><span>Para birimi</span><input id="fCur" placeholder="EUR" maxlength="4"></label><label class="f"><span>1 birim kaç TL? <small class="sm">boş bırakırsan internetten gelir</small></span><input id="fRate" type="number" step="0.01" inputmode="decimal"></label></div>
   <p class="sm" style="margin:-4px 0 10px">Tarih belli değilse boş bırak; plan “fikir” olarak saklanır.</p>
+  <label class="f"><span>Toplam bütçe (TL)</span><input id="fBud" type="number" inputmode="decimal" placeholder="İsteğe bağlı"></label>
+  <details class="fmore"><summary class="chd"><span class="chi">⚙️</span><span class="cht"><b>Diğer ayarlar</b><span class="sm">Nereden, uçuş, para birimi, renk, kapak</span></span></summary>
   <div class="row"><label class="f"><span>Nereden?</span><input id="fFrom" list="stDL" placeholder="İstanbul, Türkiye"></label><label class="f" style="flex:0 0 130px"><span>Nasıl?</span><select id="fVeh"><option value="u">✈️ Uçak</option><option value="t">🚆 Tren</option><option value="a">🚗 Araba</option></select></label></div>
+  <div class="f"><span>Gidiş uçuşu</span><input id="fDep" type="hidden"><div class="row" style="gap:8px"><input id="fDepD" type="hidden"><div class="dsel" data-for="fDepD" style="flex:1 1 100%"></div><input id="fDepT" type="time" aria-label="Gidiş saati" style="flex:0 0 130px"></div></div>
+  <div class="f"><span>Dönüş uçuşu</span><input id="fRet" type="hidden"><div class="row" style="gap:8px"><input id="fRetD" type="hidden"><div class="dsel" data-for="fRetD" style="flex:1 1 100%"></div><input id="fRetT" type="time" aria-label="Dönüş saati" style="flex:0 0 130px"></div></div>
+  <div class="row"><label class="f"><span>Para birimi</span><input id="fCur" placeholder="Otomatik" maxlength="4"></label><label class="f"><span>1 birim kaç TL?</span><input id="fRate" type="number" step="0.01" inputmode="decimal" placeholder="Otomatik"></label></div>
   <div class="f"><span>Plan rengi</span><div class="row" id="fCols" style="gap:8px"></div></div>
-  <label class="f"><span>Toplam bütçe (TL)</span><input id="fBud" type="number" inputmode="decimal"></label>
-  <div class="row"><label class="f"><span>Gidiş uçuşu (tarih, saat)</span><input id="fDep" type="datetime-local"></label><label class="f"><span>Dönüş uçuşu</span><input id="fRet" type="datetime-local"></label></div>
   <div class="f up-only"><span class="sm" style="font-weight:600">Kapak fotoğrafı</span><div class="thumbs" id="fCov"></div></div>
+  </details>
   <button type="submit" style="width:100%;margin-top:8px">Kaydet</button>
   </div>
 </form></dialog>
@@ -327,7 +334,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='24.12 · 4';
+const CL=!!(window.claude&&window.claude.use);const VER='24.12 · 5';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -582,11 +589,11 @@ function vPlan(t){const days=dayList(t);t.notes=t.notes||{};t.dayph=t.dayph||{};
   if(S.ps==='bugun')return top+vBugun(t);
   if(S.ps==='para'){setTimeout(()=>vParaKick(t),0);return top+vPara(t)}
   if(S.ps==='bilgi')return top+`<div class="lay"><div class="mc">${vStops(t)}${vStay(t)}${airCard(t,false)}</div><div class="sc">${wxSummary(t)}${ciCard(cc(stopsOf(t)[0].c))}${vBilgi(t)}</div></div>`;
-  return top+alerts(t)+offNote(t)+`<div class="row" style="margin-bottom:12px">${offLine(t)}<button class="g" data-a="share">${ic('share')} Paylaş</button>${CL?'':'<button class="g" data-a="sharePdf">PDF / Yazdır</button>'}<button class="g" data-a="journal">${ic('gez')} Anı defteri</button><button class="g" data-a="cal">${ic('plan')} Hatırlatmaları takvime ekle</button><button class="g" data-a="igGo">📷 Instagram'a hazırla</button></div><div class="sh"><h2>Gün gün plan</h2>${t.sample?'<span class="badge">örnek</span>':''}</div><div class="dgrid">`+days.map((k,i)=>{const L=(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99')),NUM=CL?{}:dayNums(t,k);
+  return top+alerts(t)+offNote(t)+`<div class="row" style="margin-bottom:${S.mm?8:12}px">${offLine(t)}<button class="g" data-a="share">${ic('share')} Paylaş</button><button class="g" data-a="journal">${ic('gez')} Anı defteri</button><button class="g${S.mm?' on':''}" data-a="mm" aria-expanded="${!!S.mm}">⋯ ${S.mm?'Kapat':'Daha fazla'}</button></div>${S.mm?`<div class="mmb">${CL?'':'<button class="g" data-a="sharePdf">🖨 PDF / Yazdır</button>'}<button class="g" data-a="cal">${ic('plan')} Hatırlatmaları takvime ekle</button><button class="g" data-a="igGo">📷 Instagram'a hazırla</button></div>`:''}<div class="sh"><h2>Gün gün plan</h2>${t.sample?'<span class="badge">örnek</span>':''}</div><div class="dgrid">`+days.map((k,i)=>{const L=(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99')),NUM=CL?{}:dayNums(t,k);
     const city=dayCity(t,i),multi=(t.stops||[]).length>1;
     return `<div class="card"${k===today()?' style="border-color:var(--ac);border-width:2px"':''}><h3>${i+1}. gün${t.start?` <span class="sm" style="font-weight:500">· ${esc(dayLbl(k))}</span>`:''}${multi?` <span class="cty">${flag(cc(city))} ${esc(city.split(',')[0])}</span>`:''}${wxChip(t,k,i)}</h3>`+
     (L.length?L.map(x=>`<div class="it${x.d?' done':''}"><input type="checkbox" data-a="pTog" data-k="${k}" data-i="${esc(x.id)}"${x.d?' checked':''} aria-label="Yapıldı"><span class="tm">${esc(x.tm||'')}</span><span class="tx" data-a="pEdit" data-k="${k}" data-i="${esc(x.id)}" style="cursor:pointer">${NUM[x.id]?`<span class="mn">${NUM[x.id]}</span>`:''}${esc(x.t)}</span><button class="x" data-a="pDel" data-k="${k}" data-i="${esc(x.id)}" aria-label="Sil">×</button></div>`).join(''):'<div class="empty">Henüz plan yok.</div>')+
-    `<form class="row" data-f="pAdd" data-k="${k}" style="margin-top:8px"><input name="tm" type="time" style="flex:0 0 112px" aria-label="Saat"><input name="t" placeholder="Ne yapacaksın?" required aria-label="Plan"><button>Ekle</button></form>
+    (S.po===k?`<form class="row" data-f="pAdd" data-k="${k}" style="margin-top:8px"><input name="tm" type="time" style="flex:0 0 112px" aria-label="Saat"><input name="t" placeholder="Ne yapacaksın?" required aria-label="Plan"><button>Ekle</button></form>`:`<button class="g addb" data-a="pOpen" data-k="${k}">${ic('plus')} Ekle</button>`)+`
     ${dayMap(t,k,i)}${dayRoute(t,k,i)}${daySug(t,k,i)}
     <details class="dn"${t.notes[k]||(t.dayph[k]||[]).length?' open':''}><summary>Günün notu ve fotoğrafları</summary><textarea data-dn="${k}" rows="3" placeholder="Bugün neler oldu? Aklında kalanlar…" aria-label="Günün notu">${esc(t.notes[k]||'')}</textarea>
     ${assets?`<div class="thumbs">${(t.dayph[k]||[]).map((id,j)=>`<img src="${IMG(id)}" alt="" data-a="dPhV" data-k="${k}" data-v="${j}">`).join('')}<button type="button" class="add" data-a="dPh" data-k="${k}" aria-label="Fotoğraf ekle">${ic('plus')}</button></div>`:''}</details></div>`}).join('')+'</div>'+(t.start?'':`<div class="row"><button class="g" data-a="dayAdd">${ic('plus')} Gün ekle</button>${days.length>1?'<button class="g" data-a="dayRm">Son günü çıkar</button>':''}</div><p class="sm">Tarih belli olunca düzenle (kalem) ile tarihleri gir; planların aynı sırayla günlere yerleşir.</p>`)}
@@ -990,11 +997,13 @@ function geceHTML(d,map,day){const G=arr(d.gece),SM=arr(d.gecesemt),T=(Array.isA
   const kinds=[...new Map(G.map(x=>{const g=gKind(x);return[g[0],g]})).values()];const gf=kinds.some(g=>g[0]===S.gf)?S.gf:'';
   const row=x=>{const g=gKind(x),ad=str(x.ad),fy=str(x.fiyat),tl=/\d/.test(fy)?tlOf(fy,FCC):'',meta=[str(x.semt),str(x.saat)].filter(Boolean).join(' · ');
     return `<div class="fr"><span class="fx">${g[1]}</span><div class="tx"><b>${esc(ad)} <span class="badge">${esc(g[2])}</span></b>${meta?`<span class="to">🕘 ${esc(meta)}</span>`:''}${str(x.aciklama)?`<span class="ds">${esc(str(x.aciklama))}</span>`:''}${fy?`<span class="ds">💶 ${esc(fy)}${tl?' ('+tl+')':''}</span>`:''}<span class="acts">${map(ad)}</span></div>${day?day(ad,str(x.semt)):''}</div>`};
-  return `<div class="card"><h3 style="font-size:18px">🌙 Gece</h3>
+  return `<details class="card" data-fo="g"${foOpen('g')?' open':''}><summary class="chd">${CH('🌙','Gece hayatı',G.length+' mekân')}</summary>
   ${SM.length?`<div class="gsm">${SM.map(x=>`<div><b>📍 ${esc(str(x.ad))}</b>${str(x.neden)?` <span class="sm">· ${esc(str(x.neden))}</span>`:''}</div>`).join('')}</div>`:''}
   ${kinds.length>1?`<div class="chips" style="margin:8px 0 4px">${[['','','Hepsi'],...kinds].map(g=>`<button data-a="gfF" data-c="${g[0]}" class="${g[0]===gf?'on':''}">${g[1]?g[1]+' ':''}${g[2]}</button>`).join('')}</div>`:''}
   ${G.filter(x=>!gf||gKind(x)[0]===gf).map(row).join('')}
-  ${T.length?`<details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer;min-height:32px">🌃 Gece için bilmen gerekenler (${T.length})</summary><ul style="margin:6px 0 0;padding-left:20px">${T.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ul></details>`:''}</div>`}
+  ${T.length?`<details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer;min-height:32px">🌃 Gece için bilmen gerekenler (${T.length})</summary><ul style="margin:6px 0 0;padding-left:20px">${T.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ul></details>`:''}</details>`}
+const foOpen=k=>{const o=S.prefs.fo||{};return k in o?!!o[k]:k==='y'};
+document.addEventListener('toggle',e=>{const d=e.target;if(!d?.dataset?.fo)return;S.prefs.fo=Object.assign({},S.prefs.fo||{},{[d.dataset.fo]:d.open?1:0});savePrefs()},true);
 function foodHTML(d,add,map,day){add=add||(()=>'');map=map||(()=>'');
   const Y=arr(d.yemek),I=arr(d.icecek),R=arr(d.restoran),T=(Array.isArray(d.yemeipucu)?d.yemeipucu:[]).map(str).filter(Boolean);
   const row=(x,kind)=>{const ad=str(x.ad),ne=str(x.nerede),ds=str(x.aciklama),fy=str(x.fiyat);
@@ -1003,11 +1012,11 @@ function foodHTML(d,add,map,day){add=add||(()=>'');map=map||(()=>'');
     return `<div class="fr"><span class="fx" data-wq="${esc(ad)}" data-wk="${kind}">${fem(ad,str(x.tur),ds)}</span><div class="tx"><b>${esc(ad)}</b>${ne?`<span class="to">→ ${esc(ne)}</span>`:''}${ds?`<span class="ds">${esc(ds)}</span>`:''}<span class="ds2">${tag}<a class="lnk" href="${gq}" target="_blank" rel="noopener">görsele bak</a></span></div><span class="pr">${esc(fy)}${fy&&tlOf(fy,FCC)?`<small>${tlOf(fy,FCC)}</small>`:''}</span>${day?day(ad,ne):''}</div>`};
   const rrow=x=>{const ad=str(x.ad),ne=str(x.neyenir),pk=str(x.kisi)||str(x.fiyat),tl=/\d/.test(pk)?tlOf(pk,FCC):'',meta=[str(x.semt),pk?pk+(tl?' ('+tl+')':''):''].filter(Boolean).join(' · ');
     return `<div class="fr"><span class="fx">📍</span><div class="tx"><b>${esc(ad)} ${TIER[tierOf(x,FCC)]}</b>${ne?`<span class="to">→ ${esc(ne)}</span>`:''}${meta?`<span class="ds">${esc(meta)}</span>`:''}<span class="acts">${map(ad)}${add(ad,'Yemek',ne?'Ne yenir: '+ne:'')}</span></div>${day?day(ad,ne):''}</div>`};
-  return `${Y.length?`<div class="card"><h3 style="font-size:18px">Mutlaka ye</h3>${Y.map(x=>row(x,'y')).join('')}</div>`:''}
-  ${I.length?`<div class="card"><h3 style="font-size:18px">Ne içilir</h3>${I.map(x=>row(x,'i')).join('')}</div>`:''}
-  ${R.length?(()=>{const RT=R.map(x=>[x,tierOf(x,FCC)]).sort((a,b)=>(a[1]||9)-(b[1]||9));const has=[1,2,3].filter(n=>RT.some(z=>z[1]===n));const rf=has.includes(S.rf)?S.rf:0;return `<div class="card"><h3 style="font-size:18px">Nerede yenir</h3>${has.length>1?`<div class="chips" style="margin-bottom:4px">${[[0,'Hepsi'],...has.map(n=>[n,['','Uygun','Orta','Pahalı'][n]])].map(([n,l])=>`<button data-a="rfF" data-c="${n}" class="${n===rf?'on':''}">${l}</button>`).join('')}</div>`:''}${RT.filter(z=>!rf||z[1]===rf).map(z=>rrow(z[0])).join('')}</div>`})():''}
+  return `${Y.length?`<details class="card" data-fo="y"${foOpen('y')?' open':''}><summary class="chd">${CH('🍝','Mutlaka ye',Y.length+' lezzet')}</summary>${Y.map(x=>row(x,'y')).join('')}</details>`:''}
+  ${I.length?`<details class="card" data-fo="i"${foOpen('i')?' open':''}><summary class="chd">${CH('🍷','Ne içilir',I.length+' içecek')}</summary>${I.map(x=>row(x,'i')).join('')}</details>`:''}
+  ${R.length?(()=>{const RT=R.map(x=>[x,tierOf(x,FCC)]).sort((a,b)=>(a[1]||9)-(b[1]||9));const has=[1,2,3].filter(n=>RT.some(z=>z[1]===n));const rf=has.includes(S.rf)?S.rf:0;return `<details class="card" data-fo="r"${foOpen('r')?' open':''}><summary class="chd">${CH('📍','Nerede yenir',R.length+' restoran')}</summary>${has.length>1?`<div class="chips" style="margin-bottom:4px">${[[0,'Hepsi'],...has.map(n=>[n,['','Uygun','Orta','Pahalı'][n]])].map(([n,l])=>`<button data-a="rfF" data-c="${n}" class="${n===rf?'on':''}">${l}</button>`).join('')}</div>`:''}${RT.filter(z=>!rf||z[1]===rf).map(z=>rrow(z[0])).join('')}</details>`})():''}
   ${geceHTML(d,map,day)}
-  ${T.length?`<details class="card"><summary style="font-weight:700;cursor:pointer;min-height:32px">💡 Bilmen gerekenler (${T.length})</summary><ul style="margin:8px 0 0;padding-left:20px">${T.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ul></details>`:''}`}
+  ${T.length?`<details class="card" data-fo="t"${foOpen('t')?' open':''}><summary class="chd">${CH('💡','Bilmen gerekenler',T.length+' ipucu')}</summary><ul style="margin:8px 0 0;padding-left:20px">${T.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ul></details>`:''}`}
 function parseFood(v){v=String(v||'');const a=v.indexOf('{'),z=v.lastIndexOf('}');
   if(a>=0&&z>a){try{const d=JSON.parse(v.slice(a,z+1));if(arr(d.restoran).length||arr(d.yemek).length)return d}catch(_){}}
   const d={ozet:'',yemek:[],icecek:[],restoran:[],yemeipucu:[],gece:[],gecesemt:[],geceipucu:[]};
@@ -2287,10 +2296,12 @@ const AYL=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos'
 function dselDraw(id){const box=document.querySelector(`.dsel[data-for="${id}"]`);if(!box)return;const v=$(id).value,y0=new Date().getFullYear();
   const [y,m,d]=v?v.split('-').map(Number):[0,0,0];const nd=y&&m?new Date(y,m,0).getDate():31;
   box.innerHTML=`<select class="dd" aria-label="Gün"><option value="">Gün</option>${Array.from({length:nd},(_,i)=>`<option${d===i+1?' selected':''}>${i+1}</option>`).join('')}</select><select aria-label="Ay"><option value="">Ay</option>${AYL.map((a,i)=>`<option value="${i+1}"${m===i+1?' selected':''}>${a}</option>`).join('')}</select><select class="yy" aria-label="Yıl"><option value="">Yıl</option>${[y0,y0+1,y0+2,y0+3].concat(y&&y<y0?[y]:[]).sort().map(x=>`<option${y===x?' selected':''}>${x}</option>`).join('')}</select>`}
+function dtSplit(id,v){const [d,tm]=String(v||'').split('T');$(id).value=v||'';$(id+'D').value=d||'';$(id+'T').value=(tm||'').slice(0,5);dselDraw(id+'D')}
+function dtJoin(id){const d=$(id+'D').value,tm=$(id+'T').value;return d?d+'T'+(tm||'00:00'):''}
 function dselRead(id){const box=document.querySelector(`.dsel[data-for="${id}"]`);const [sd,sm,sy]=[...box.querySelectorAll('select')].map(x=>+x.value||0);
   if(sd&&sm&&sy){const nd=new Date(sy,sm,0).getDate();$(id).value=`${sy}-${String(sm).padStart(2,'0')}-${String(Math.min(sd,nd)).padStart(2,'0')}`}else $(id).value=''}
 document.addEventListener('change',e=>{const box=e.target.closest?.('.dsel');if(!box)return;const id=box.dataset.for,sels=[...box.querySelectorAll('select')];
-  if(id==='fStart'||id==='fEnd'){const [sd,sm,sy]=sels.map(x=>+x.value||0);if(sm&&!sy){sels[2].value=String(new Date().getFullYear()+(sm<new Date().getMonth()+1?1:0))}if(sm&&!sd)sels[0].value='1'}
+  if(id==='fStart'||id==='fEnd'||id==='fDepD'||id==='fRetD'){const [sd,sm,sy]=sels.map(x=>+x.value||0);if(sm&&!sy){sels[2].value=String(new Date().getFullYear()+(sm<new Date().getMonth()+1?1:0))}if(sm&&!sd)sels[0].value='1'}
   dselRead(id);dselDraw(id);
   if(id==='fStart'&&$('fStart').value&&(!$('fEnd').value||$('fEnd').value<$('fStart').value)){const d=pd($('fStart').value);d.setDate(d.getDate()+3);$('fEnd').value=ymd(d);dselDraw('fEnd')}});
 
@@ -3244,7 +3255,7 @@ let editing=null,tripCover='',fColSel='';
 function fColDraw(){$('fCols').innerHTML=TCOL.map(c=>`<button type="button" class="sw${c===fColSel?' on':''}" data-fc="${c}" style="background:${c}" aria-label="Renk"></button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fc]');if(b){fColSel=b.dataset.fc;fColDraw()}});
 function tripOpen(t){editing=t||null;tripCover=t?.cover||'';$('tdT').textContent=t?'Planı düzenle':'Yeni plan';
-  $('fName').value=t?.name||'';$('fStart').value=t?.start||'';$('fEnd').value=t?.end||'';dselDraw('fStart');dselDraw('fEnd');$('fCur').value=t?.cur||'';$('fRate').value=t?.rate||'';$('fBud').value=t?.budget||'';$('fDep').value=t?.dep||'';$('fRet').value=t?.ret||'';$('fFrom').value=t?fromOf(t):defFrom();$('fVeh').value=t?vehOf(t,0):'u';fColSel=t?tCol(t):TCOL[(S.trips.filter(x=>!x.sample).length)%TCOL.length];fColDraw();covDraw();upFlags();
+  $('fName').value=t?.name||'';$('fStart').value=t?.start||'';$('fEnd').value=t?.end||'';dselDraw('fStart');dselDraw('fEnd');$('fCur').value=t?.cur||'';$('fRate').value=t?.rate||'';$('fBud').value=t?.budget||'';dtSplit('fDep',t?.dep||'');dtSplit('fRet',t?.ret||'');$('fFrom').value=t?fromOf(t):defFrom();$('fVeh').value=t?vehOf(t,0):'u';fColSel=t?tCol(t):TCOL[(S.trips.filter(x=>!x.sample).length)%TCOL.length];fColDraw();covDraw();upFlags();
   const d=$('tripDlg');try{d.showModal()}catch(e){d.setAttribute('open','')}}
 function covDraw(){$('fCov').innerHTML=(tripCover?`<img src="${IMG(tripCover)}" alt="">`:'')+`<button type="button" class="add" data-a="covAdd" aria-label="Kapak fotoğrafı seç">${ic(tripCover?'cam':'plus')}</button>`}
 
@@ -3279,6 +3290,8 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'sub':S.sub=b.dataset.c;render();return;
   case'slow':S.slow=!S.slow;render();return;
   case'say':say(i,b.dataset.v);return;
+  case'pOpen':S.po=k;render();setTimeout(()=>{const f=document.querySelector(`[data-f=pAdd][data-k="${k}"] input[name=t]`);if(f){f.focus();f.scrollIntoView({block:'center'})}},40);return;
+  case'mm':S.mm=!S.mm;render();return;
   case'igGo':S.tab='gez';S.gs='ig';saveLocal();render();scrollTo(0,0);return;
   case'openToday':S.cur=i;S.tab='plan';S.pv=i;S.ps='bugun';saveLocal();render();scrollTo(0,0);return;
   case'cvPick':coverPick(b.dataset.c);return;
@@ -3419,8 +3432,8 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
   if(f.id==='editForm'){const d=Object.fromEntries(new FormData(f));edSave?.(d);$('editDlg').close();saveTrip(trip());render();toast('Güncellendi');return}
   if(f.id==='tripForm'){let s=$('fStart').value,en=$('fEnd').value;if(s&&!en)en=s;if(en&&!s)s=en;if(en<s)[s,en]=[en,s];let t=editing;
     const _nm=tcase($('fName').value.trim()),_cc=cc(_nm);{const cu=$('fCur').value.trim().toUpperCase();if(!okCur(cu))$('fCur').value=_cc&&ciOf(_cc)?ciOf(_cc).cu:'EUR'}
-    const v={name:_nm,start:s,end:en,cur:($('fCur').value.trim()||'EUR').toUpperCase(),rate:+String($('fRate').value).replace(',','.')||0,budget:+$('fBud').value||0,cover:tripCover,dep:$('fDep').value,ret:$('fRet').value};
-    const isNew=!t;if(t)Object.assign(t,v);else{t=Object.assign(mkTrip(v.name,s,en,v.cur,v.rate,v.budget),{cover:tripCover});S.trips.filter(x=>x.sample).forEach(x=>saveTrip(x));S.trips.push(t)}
+    const v={name:_nm,start:s,end:en,cur:($('fCur').value.trim()||'EUR').toUpperCase(),rate:+String($('fRate').value).replace(',','.')||0,budget:+$('fBud').value||0,cover:tripCover,dep:dtJoin('fDep'),ret:dtJoin('fRet')};
+    const isNew=!t;if(t)Object.assign(t,v);else{t=Object.assign(mkTrip(v.name,s,en,v.cur,v.rate,v.budget),{cover:tripCover,dep:v.dep,ret:v.ret});S.trips.filter(x=>x.sample).forEach(x=>saveTrip(x));S.trips.push(t)}
     {const fr=tcase($('fFrom').value.trim());if(fr){t.from=fr;S.prefs.from=fr;savePrefs()}const vv=$('fVeh').value;if((t.stops||[]).length)t.stops[0].v=vv;else t.v0=vv;t.col=fColSel||t.col}
     if(isNew)setTimeout(()=>flyCelebrate(t),250);
     if(!t.rate&&!CL&&t.cur&&t.cur!=='TRY'){const tt=t;rateFetch(t.cur).then(({r,d})=>{tt.rate=r;tt.rateAt=d;saveTrip(tt);render()}).catch(()=>{})}
