@@ -293,6 +293,29 @@ nav button svg.i{width:24px;height:24px}
 nav button.on{color:var(--br)}
 :root[data-theme=dark] nav button.on{color:#6fd1c5}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav button.on{color:#6fd1c5}}
+.lensD{width:min(560px,96vw)}
+.lensB{display:flex;gap:12px;align-items:center;width:100%;margin:0 0 12px;padding:14px 16px;border-radius:18px;border:0;background:linear-gradient(135deg,#1f3b57,#3b6b8f);color:#fff;text-align:left;font:inherit;cursor:pointer}
+.lensB .li{flex:0 0 auto;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:24px}
+.lensB b{display:block;font-size:16px}.lensB span{font-size:13px;opacity:.85}
+.lensGo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.lensD .lensGo button{display:flex;flex-direction:column;align-items:center;width:100%;height:auto;min-height:96px;padding:14px 8px;font-size:15px;gap:6px;justify-content:center}
+.lensGo button .e{font-size:30px;line-height:1}
+.lensPh{width:100%;max-height:46vh;object-fit:contain;border-radius:16px;background:#0001;display:block;margin:0 auto 12px}
+.lensWait{display:flex;align-items:center;gap:10px;justify-content:center;padding:10px 0 4px;font-weight:700}
+.lensWait i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc,#2b6cb0);animation:lsp .8s linear infinite}
+@keyframes lsp{to{transform:rotate(360deg)}}
+.lensC{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;margin-bottom:8px}
+.lensC.h{background:#dff3e4;color:#1d6b35}.lensC.m{background:#fff1d6;color:#8a5a00}.lensC.l{background:#fde2e2;color:#9b2222}
+.lensT{font-size:22px;font-weight:800;line-height:1.2;margin:0 0 2px}
+.lensEn{font-size:14px;opacity:.75;margin-bottom:10px}
+.lensM{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:0 0 12px}.lensM dt{opacity:.65}.lensM dd{margin:0;font-weight:600}
+.lensS{margin:14px 0 6px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
+.lensD ul{margin:0;padding-left:20px}.lensD li{margin:4px 0}
+.lensP{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin:6px 0}
+.lensP div{flex:1}.lensP b{display:block}.lensP span{font-size:13px;opacity:.7}
+.lensNote{font-size:13px;opacity:.75;margin-top:10px}
+.lensF label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}.lensF input[type=text],.lensF input[type=url],.lensF input[type=password]{width:100%}
+.lensK{display:flex;gap:10px;align-items:center;font-size:14px;margin:12px 0}.lensD .lensK input{width:22px;height:22px;min-height:0;flex:0 0 auto;margin:0;padding:0;accent-color:#2f5d80}
 dialog{border:0;border-radius:22px;padding:0;width:min(520px,94vw);max-height:90vh;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 6px 18px;position:sticky;top:0;background:var(--bg);z-index:2}
@@ -346,7 +369,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <dialog id="editDlg"><form id="editForm"><div class="dh"><h2 id="edT">Düzenle</h2><button type="button" class="x" data-close="editDlg" aria-label="Kapat">×</button></div><div class="db" id="edB"></div></form></dialog>
 <dialog id="viewDlg"><div id="viewBody"></div></dialog>
 <dialog id="lb"><div class="dh"><span id="lbN"></span><div class="row" style="flex:0 0 auto"><button class="g" id="lbDel" style="display:none">Fotoğrafı sil</button><button class="x" data-close="lb" style="color:#fff" aria-label="Kapat">×</button></div></div><div class="gal" id="lbG"></div></dialog>
-<input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="file" accept="image/*" multiple hidden><input type="file" id="lensCam" accept="image/*" capture="environment" hidden><input type="file" id="lensGal" accept="image/*" hidden><dialog id="lensDlg" class="lensD"><div id="lensBody"></div></dialog>
 <input type="file" id="bakFile" accept="application/json,.json" hidden>
 <div class="toast" id="toast"></div>
 
@@ -363,7 +386,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='24.12 · 13';
+const CL=!!(window.claude&&window.claude.use);const VER='28.12 · 1';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -1088,8 +1111,9 @@ function sugCity(city){const c0=String(city||'').split(',')[0].trim(),k=norm(c0)
       L.sort((a,b)=>b.sz-a.sz);const out=L.slice(0,30);SG[k]={at:Date.now(),L:out};sgsave();return out})}).finally(()=>{delete sginf[k]})}
 let sugN=12;
 function vYer(t){if(!S.ys||(CL&&S.ys==='oneri')||(!CL&&S.ys==='rehber'))S.ys=CL?'rehber':'oneri';
+  const lensBtn=`<button class="lensB" data-a="lensOpen"><span class="li">📷</span><span style="flex:1"><b>Lens · Bu eser ne?</b><span>Tabloya, heykele ya da binaya kamerayı tut</span></span><span style="font-size:26px;opacity:.8">›</span></button>`;
   const tabs=[...(CL?[]:[['oneri',ic('spark')+' Öneriler']]),['liste','Listem · '+t.places.length],...(CL?[['rehber',ic('spark')+' Şehir rehberi']]:[])];
-  return `<div class="seg">${tabs.map(([k,l])=>`<button data-a="ys" data-c="${k}" class="${S.ys===k?'on':''}">${l}</button>`).join('')}</div>`+(S.ys==='oneri'?vOneri(t):S.ys==='liste'?vListe(t):vRehber(t))}
+  return lensBtn+`<div class="seg">${tabs.map(([k,l])=>`<button data-a="ys" data-c="${k}" class="${S.ys===k?'on':''}">${l}</button>`).join('')}</div>`+(S.ys==='oneri'?vOneri(t):S.ys==='liste'?vListe(t):vRehber(t))}
 
 /* --- güne ekle --- */
 function placeToDay(t,p,k){dayList(t).forEach(z=>{if(t.days[z])t.days[z]=t.days[z].filter(y=>y.pid!==p.id)});
@@ -4369,6 +4393,70 @@ async function bakLoad(j){if(!j||!Array.isArray(j.trips))throw 0;const ph=j.phot
   if(j.prefs){S.prefs=Object.assign({fav:[],custom:[],vis:[],want:[],cities:{},food:{}},j.prefs,{rr:1});savePrefs()}
   if(d.trips.length){S.trips=S.trips.filter(x=>!x.sample);S.cur=d.trips[0].id}saveLocal();
   toast(`Yedek yüklendi: ${d.trips.length} gezi, ${d.mems.length} kayıt`+(miss?`, ${miss} fotoğraf aktarılamadı`:''));render()}
+
+/* --- Lens: fotoğraftan eser tanıma (Cloudflare Worker → Claude) --- */
+const LK='gezi-rehberim-lens';
+const LS={st:'start',file:null,url:'',res:null,err:'',city:'',ask:false};
+function lensCfg(){try{return Object.assign({url:'',pw:'',geo:false},JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){return{url:'',pw:'',geo:false}}}
+function lensCfgSave(c){try{localStorage.setItem(LK,JSON.stringify(c))}catch(e){}}
+function lensCityGuess(){const t=trip();if(!t)return'';const L=dayList(t),ix=L.indexOf(today());return((ix>=0?dayCity(t,ix):stopsOf(t)[0].c)||'').split(',')[0].trim()}
+function lensShow(){const d=$('lensDlg');if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}lensDraw()}
+function lensOpen(){const c=lensCfg();if(!LS.city)LS.city=lensCityGuess();if(LS.st!=='wait'){LS.st=(c.url&&c.pw)?'start':'setup';LS.res=null;LS.err=''}lensShow()}
+function lensHead(t){return`<div class="dh"><h2>${t}</h2><button type="button" class="x" data-close="lensDlg" aria-label="Kapat">×</button></div>`}
+const LCONF={high:['h','✓ Eminim'],medium:['m','Büyük ihtimalle'],low:['l','⚠ Emin değilim']};
+function lensDraw(){const c=lensCfg(),B=$('lensBody');let h='';
+  if(LS.st==='setup'){h=lensHead('Lens kurulumu')+`<div class="db lensF"><p class="sm" style="margin-top:0">Bir kez girmen yeter, bu cihazda saklanır. Bilgileri Cloudflare Worker'ını kurunca alırsın.</p>
+    <label for="lensU">Worker adresi</label><input type="url" id="lensU" placeholder="https://…workers.dev" value="${esc(c.url)}" autocomplete="off" inputmode="url">
+    <label for="lensPw">Lens şifresi</label><input type="password" id="lensPw" value="${esc(c.pw)}" autocomplete="current-password">
+    <div class="row" style="margin-top:14px"><span style="flex:1"></span><button type="button" data-a="lensSet">Kaydet</button></div></div>`}
+  else if(LS.st==='start'){h=lensHead('📷 Lens')+`<div class="db"><p class="sm" style="margin:0">Bir tablo, heykel, bina ya da anıtın fotoğrafını çek; ne olduğunu, hikâyesini ve nelere dikkat edeceğini anlatayım.</p>
+    <div class="lensGo"><button type="button" data-a="lensCam"><span class="e">📸</span>Fotoğraf çek</button><button type="button" class="g" data-a="lensGal"><span class="e">🖼️</span>Galeriden seç</button></div>
+    <div class="lensF"><label for="lensCity">Neredesin? (ipucu, boş da bırakabilirsin)</label><input type="text" id="lensCity" value="${esc(LS.city)}" placeholder="örn. Viyana, Belvedere"></div>
+    <label class="lensK"><input type="checkbox" id="lensGeo"${c.geo?' checked':''}> 📍 Konumumu da ipucu olarak kullan</label>
+    <p class="lensNote">Fotoğraftaki insanlara bakmaz, yalnızca esere odaklanır. Fotoğraf saklanmaz. <button type="button" class="g" data-a="lensCfg" style="height:auto;min-height:0;padding:2px 8px;font-size:12px">Ayarlar</button></p></div>`}
+  else if(LS.st==='wait'){h=lensHead('📷 Lens')+`<div class="db"><img class="lensPh" src="${LS.url}" alt=""><div class="lensWait"><i></i>Esere bakıyorum…</div><p class="sm" style="text-align:center">Genelde 5-15 saniye sürer.</p></div>`}
+  else if(LS.st==='err'){h=lensHead('📷 Lens')+`<div class="db">${LS.url?`<img class="lensPh" src="${LS.url}" alt="">`:''}<p style="font-weight:700">${esc(LS.err)}</p>
+    <div class="row"><button type="button" class="g" data-a="lensAgain">Yeni fotoğraf</button><span style="flex:1"></span>${LS.file?`<button type="button" data-a="lensRetry">Tekrar dene</button>`:''}${LS.ask?`<button type="button" data-a="lensCfg">Ayarları aç</button>`:''}</div></div>`}
+  else if(LS.st==='res'){const r=LS.res||{},found=r.found!==false&&r.kind!=='yok',cf=LCONF[r.confidence]||LCONF.low;
+    const title=found?(r.title_tr||r.title_en||'Adı bilinmiyor'):(r.kind==='yok'?'Burada bir eser göremedim':'Tanıyamadım');
+    const meta=[['Sanatçı / mimar',r.artist],['Tarih',r.date],['Nerede',r.location],['Tarz',r.style],['Dönem',r.period]].filter(x=>x[1]);
+    const det=(r.details||[]).filter(Boolean),ph=(r.phrases||[]).filter(x=>x&&x.en);
+    h=lensHead('📷 Lens')+`<div class="db"><img class="lensPh" src="${LS.url}" alt="">
+      ${found?`<div class="lensC ${cf[0]}">${cf[1]}</div>`:''}
+      <div class="lensT">${esc(title)}</div>${r.title_en&&r.title_en!==r.title_tr?`<div class="lensEn">🇬🇧 ${esc(r.title_en)}</div>`:'<div style="height:8px"></div>'}
+      ${meta.length?`<dl class="lensM">${meta.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
+      ${r.story?`<div class="lensS">${found?'Hikâyesi':'Ne görüyorum'}</div><p style="margin:0">${esc(r.story)}</p>`:''}
+      ${det.length?`<div class="lensS">👀 Dikkat et</div><ul>${det.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+      ${ph.length?`<div class="lensS">Müzede işine yarar</div>${ph.map((x,j)=>`<div class="lensP"><div><b>${esc(x.en)}</b><span>${esc(x.tr||'')}</span></div>${canSay()?`<button type="button" class="g" data-a="say" data-i="lens${j}" data-v="${esc(x.en)}" aria-label="Dinle">${ic('spk')}</button>`:''}</div>`).join('')}`:''}
+      ${r.note?`<p class="lensNote">${esc(r.note)}</p>`:''}
+      <div class="row" style="margin-top:16px"><button type="button" class="g" data-a="lensAgain">Yeni fotoğraf</button><span style="flex:1"></span>${r.kind!=='yok'?`<button type="button" data-a="lensSave">${ic('plus')}Deftere kaydet</button>`:''}</div></div>`}
+  B.innerHTML=h;renderSpk()}
+function lensBlob(f,max){return new Promise(async res=>{try{const bm=await createImageBitmap(f),r=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+  c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.82)}catch(e){res(f)}})}
+const b64of=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=rej;fr.readAsDataURL(b)});
+function lensGeo(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude}),()=>res(null),{timeout:6000,maximumAge:300000})})}
+function lensPick(id){const ci=$('lensCity'),g=$('lensGeo');if(ci)LS.city=ci.value.trim();if(g){const c=lensCfg();c.geo=g.checked;lensCfgSave(c)}
+  const inp=$(id);inp.value='';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)lensRun(f)};inp.click()}
+async function lensRun(f){const c=lensCfg();if(LS.url)URL.revokeObjectURL(LS.url);LS.file=f;LS.url=URL.createObjectURL(f);LS.st='wait';LS.res=null;LS.ask=false;lensShow();
+  const fail=(m,ask)=>{LS.st='err';LS.err=m;LS.ask=!!ask;lensDraw()};
+  if(!navigator.onLine)return fail('İnternet yok. Lens çalışmak için internete ihtiyaç duyuyor; bağlanınca "Tekrar dene"ye dokun.');
+  try{const [b,geo]=await Promise.all([lensBlob(f,1200),c.geo?lensGeo():null]);const body={image:await b64of(b),mime:'image/jpeg',city:LS.city||''};if(geo){body.lat=geo.lat;body.lon=geo.lon}
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
+    const r=await fetch(c.url,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-Lens-Password':c.pw},body:JSON.stringify(body)});clearTimeout(tm);
+    let j={};try{j=await r.json()}catch(e){}
+    if(r.ok&&j.ok&&j.result){LS.res=j.result;LS.st='res';lensDraw();return}
+    const E={password:['Şifre yanlış. Ayarlardan şifreyi kontrol et.',1],origin:['Worker bu adrese izin vermiyor (ALLOWED_ORIGINS ayarı).',1],setup:['Worker\'da anahtar ya da şifre tanımlanmamış.',1],limit:[`Bugünkü Lens sınırı doldu (${j.limit||''} fotoğraf). Yarın yine kullanabilirsin.`],apikey:['Anthropic API anahtarı geçersiz görünüyor.',1],credit:['Anthropic hesabında kredi bitmiş görünüyor.'],busy:['Şu an çok yoğun, biraz sonra tekrar dene.'],parse:['Cevap okunamadı, tekrar dener misin?'],image:['Fotoğraf gönderilemedi, başka bir fotoğraf dene.']}[j.error];
+    fail(E?E[0]:`Bir sorun oldu (${r.status}). Tekrar dener misin?`,E&&E[1])}
+  catch(e){fail(e&&e.name==='AbortError'?'Cevap çok uzun sürdü. Tekrar dener misin?':'Worker\'a bağlanamadım. Adresi ve internetini kontrol et.',true)}}
+async function lensSave(){const r=LS.res||{};if(!LS.file)return;if(!assets){toast('Fotoğraf kaydı bu görünümde kullanılamıyor');return}
+  let id;try{id=(await assets.upload(await shrink(LS.file))).id}catch(e){toast('Fotoğraf kaydedilemedi');return}
+  const found=r.found!==false;const n=(found&&(r.title_tr||r.title_en))||(r.style?r.style+' · eser':'Lens kaydı');
+  const lines=[];const meta=[r.artist,r.date,r.location].filter(Boolean).join(' · ');if(meta)lines.push(meta);
+  if(r.title_en&&r.title_en!==n)lines.push('İngilizcesi: '+r.title_en);if(r.story)lines.push('',r.story);
+  const det=(r.details||[]).filter(Boolean);if(det.length)lines.push('','Dikkat et:',...det.map(x=>'• '+x));
+  if(found&&r.confidence==='low')lines.push('','(Lens emin değildi)');
+  $('lensDlg').close();memOpen(null,{n,type:['bina','anıt'].includes(r.kind)?'Tarihi yer':'Müze',city:LS.city||'',dt:today(),note:lines.join('\n').trim(),ph:[id],lens:1});E.added.push(id);
+  toast('Yıldız ve yorumunu ekleyip kaydet')}
 /* memory editor */
 let E=null;
 function memOpen(m,prefill){E={m:m?clone(m):Object.assign({id:uid(),n:'',type:'Şehir',city:'',dt:today(),r:0,note:'',ph:[]},prefill||{}),isNew:!m,added:[],removed:[]};
@@ -4434,6 +4522,14 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'say':say(i,b.dataset.v);return;
   case'pOpen':S.po=k;render();setTimeout(()=>{const f=document.querySelector(`[data-f=pAdd][data-k="${k}"] input[name=t]`);if(f){f.focus();f.scrollIntoView({block:'center'})}},40);return;
   case'mm':S.mm=!S.mm;render();return;
+  case'lensOpen':lensOpen();return;
+  case'lensCam':lensPick('lensCam');return;
+  case'lensGal':lensPick('lensGal');return;
+  case'lensAgain':LS.st='start';LS.res=null;LS.file=null;lensDraw();return;
+  case'lensRetry':if(LS.file)lensRun(LS.file);return;
+  case'lensCfg':LS.st='setup';lensDraw();return;
+  case'lensSet':{const u=($('lensU').value||'').trim(),p=$('lensPw').value||'';if(!/^https:\/\/[^\s]+$/.test(u)){toast('Worker adresi https:// ile başlamalı');return}if(!p){toast('Şifreyi yaz');return}const c=lensCfg();c.url=u;c.pw=p;lensCfgSave(c);LS.st='start';lensDraw();toast('Lens hazır');return}
+  case'lensSave':lensSave();return;
   case'tvOpen':{const v=$('tvV');if(!v.getAttribute('src'))v.setAttribute('src','tanitim.mp4');const d=$('tvDlg');try{d.showModal()}catch(_){d.setAttribute('open','')}v.currentTime=0;v.play().catch(()=>{});if(!S.prefs.tv){S.prefs.tv=1;savePrefs();saveLocal();render()}return}
   case'tvHide':S.prefs.tv=1;savePrefs();saveLocal();render();return;
   case'igGo':S.tab='gez';S.gs='ig';saveLocal();render();scrollTo(0,0);return;
