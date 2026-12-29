@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Gezi Rehberim · Rehber sesi</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1d2b33;--mut:#5d6b73;--line:#e3ded2;--acc:#0f4c43;--acc2:#e0efe9;--warn:#fff4dc}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:16px 14px 60px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:22px;margin:4px 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
+.sm{font-size:14px;color:var(--mut)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--acc);color:#fff;cursor:pointer}
+button.g{background:var(--acc2);color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+input{font:inherit;width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff}
+.voices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.v{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;text-align:left;color:var(--ink);min-height:0;display:block;font-weight:400}
+.v b{display:block}.v.on{border-color:var(--acc);background:var(--acc2)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sec{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec .tx{flex:1;min-width:0}.sec .tx b{display:block}
+.st{font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.st.ok{background:#dff3e4;color:#1d6b35}.st.wait{background:#eee;color:#666}.st.err{background:#fde2e2;color:#9b2222}
+.ib{min-height:36px;padding:0 10px;font-size:15px}
+.note{background:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+#msg{font-weight:700;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>🎬 Rehber sesi</h1>
+<p class="sm" style="margin:0">Gezi Rehberim tanıtım videosunun seslendirmesini Google'ın sesiyle hazırlar. Hazır bölümler bu cihazda saklanır.</p>
+
+<div class="card" id="keyCard">
+  <b>Gemini anahtarı</b>
+  <p class="sm" id="keyInfo" style="margin:4px 0 8px"></p>
+  <div id="keyBox" hidden><input id="key" type="password" placeholder="AIza…" autocomplete="off"><div class="row" style="margin-top:8px"><button id="keySave">Kaydet</button></div></div>
+</div>
+
+<div class="card">
+  <b>1. Sesi seç</b>
+  <p class="sm" style="margin:4px 0 0">Bir sese dokun, örnek cümleyi dinle. Her örnek günlük ücretsiz haktan 1 istek yer; en fazla 2 ses dene. Son dokunduğun seçili kalır.</p>
+  <div class="voices" id="voices"></div>
+</div>
+
+<div class="card">
+  <b>2. Hazırla</b>
+  <p class="sm" style="margin:4px 0 8px">9 bölüm 3 parça halinde hazırlanır, yani sadece 3 istek. Birkaç dakika sürebilir, sayfayı kapatma.</p>
+  <div class="row"><button id="go">Hazırla</button><span class="sm" id="prog"></span></div>
+  <div id="msg"></div>
+  <div id="secs" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <b>3. Dosyayı indir</b>
+  <p class="sm" style="margin:4px 0 8px">Bütün bölümler hazır olunca tek bir ses dosyası iner. O dosyayı Claude'a gönder.</p>
+  <button id="dl" disabled>Dosyayı indir</button>
+  <div class="note">💡 Google'ın günlük ücretsiz ses sınırı dolarsa hazır bölümler kaybolmaz. Ertesi gün aynı cihazda aynı sesle <b>Devam et</b>'e basarsın.</div>
+</div>
+</main>
+
+<script>
+/* Ares English — ortak doğal ses isteği (v100). index.html ve speaking.html kullanır.
+   Her modelin günlük hakkı ayrı: biri dolunca sıradakine geçilir. Dolan model, Google'ın yenileme saatine
+   (Pasifik gece yarısı, Türkiye'de sabah 10–11) kadar yeniden denenmez.
+   ARES_SES.al({key,text,voice,style,models,ms,wait}) → PCM16 24 kHz Uint8Array; olmazsa hata: day | busy | badkey | net | slow | fail */
+(function(){
+const API='https://generativelanguage.googleapis.com/v1beta/models/', KEY='ares_ses_kota_v1';
+const MODELS=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
+const isNew=m=>/^gemini-3\.8/.test(m), shape={};
+const load=()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return {}; } };
+const off=(m,t)=>{ const o=load(); o[m]=t; try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} };
+function reset(){  // bir sonraki Pasifik gece yarısı
+  try{ const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date()), g=t=>+p.find(x=>x.type===t).value;
+    return Date.now()+(86400-(g('hour')*3600+g('minute')*60+g('second')))*1000+60000; }catch(e){ return Date.now()+6*3600000; }
+}
+// Yeni modeller başlıklı WAV, eskiler çıplak PCM döndürür: hepsini 24 kHz PCM16 yap
+function pcm(u,mime){
+  let rate=+((/rate=(\d+)/.exec(mime||'')||[])[1]||24000), d=u; const dv=new DataView(u.buffer,u.byteOffset,u.length), tag=a=>String.fromCharCode(u[a],u[a+1],u[a+2],u[a+3]);
+  if(u.length>44&&tag(0)==='RIFF'){ let a=12; while(a+8<=u.length){ const id=tag(a), n=dv.getUint32(a+4,true); if(id==='fmt ') rate=dv.getUint32(a+12,true); if(id==='data'){ d=u.slice(a+8,Math.min(u.length,a+8+(n>0&&n<0xFFFFFF00?n:u.length))); break; } a+=8+n+(n&1); } }
+  if(d.length%2) d=d.slice(0,d.length-1);
+  if(rate===24000||!rate) return d;
+  const s=new DataView(d.buffer,d.byteOffset,d.length), n=d.length>>1, m=Math.floor(n*24000/rate), o=new Uint8Array(m*2), w=new DataView(o.buffer);
+  for(let i=0;i<m;i++){ const x=i*rate/24000, k=Math.floor(x), f=x-k, p=s.getInt16(k*2,true), q=k+1<n?s.getInt16((k+1)*2,true):p; w.setInt16(i*2,Math.round(p+(q-p)*f),true); }
+  return o;
+}
+function body(m,text,style,voice,kind){
+  const cfg=v=>({responseModalities:['AUDIO'],speechConfig:{voiceConfig:v}});
+  if(!isNew(m)) return {contents:[{parts:[{text:(style?style+': ':'')+text}]}],generationConfig:cfg({prebuiltVoiceConfig:{voiceName:voice}})};
+  const part=style?{text,speech_metadata:{style}}:{text};
+  return {contents:[{role:'user',parts:[part]}],generationConfig:cfg(kind?{prebuiltVoiceConfig:{voiceName:voice}}:{voice})};
+}
+async function one(m,o,kind,end){
+  const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),Math.max(1500,end-Date.now()));
+  try{
+    const r=await fetch(API+m+':generateContent',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':o.key},body:JSON.stringify(body(m,o.text,o.style,o.voice,kind))});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok){ const p=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(x=>x.inlineData||x.inline_data).find(x=>x&&x.data); if(!p) return {e:'empty'};
+      const s=atob(p.data), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return {u:pcm(u,p.mimeType||p.mime_type)}; }
+    const t=JSON.stringify(j); return {e:r.status,day:/PerDay/i.test(t)||(r.status===429&&/limit: 0\b/.test(t)),wait:+((/retryDelay"?\s*:\s*"?([\d.]+)s/.exec(t)||/retry in ([\d.]+)s/i.exec(t)||[])[1]||0),bad:/API[ _]key/i.test(t)};
+  }catch(e){ return {e:e.name==='AbortError'?'slow':'net'}; }finally{ clearTimeout(tm); }
+}
+async function al(o){
+  const end=Date.now()+(o.ms||20000), list=o.models||MODELS, q=load(); let why='fail', tried=0;
+  for(const m of list){
+    if((q[m]||0)>Date.now()){ why=why==='fail'?'day':why; continue; }
+    for(let n=0;n<4;n++){
+      if(Date.now()>end) throw Error('slow'); tried++;
+      const k=shape[m]||0, r=await one(m,o,k,end);
+      if(r.u&&r.u.length>200){ if(isNew(m)) shape[m]=k; return r.u; }
+      if(r.e===400&&isNew(m)&&!r.bad&&!(m in shape)){ shape[m]=1; continue; }     // ses alanının eski yazımı
+      if(r.bad&&r.e!==429||r.e===401) throw Error('badkey');
+      if(r.e==='net'||r.e==='slow') throw Error(r.e);
+      if(r.e===429){
+        if(!r.day&&o.wait&&n<3){ const s=Math.min(65,r.wait||25); o.onWait&&o.onWait(Math.ceil(s)); await new Promise(z=>setTimeout(z,s*1000+500)); continue; }
+        if(r.day) off(m,reset()); else off(m,Date.now()+Math.min(120,(r.wait||45))*1000);
+        why=r.day?'day':'busy'; break;
+      }
+      if(r.e===404||r.e===403){ off(m,Date.now()+24*3600000); break; }  // kapanmış ya da bu hesaba kapalı model
+      if(r.e===400){ delete shape[m]; break; }
+      if((r.e==='empty'||r.e>=500)&&n<1) continue;
+      break;
+    }
+  }
+  throw Error(why);
+}
+// Şu an en az bir modelin hakkı var mı?
+const hak=(list)=>{ const q=load(); return (list||MODELS).some(m=>!((q[m]||0)>Date.now())); };
+window.ARES_SES={al,hak,MODELS};
+})();
+
+</script>
+<script>
+const SECTIONS=[
+['Açılış',"Gezi Rehberim'e hoş geldin. Gezini planlamak, gezerken yolunu bulmak ve anılarını saklamak artık tek bir uygulamada."],
+['Yeni plan',"Başlamak için yeni bir plan oluştur. Şehri yaz, takvimden gidiş ve dönüş tarihlerini seç. Hava durumu ve şehir rehberi kendiliğinden gelir."],
+['Bugün ve Program',"Bugün sekmesi, o günün planını, havasını ve rotasını tek ekranda gösterir. Program'da her güne Ekle düğmesiyle gezmek istediğin yerleri eklersin."],
+['Şehir',"Şehir sekmesi, mutfaktan gece hayatına kadar her şeyi renkli başlıklar altında toplar. Neyi nerede yiyeceğini, hikâyesi olan mekânları ve outletleri tek dokunuşla açarsın."],
+['Bilgi',"Bilgi'de konaklama semtlerini karşılaştırır, otelini kaydedersin. Kaldığın yerin yakınındaki market, eczane ve ATM'ler yürüme süreleriyle listelenir."],
+['Keşfet ve Lens',"Keşfet'te şehrin en bilinen yerlerini fotoğraflarıyla görürsün. Lens ile bir tabloya, heykele ya da binaya kameranı tut; adını, hikâyesini ve nelere dikkat etmen gerektiğini anlatsın. Beğendiğini tek dokunuşla gezi defterine kaydet."],
+['Gezdiklerim',"Gezdiklerim, senin gezi defterin. Gittiğin yerleri fotoğraf, puan ve notlarla saklar; ülke ülke, haritada gösterir."],
+['Cümleler ve Bütçe',"Cümleler'de yolculukta işine yarayacak İngilizce ifadeleri dinleyip tekrar edersin. Bütçe'de harcamalarını farklı para birimlerinde tutar, kur çeviriciyle anında hesaplarsın."],
+['Kapanış',"Planın telefonunda kayıtlı, internetsiz de çalışır. Hadi, yola çık!"]];
+const VOICES=[['Leda','Genç ve sıcak'],['Zephyr','Parlak ve enerjik'],['Aoede','Ferah ve doğal'],['Laomedeia','Neşeli ve canlı']];
+const SAMPLE="Gezi Rehberim ile gezini tek yerde planla. Hadi, yola çık!";
+const STYLE="Aşağıdaki Türkçe metni yirmili yaşlarının sonunda, güler yüzlü, dinamik ve profesyonel bir kadın sunucu olarak oku. Modern bir seyahat uygulamasının tanıtım videosu üslubunda: genç, enerjik, sıcak, net ve kendinden emin bir ton. Sesin hafif ve canlı olsun; ağır, tok ya da belgesel anlatıcısı gibi okuma. İstanbul Türkçesiyle, doğal vurguyla ve normalden biraz daha hızlı, akıcı bir tempoyla oku; heceleme, abartma, laubali olma. Metne hiçbir şey ekleme.";
+const MODELS=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'];
+// 9 bölüm 3 istekte: günlük hak yetsin, ton bölümler arasında değişmesin
+const GROUPS=[[0,3],[3,6],[6,9]];
+const REQ=GROUPS.map(([a,b])=>({a,b,t:SECTIONS.slice(a,b).map(x=>x[1]).join(' <long pause> '),n:SECTIONS.slice(a,b).map(x=>x[0]).join(', ')}));
+const PK='gezi-ses-pref',CN='gezi-rehber-ses-v1';
+const $=id=>document.getElementById(id);
+let pref={};try{pref=JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){}
+if(!pref.voice)pref.voice='Leda';
+const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify(pref))}catch(e){}};
+function getKey(){try{return (localStorage.getItem('gezi_gemini_key')||localStorage.getItem('ing_defter_api_key')||'').trim()}catch(e){return''}}
+function drawKey(){const k=getKey();$('keyInfo').textContent=k?'ARES English\'te kayıtlı anahtarın bulundu, onu kullanıyorum. Anahtar bu cihazdan dışarı çıkmaz, sadece Google\'a gider.':'Bu cihazda kayıtlı anahtar bulunamadı. ARES English\'te Canlı Sohbet için kullandığın Gemini anahtarını gir. Sadece bu cihazda saklanır.';$('keyBox').hidden=!!k}
+$('keySave').onclick=()=>{const v=$('key').value.trim();if(!/^AIza[\w-]{20,}$/.test(v)){alert('Anahtar "AIza" ile başlamalı.');return}try{localStorage.setItem('gezi_gemini_key',v)}catch(e){}drawKey()};
+drawKey();
+
+let AC=null;function actx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C({sampleRate:24000})}if(AC.state==='suspended')AC.resume();return AC}
+let cur=null;function stop(){if(cur){try{cur.stop()}catch(e){}cur=null}}
+function play(u8){stop();const c=actx(),n=u8.length>>1,dv=new DataView(u8.buffer,u8.byteOffset,n*2),f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=dv.getInt16(i*2,true)/32768;const b=c.createBuffer(1,n,24000);b.getChannelData(0).set(f);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();cur=s}
+const ck=(v,t)=>'https://gezi-ses.invalid/'+v+'/'+encodeURIComponent(t);
+async function cget(v,t){try{const c=await caches.open(CN),r=await c.match(ck(v,t));return r?new Uint8Array(await r.arrayBuffer()):null}catch(e){return null}}
+async function cput(v,t,u){try{const c=await caches.open(CN);await c.put(ck(v,t),new Response(u))}catch(e){}}
+async function cdel(v,t){try{const c=await caches.open(CN);await c.delete(ck(v,t))}catch(e){}}
+class Limit extends Error{}
+async function tts(v,text){const k=getKey();if(!k)throw new Error('Önce anahtarı gir.');
+  try{return await window.ARES_SES.al({key:k,text,voice:v,style:STYLE,models:MODELS,ms:300000,wait:true,onWait:s=>{$('msg').textContent='Google dakikada birkaç istek kabul ediyor, '+s+' saniye bekliyorum…'}})}
+  catch(e){if(e.message==='day')throw new Limit();throw new Error({busy:'Google şu an yoğun, biraz sonra tekrar dene.',badkey:'API anahtarı kabul edilmedi.',net:'Bağlantı hatası.',slow:'Cevap çok gecikti, tekrar dene.'}[e.message]||'Ses oluşturulamadı.')}}
+async function say(v,text){let u=await cget(v,text);if(!u){u=await tts(v,text);await cput(v,text,u)}return u}
+
+function drawVoices(){$('voices').innerHTML=VOICES.map(([n,d])=>`<button class="v${pref.voice===n?' on':''}" data-v="${n}"><b>${n}</b><span class="sm">${d}</span></button>`).join('')}
+$('voices').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b)return;if(pref.voice!==b.dataset.v&&done().some(Boolean)&&!confirm('Hazır bölümler başka bir sesle. Sesi değiştirirsen bölümler yeniden hazırlanır. Devam edilsin mi?'))return;
+  pref.voice=b.dataset.v;savePref();drawVoices();await drawSecs();actx();$('msg').textContent='Örnek hazırlanıyor…';
+  try{play(await say(pref.voice,SAMPLE));$('msg').textContent=''}catch(err){$('msg').textContent=err instanceof Limit?'Bugünkü ücretsiz ses hakkı doldu. Yarın tekrar dene.':err.message}};
+
+let have=[];const done=()=>have;
+async function drawSecs(){have=await Promise.all(REQ.map(r=>cget(pref.voice,r.t).then(Boolean)));
+  $('secs').innerHTML=REQ.map((r,i)=>`<div class="sec"><div class="tx"><b>Parça ${i+1}: ${r.n}</b><span class="sm">${SECTIONS.slice(r.a,r.b).map(x=>x[1]).join(' ')}</span></div><span class="st ${have[i]?'ok':'wait'}" id="st${i}">${have[i]?'hazır':'bekliyor'}</span>${have[i]?`<button class="g ib" data-p="${i}" aria-label="Dinle">▶</button><button class="g ib" data-r="${i}" aria-label="Yeniden hazırla">↻</button>`:''}</div>`).join('');
+  const n=have.filter(Boolean).length;$('prog').textContent=n+'/'+REQ.length+' parça hazır';$('go').textContent=n===0?'Hazırla':n<REQ.length?`Devam et (${n}/${REQ.length})`:'Hepsi hazır';$('go').disabled=n===REQ.length;$('dl').disabled=n<REQ.length}
+$('secs').onclick=async e=>{const p=e.target.closest('[data-p]'),r=e.target.closest('[data-r]');actx();
+  if(p){const u=await cget(pref.voice,REQ[+p.dataset.p].t);if(u)play(u)}
+  if(r){const i=+r.dataset.r;$('msg').textContent=(i+1)+'. parça yeniden hazırlanıyor…';await cdel(pref.voice,REQ[i].t);try{const u=await say(pref.voice,REQ[i].t);$('msg').textContent='';await drawSecs();play(u)}catch(err){$('msg').textContent=err instanceof Limit?'Bugünkü ücretsiz ses hakkı doldu. Yarın devam edebilirsin.':err.message;await drawSecs()}}};
+let busy=false;
+$('go').onclick=async()=>{if(busy)return;busy=true;$('go').disabled=true;actx();$('msg').textContent='';
+  for(let i=0;i<REQ.length;i++){if(have[i])continue;const st=$('st'+i);st.className='st wait';st.textContent='hazırlanıyor…';
+    let ok=false;for(let a=0;a<2&&!ok;a++){try{await say(pref.voice,REQ[i].t);ok=true}catch(err){if(err instanceof Limit){$('msg').textContent='Bugünkü ücretsiz ses hakkı doldu. Hazır parçalar saklandı; sabah 11\'den sonra aynı cihazda Devam et\'e bas.';busy=false;await drawSecs();return}if(a===1){$('msg').textContent=(i+1)+'. parça: '+err.message;busy=false;await drawSecs();return}await new Promise(r=>setTimeout(r,1500))}}
+    await drawSecs()}
+  busy=false;$('msg').textContent='Hepsi hazır. Parçaları ▶ ile dinle, beğenmediğini ↻ ile yeniden hazırlat, sonra dosyayı indir.';await drawSecs()};
+$('dl').onclick=async()=>{const parts=[];for(const r of REQ){const u=await cget(pref.voice,r.t);if(!u){alert('Eksik bölüm var.');return}parts.push(u)}
+  const gap=new Uint8Array(24000*2*1.2),lead=new Uint8Array(24000*2*.3);const chunks=[lead];parts.forEach((u,i)=>{chunks.push(u);if(i<parts.length-1)chunks.push(gap)});
+  const len=chunks.reduce((a,c)=>a+c.length,0),h=new DataView(new ArrayBuffer(44)),w=(o,s)=>{for(let i=0;i<4;i++)h.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');h.setUint32(4,36+len,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,24000,true);h.setUint32(28,48000,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,len,true);
+  const blob=new Blob([h.buffer,...chunks],{type:'audio/wav'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Gezi-Rehber-Ses-'+pref.voice+'.wav';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+drawVoices();drawSecs();
+</script>
+</body>
+</html>
