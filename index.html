@@ -316,6 +316,22 @@ nav button.on{color:var(--br)}
 .lensNote{font-size:13px;opacity:.75;margin-top:10px}
 .lensF label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}.lensF input[type=text],.lensF input[type=url],.lensF input[type=password]{width:100%}
 .lensK{display:flex;gap:10px;align-items:center;font-size:14px;margin:12px 0}.lensD .lensK input{width:22px;height:22px;min-height:0;flex:0 0 auto;margin:0;padding:0;accent-color:#2f5d80}
+details[data-fo]{box-shadow:inset 6px 0 0 var(--sc);padding-left:18px}
+details[data-fo]>summary .chi{background:color-mix(in srgb,var(--sc) 16%,transparent)}
+details[data-fo]>summary .cht b{color:var(--sc)}
+details[data-fo][open]>summary{border-bottom-color:color-mix(in srgb,var(--sc) 35%,transparent)}
+details[data-fo="y"]{--sc:#c2410c}details[data-fo="i"]{--sc:#9f1239}details[data-fo="r"]{--sc:#15803d}details[data-fo="g"]{--sc:#6d28d9}
+details[data-fo="t"]{--sc:#a16207}details[data-fo="h"]{--sc:#7c4a2d}details[data-fo="s"]{--sc:#1d4ed8}
+.foX{display:flex;margin:12px auto 0;height:auto;min-height:36px;padding:6px 16px;border-radius:999px;font-size:13.5px;background:color-mix(in srgb,var(--sc) 12%,transparent);color:var(--sc);border:0}
+.nb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.nbh{font-weight:800;margin-bottom:8px}
+.nbseg{margin-bottom:8px}.nbseg button{font-size:13.5px;padding:0 8px}
+.nbi{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.nbi:last-of-type{border-bottom:0}
+.nbi .tx{flex:1;min-width:0}.nbi .lnk{flex:0 0 auto}
+.nbbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.nbb{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}.nbb.ok{background:#dff3e4;color:#1d6b35}.nbb.no{background:#fde2e2;color:#9b2222}
+.nbn b{display:inline}.nbn{font-size:13.5px;background:#fff4dc;color:#6b4a00;border-radius:12px;padding:9px 12px;margin:4px 0 6px}
+.nbw{display:flex;align-items:center;gap:8px}.nbsp{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:#2f5d80;animation:lsp .8s linear infinite;display:inline-block}
 dialog{border:0;border-radius:22px;padding:0;width:min(520px,94vw);max-height:90vh;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 6px 18px;position:sticky;top:0;background:var(--bg);z-index:2}
@@ -386,7 +402,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='28.12 · 1';
+const CL=!!(window.claude&&window.claude.use);const VER='29.12 · 1';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -1127,6 +1143,69 @@ function nqRun(){if(nqBusy||!NQ.length)return;nqBusy=true;const [tid,pid]=NQ.shi
   const done=()=>{setTimeout(()=>{nqBusy=false;nqRun()},1100)};if(!p){done();return}
   nomi(p.n+', '+cityOfPlace(t,p)).then(g=>{p.gq=1;if(g){p.la=g.la;p.lo=g.lo}saveTrip(t);if(g&&!document.querySelector('dialog[open]')&&(S.tab==='yer'&&S.ys==='liste'||S.tab==='plan'))render()}).finally(done)}
 
+
+/* --- otelin yakınında: market, eczane, ATM, fırın (OpenStreetMap / Overpass) --- */
+const NBK=[['market','🛒','Market'],['eczane','💊','Eczane'],['atm','🏧','ATM'],['firin','🥐','Fırın']];
+const NBQ={market:['nwr["shop"~"^(supermarket|convenience|grocery)$"]'],eczane:['nwr["amenity"="pharmacy"]'],atm:['nwr["amenity"="atm"]','nwr["amenity"="bank"]["atm"="yes"]'],firin:['nwr["shop"~"^(bakery|pastry)$"]']};
+const NBS={};const NBL='gezi-rehberim-nb';
+function nbStore(){try{return JSON.parse(localStorage.getItem(NBL)||'{}')}catch(e){return{}}}
+function nbKey(k,h){return k+'|'+(+h.la).toFixed(4)+','+(+h.lo).toFixed(4)}
+function nbGet(k,h){const o=nbStore()[nbKey(k,h)];return o&&Date.now()-o.t<14*864e5?o.r:null}
+function nbPut(k,h,r){const o=nbStore();o[nbKey(k,h)]={t:Date.now(),r};const ks=Object.keys(o).sort((a,b)=>o[b].t-o[a].t);ks.slice(40).forEach(x=>delete o[x]);try{localStorage.setItem(NBL,JSON.stringify(o))}catch(e){}}
+function nbDist(a,b,c,d){const R=6371000,r=x=>x*Math.PI/180,x=r(c-a),y=r(d-b),q=Math.sin(x/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+const OHD=['Mo','Tu','We','Th','Fr','Sa','Su'],OHT=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+function ohParse(src){src=String(src||'').trim();if(!src)return null;if(/^24\/7$/.test(src))return Array.from({length:7},()=>[[0,1440]]);
+  const W=Array(7).fill(undefined);let any=false;
+  for(let rule of src.split(/;|,(?=\s*(?:Mo|Tu|We|Th|Fr|Sa|Su)\b(?!\s*,?\s*PH\s*(?:off|closed)))/)){rule=rule.trim();if(!rule)continue;
+    if(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|week|sunrise|sunset|easter|SH)\b|\[/.test(rule))return null;
+    if(/^PH\b/.test(rule))continue;
+    const m=rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)+)?(.*)$/);if(!m)return null;
+    let days=[0,1,2,3,4,5,6];
+    if(m[1]){days=[];m[1].replace(/,\s*PH/,'').split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{const [a,b]=x.split('-').map(y=>OHD.indexOf(y.trim()));if(a<0)return;if(b==null||b<0)days.push(a);else for(let i=a;;i=(i+1)%7){days.push(i);if(i===b)break}})}
+    const tm=m[2].replace(/^PH\s*,?/,'').trim();let ranges;
+    if(/^(off|closed)$/i.test(tm))ranges=[];
+    else{ranges=[];for(const p of tm.split(',')){const r=p.trim().match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?$/);if(!r)return null;let a=+r[1]*60+ +r[2],b=+r[3]*60+ +r[4];if(b<=a)b+=1440;ranges.push([a,b])}if(!ranges.length)return null}
+    days.forEach(d=>W[d]=ranges);any=true}
+  return any?W.map(x=>x===undefined?[]:x):null}
+const ohT=m=>p2(Math.floor(m/60)%24)+':'+p2(m%60);
+function ohText(W){if(!W)return'';const f=d=>W[d]===undefined?'?':W[d].length?(W[d][0][0]===0&&W[d][0][1]>=1440?'24 saat':W[d].map(r=>ohT(r[0])+'–'+ohT(r[1])).join(', ')):'kapalı';const out=[];let i=0;
+  while(i<7){let j=i;while(j<6&&f(j+1)===f(i))j++;if(f(i)!=='?')out.push((i===j?OHT[i]:OHT[i]+'–'+OHT[j])+' '+f(i));i=j+1}return out.join(' · ')}
+function ohNow(W,now){if(!W)return null;const d=(now.getDay()+6)%7,m=now.getHours()*60+now.getMinutes(),pd_=(d+6)%7;
+  if(W[d]===undefined&&W[pd_]===undefined)return null;
+  if((W[d]||[]).some(r=>m>=r[0]&&m<r[1]))return true;if((W[pd_]||[]).some(r=>r[1]>1440&&m<r[1]-1440))return true;return W[d]===undefined?null:false}
+const NB_FEE=/euronet|cardpoint|your ?cash|travelex|cashzone|\bria\b|moneybox|cash ?point|euro ?change|change group/i;
+function nbItems(raw,h,k){return raw.map(e=>{const g=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(la==null)return null;
+    const brand=g.brand||g.operator||'',name=g.name||brand||({market:'Market',eczane:'Eczane',atm:'ATM',firin:'Fırın'}[k]);
+    return{n:name,b:brand&&!name.toLowerCase().includes(brand.toLowerCase())?brand:'',la,lo,d:Math.round(nbDist(+h.la,+h.lo,la,lo)),oh:g.opening_hours||'',fee:k==='atm'&&NB_FEE.test(name+' '+brand)}})
+  .filter(Boolean).filter((x,i,A)=>A.findIndex(y=>y.n===x.n&&Math.abs(y.d-x.d)<25)===i).sort((a,b)=>a.d-b.d).slice(0,8)}
+async function nbFetch(k,h){const q=r=>`[out:json][timeout:25];(${NBQ[k].map(x=>x+`(around:${r},${h.la},${h.lo});`).join('')});out center tags 80;`;
+  const ep=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+  for(const r of [800,1600]){let raw=null;
+    for(const u of ep){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);const res=await fetch(u,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q(r))});clearTimeout(tm);if(res.ok){raw=(await res.json()).elements||[];break}}catch(e){}}
+    if(raw===null)throw new Error('net');const it=nbItems(raw,h,k);if(it.length>=3||r===1600)return it}}
+function nbList(t,city,h,k){const st=NBS[city]||{};const R=nbGet(k,h);
+  if(!R){if(st.err===k)return`<p class="sm">${navigator.onLine?'Liste şu an alınamadı.':'İnternet yok; bağlanınca yüklenir.'} <button class="g" data-a="nbLoad" data-c="${esc(city)}" data-k="${k}" style="min-height:32px;height:auto;padding:4px 12px">Tekrar dene</button></p>`;
+    return`<p class="sm nbw"><i class="nbsp"></i> Yakındakiler aranıyor…</p>`}
+  if(!R.length)return`<p class="sm">1,5 km içinde bulunamadı.</p>`;
+  const now=new Date(),inTrip=t.start&&today()>=t.start&&today()<=(t.end||t.start);
+  const W=R.map(x=>ohParse(x.oh));const sun=W.filter(w=>w&&w[6]!==undefined),sunOff=sun.filter(w=>!w[6].length).length;
+  let note='';
+  if(k==='market'&&sun.length>=3&&sunOff/sun.length>=.6)note=`<div class="nbn">⚠️ Pazar günü buradaki marketlerin çoğu kapalı. Alışverişini cumartesiden yap; açık olanlar <b>Pazar açık</b> etiketiyle işaretli.</div>`;
+  if(k==='atm')note=`<div class="nbn">💡 Bankaya ait ATM'leri seç. Euronet gibi bağımsız ATM'ler yüksek ücret ve kötü kur uygular; "çevrimi kabul et" sorarsa <b>reddet</b>, yerel parayla çek.</div>`;
+  if(k==='eczane')note=`<div class="nbn">💡 Gece ve tatil günlerinde açık (nöbetçi) eczanenin adresi kapalı eczanelerin kapısında yazar.</div>`;
+  return note+R.map((x,i)=>{const w=W[i],o=inTrip?ohNow(w,now):null,dir=`https://www.google.com/maps/dir/?api=1&origin=${h.la},${h.lo}&destination=${x.la},${x.lo}&travelmode=walking`;
+    const tags=[o===true?'<span class="nbb ok">Şu an açık</span>':o===false?'<span class="nbb no">Şu an kapalı</span>':'',
+      k!=='atm'&&w&&w[6]!==undefined?(w[6].length?'<span class="nbb ok">Pazar açık</span>':'<span class="nbb no">Pazar kapalı</span>'):'',
+      x.fee?'<span class="nbb no">⚠ yüksek ücret olabilir</span>':''].join('');
+    return`<div class="nbi"><div class="tx"><b>${esc(x.n)}</b>${x.b?` <span class="sm">· ${esc(x.b)}</span>`:''}<div class="sm">🚶 ${Math.max(1,Math.ceil(x.d*1.3/80))} dk · ${x.d<1000?x.d+' m':(x.d/1000).toFixed(1).replace('.',',')+' km'}${w?' · '+esc(ohText(w)):x.oh?' · '+esc(x.oh):''}</div>${tags?`<div class="nbbs">${tags}</div>`:''}</div><a class="lnk" href="${dir}" target="_blank" rel="noopener" aria-label="Yol tarifi">${ic('map')}Yol</a></div>`}).join('')
+   +`<p class="sm" style="margin:8px 0 0;opacity:.75">Veriler © OpenStreetMap katkıcıları. Saatler eski olabilir, gitmeden kontrol et.</p>`}
+function nbHTML(t,city,h){const st=NBS[city]||(NBS[city]={k:'market'});
+  return`<div class="nb"><div class="nbh">📍 Kaldığın yerin yakınında</div><div class="seg nbseg">${NBK.map(([k,e,l])=>`<button type="button" data-a="nbK" data-c="${esc(city)}" data-k="${k}" class="${st.k===k?'on':''}">${e} ${l}</button>`).join('')}</div><div class="nbl" data-nbl="${esc(city)}">${nbList(t,city,h,st.k)}</div></div>`}
+async function nbLoad(city,k){const t=trip();if(!t)return;const h=stayOf(t,city);if(!h||h.la==null)return;const st=NBS[city]||(NBS[city]={k});st.k=k;
+  const draw=()=>{const el=document.querySelector(`[data-nbl="${CSS.escape(city)}"]`);if(el)el.innerHTML=nbList(trip(),city,h,st.k);document.querySelectorAll(`[data-a=nbK][data-c="${CSS.escape(city)}"]`).forEach(b=>b.classList.toggle('on',b.dataset.k===st.k))};
+  if(nbGet(k,h)){draw();return}if(st.busy===k)return;st.err='';st.busy=k;draw();
+  try{const r=await nbFetch(k,h);nbPut(k,h,r)}catch(e){st.err=k}st.busy='';if(st.k===k)draw()}
+addEventListener('toggle',e=>{const d=e.target;if(d?.dataset?.nbc&&d.open){const st=NBS[d.dataset.nbc]||{k:'market'};nbLoad(d.dataset.nbc,st.k)}},true);
 /* --- nerede kalınır --- */
 const AREA_SRC=`edinburgh/edinburg|Old Town|Kale, Royal Mile ve ara sokaklar kapının önünde; tarihi atmosfer, biraz kalabalık ve pahalı|İlk kez gidenlere;New Town|Old Town’a 10 dk yürüme; şık, sakin, Princes Street ve iyi restoranlar|Konfor ve sakinlik;Leith|Liman bölgesi; iyi restoranlar ve barlar, merkeze tramvayla 20 dk, daha uygun fiyat|Yemek-içmek ve bütçe;Haymarket / West End|Tren ve tramvay bağlantısı iyi, havalimanı tramvayı geçiyor, sakin|Ulaşım kolaylığı
 londra/london|Westminster / South Bank|Big Ben, London Eye, Thames kıyısı yürüme mesafesinde; pahalı ama merkezi|İlk kez gidenlere;Covent Garden / Soho|Tiyatrolar, restoranlar, gece hayatı; her yere yürünür|Gece hayatı ve tiyatro;Kensington|Müzeler, Hyde Park, zarif ve güvenli sokaklar|Aileler ve müze severler;Shoreditch / Bethnal Green|Sokak sanatı, pazarlar, barlar; daha genç ve hareketli|Genç ve sanat ruhlu;King’s Cross|Tren bağlantıları çok iyi, merkeze metroyla kısa|Ulaşım ve bütçe
@@ -1190,9 +1269,9 @@ function stayLinks(t,area,c0){c0=ENC[norm(c0)]||c0;const q=t.sq||{},ad=Math.max(
 function vStay(t){if(t.sample)return'';const cities=[...new Set(stopsOf(t).map(x=>x.c))];
   return cities.map(city=>{const c0=city.split(',')[0].trim(),A=areasOf(city),h=stayOf(t,city);
     const bk=q=>`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}`;
-    const hotel=h?`<div class="it" style="padding-top:0"><div class="tx"><b>🏨 ${esc(h.n)}</b><div class="sm">${esc([h.ar,h.a].filter(Boolean).join(' · '))}${h.la!=null?' · konumu bulundu':''}</div></div><button class="g" data-a="stayEdit" data-c="${esc(city)}" style="min-height:36px">Düzenle</button></div><p class="sm" style="margin:6px 0 0">Günün rotası otelinden başlar.</p>`
+    const hotel=h?`<div class="it" style="padding-top:0"><div class="tx"><b>🏨 ${esc(h.n)}</b><div class="sm">${esc([h.ar,h.a].filter(Boolean).join(' · '))}${h.la!=null?' · konumu bulundu':''}</div></div><button class="g" data-a="stayEdit" data-c="${esc(city)}" style="min-height:36px">Düzenle</button></div><p class="sm" style="margin:6px 0 0">Günün rotası otelinden başlar.</p>${h.la!=null?nbHTML(t,city,h):`<p class="sm" style="margin:8px 0 0">📍 Yakındaki market, eczane ve ATM'leri görmek için <b>Düzenle</b>'den adresini ekle.</p>`}`
       :`<button class="o" data-a="stayEdit" data-c="${esc(city)}" style="width:100%">${ic('plus')} Otelimi kaydet</button>`;
-    return `<details class="card"><summary class="chd">${CH('🛏',esc(c0)+'’da nerede kalınır',h?'🏨 '+esc(h.n):A?A.length+' semt önerisi · otelini kaydet':'Otelini kaydet')}</summary>
+    return `<details class="card" data-nbc="${esc(city)}"><summary class="chd">${CH('🛏',esc(c0)+'’da nerede kalınır',h?'🏨 '+esc(h.n):A?A.length+' semt önerisi · otelini kaydet':'Otelini kaydet')}</summary>
     <div><div class="row" style="flex-wrap:nowrap;align-items:flex-end;margin-bottom:6px"><label class="f" style="flex:0 0 90px;margin:0"><span>Kişi</span><input type="number" min="1" max="16" inputmode="numeric" data-sq="ad" value="${esc((t.sq||{}).ad||2)}"></label><label class="f" style="flex:1;margin:0"><span>Gecelik en fazla (₺)</span><input type="number" min="0" step="100" inputmode="numeric" data-sq="mx" value="${esc((t.sq||{}).mx||'')}" placeholder="Sınır yok"></label></div>
     <p class="sm" style="margin:0 0 4px">Tarih, kişi ve bütçe aramalara kendiliğinden eklenir.</p>${A?A.map(([n,d,k])=>`<div class="gi"><b>${esc(n)}</b> <span class="badge">${esc(k||'')}</span><div class="sm" style="color:var(--ink)">${esc(d||'')}</div><div class="acts">${stayLinks(t,n.split('(')[0].split('/')[0].trim(),c0)}</div></div>`).join(''):`<p class="sm" style="margin-bottom:4px">Bu şehir için hazır semt bilgim yok; tüm şehirde arayabilirsin.</p><div class="acts">${stayLinks(t,'',c0)}</div>`}
     <div style="margin-top:12px">${hotel}</div></div></details>`}).join('')}
@@ -1462,8 +1541,12 @@ function geceHTML(d,map,day){const G=arr(d.gece),SM=arr(d.gecesemt),T=(Array.isA
   ${kinds.length>1?`<div class="chips" style="margin:8px 0 4px">${[['','','Hepsi'],...kinds].map(g=>`<button data-a="gfF" data-c="${g[0]}" class="${g[0]===gf?'on':''}">${g[1]?g[1]+' ':''}${g[2]}</button>`).join('')}</div>`:''}
   ${G.filter(x=>!gf||gKind(x)[0]===gf).map(row).join('')}
   ${T.length?`<details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer;min-height:32px">🌃 Gece için bilmen gerekenler (${T.length})</summary><ul style="margin:6px 0 0;padding-left:20px">${T.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ul></details>`:''}</details>`}
-const foOpen=k=>{const o=S.prefs.fo||{};return k in o?!!o[k]:k==='y'};
-document.addEventListener('toggle',e=>{const d=e.target;if(!d?.dataset?.fo)return;S.prefs.fo=Object.assign({},S.prefs.fo||{},{[d.dataset.fo]:d.open?1:0});savePrefs()},true);
+const foOpen=k=>S.prefs.fo1===k;
+document.addEventListener('toggle',e=>{const d=e.target;if(!d?.dataset?.fo)return;const k=d.dataset.fo;
+  if(d.open){S.prefs.fo1=k;savePrefs();d.parentElement&&d.parentElement.querySelectorAll(':scope>details[data-fo][open]').forEach(x=>{if(x!==d)x.open=false});
+    if(!d.querySelector(':scope>.foX'))d.insertAdjacentHTML('beforeend','<button type="button" class="foX" data-a="foX">▲ Kapat</button>');
+    setTimeout(()=>{const r=d.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.5)d.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+  else if(S.prefs.fo1===k){S.prefs.fo1='';savePrefs()}},true);
 function foodHTML(d,add,map,day){add=add||(()=>'');map=map||(()=>'');
   const Y=arr(d.yemek),I=arr(d.icecek),R=arr(d.restoran),T=(Array.isArray(d.yemeipucu)?d.yemeipucu:[]).map(str).filter(Boolean);
   const row=(x,kind)=>{const ad=str(x.ad),ne=str(x.nerede),ds=str(x.aciklama),fy=str(x.fiyat);
@@ -4530,6 +4613,9 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'lensCfg':LS.st='setup';lensDraw();return;
   case'lensSet':{const u=($('lensU').value||'').trim(),p=$('lensPw').value||'';if(!/^https:\/\/[^\s]+$/.test(u)){toast('Worker adresi https:// ile başlamalı');return}if(!p){toast('Şifreyi yaz');return}const c=lensCfg();c.url=u;c.pw=p;lensCfgSave(c);LS.st='start';lensDraw();toast('Lens hazır');return}
   case'lensSave':lensSave();return;
+  case'nbK':nbLoad(b.dataset.c,k);return;
+  case'nbLoad':{const st=NBS[b.dataset.c];if(st)st.err='';nbLoad(b.dataset.c,k);return}
+  case'foX':{const d=b.closest('details');if(d){d.open=false;const r=d.getBoundingClientRect();if(r.top<0)d.scrollIntoView({block:'start'})}return}
   case'tvOpen':{const v=$('tvV');if(!v.getAttribute('src'))v.setAttribute('src','tanitim.mp4');const d=$('tvDlg');try{d.showModal()}catch(_){d.setAttribute('open','')}v.currentTime=0;v.play().catch(()=>{});if(!S.prefs.tv){S.prefs.tv=1;savePrefs();saveLocal();render()}return}
   case'tvHide':S.prefs.tv=1;savePrefs();saveLocal();render();return;
   case'igGo':S.tab='gez';S.gs='ig';saveLocal();render();scrollTo(0,0);return;
