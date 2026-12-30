@@ -332,6 +332,16 @@ details[data-fo="t"]{--sc:#a16207}details[data-fo="h"]{--sc:#7c4a2d}details[data
 .nbb{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}.nbb.ok{background:#dff3e4;color:#1d6b35}.nbb.no{background:#fde2e2;color:#9b2222}
 .nbn b{display:inline}.nbn{font-size:13.5px;background:#fff4dc;color:#6b4a00;border-radius:12px;padding:9px 12px;margin:4px 0 6px}
 .nbw{display:flex;align-items:center;gap:8px}.nbsp{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:#2f5d80;animation:lsp .8s linear infinite;display:inline-block}
+.seaG{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:4px 0 10px}
+.seaC{display:flex;flex-direction:column;align-items:center;gap:3px;height:auto;min-height:0;padding:4px 0;border-radius:10px;background:transparent;border:2px solid transparent;color:var(--ink);font-weight:600}
+.seaC.tr{border-color:var(--br,#0f4c43)}.seaC.on{background:color-mix(in srgb,var(--br,#0f4c43) 10%,transparent)}
+.seaV{font-size:11.5px;font-weight:800}.seaL{font-size:11px;opacity:.75}
+.seaBar{display:flex;align-items:flex-end;width:70%;height:64px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:6px;overflow:hidden}.seaBar i{display:block;width:100%;border-radius:6px 6px 0 0}
+.seaD{background:color-mix(in srgb,var(--line) 35%,transparent);border-radius:12px;padding:10px 12px}.seaD .sm{margin-top:3px}
+.rtBtn{display:flex;gap:12px;align-items:center;width:100%;height:auto;min-height:0;margin:10px 0 4px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--br,#0f4c43) 9%,transparent);color:var(--ink);text-align:left;border:1px solid color-mix(in srgb,var(--br,#0f4c43) 25%,transparent)}
+.rtBtn .e{font-size:26px}.rtBtn b{display:block;font-size:15.5px}
+.rtO{display:block;width:100%;height:auto;min-height:0;text-align:left;margin:8px 0;padding:12px 14px;border-radius:14px;background:var(--card,#fff);color:var(--ink);border:1.5px solid var(--line);font-weight:400}.rtO b{display:block;font-size:15.5px;margin-bottom:2px}
+.rtD{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}.rtD.kp{opacity:.7}.rtH{font-weight:800;margin-bottom:4px}.rtD ul{margin:0;padding-left:20px}.rtD li{margin:2px 0}
 dialog{border:0;border-radius:22px;padding:0;width:min(520px,94vw);max-height:90vh;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 6px 18px;position:sticky;top:0;background:var(--bg);z-index:2}
@@ -350,7 +360,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <dialog id="tripDlg"><form id="tripForm">
   <div class="dh"><h2 id="tdT">Yeni plan</h2><button type="button" class="x" data-close="tripDlg" aria-label="Kapat">×</button></div>
   <div class="db">
-  <label class="f"><span>Nereye? (şehir, ülke) <b id="fFlag" class="fe"></b></span><input id="fName" required placeholder="Örn. Roma, İtalya"></label>
+  <label class="f"><span>Nereye? (şehir, ülke) <b id="fFlag" class="fe"></b></span><input id="fName" required placeholder="Örn. Roma, İtalya"></label><p class="sm" id="fSea" style="margin:-6px 0 10px"></p>
   <div class="f"><span>Tarihler</span><input id="fStart" type="hidden"><input id="fEnd" type="hidden"><div class="dsel" data-for="fStart" data-range="fEnd"></div></div>
   <p class="sm" style="margin:-4px 0 10px">Tarih belli değilse boş bırak; plan “fikir” olarak saklanır.</p>
   <label class="f"><span>Toplam bütçe (TL)</span><input id="fBud" type="number" inputmode="decimal" placeholder="İsteğe bağlı"></label>
@@ -385,7 +395,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <dialog id="editDlg"><form id="editForm"><div class="dh"><h2 id="edT">Düzenle</h2><button type="button" class="x" data-close="editDlg" aria-label="Kapat">×</button></div><div class="db" id="edB"></div></form></dialog>
 <dialog id="viewDlg"><div id="viewBody"></div></dialog>
 <dialog id="lb"><div class="dh"><span id="lbN"></span><div class="row" style="flex:0 0 auto"><button class="g" id="lbDel" style="display:none">Fotoğrafı sil</button><button class="x" data-close="lb" style="color:#fff" aria-label="Kapat">×</button></div></div><div class="gal" id="lbG"></div></dialog>
-<input type="file" id="file" accept="image/*" multiple hidden><input type="file" id="lensCam" accept="image/*" capture="environment" hidden><input type="file" id="lensGal" accept="image/*" hidden><dialog id="lensDlg" class="lensD"><div id="lensBody"></div></dialog>
+<input type="file" id="file" accept="image/*" multiple hidden><input type="file" id="lensCam" accept="image/*" capture="environment" hidden><input type="file" id="lensGal" accept="image/*" hidden><dialog id="lensDlg" class="lensD"><div id="lensBody"></div></dialog><dialog id="rtDlg" class="lensD"><div id="rtBody"></div></dialog>
 <input type="file" id="bakFile" accept="application/json,.json" hidden>
 <div class="toast" id="toast"></div>
 
@@ -402,7 +412,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='29.12 · 2';
+const CL=!!(window.claude&&window.claude.use);const VER='30.12 · 1';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -641,7 +651,7 @@ function vStops(t){const st=t.stops||[];const tot=tripLen(t),SO=stopsOf(t),col=t
   const legs=SO.map((x,i)=>`<div class="lg"><span class="sm" style="flex:1;min-width:0">${i===0?'🏠 '+esc(fromOf(t).split(',')[0]):flag(cc(SO[i-1].c))+' '+esc(SO[i-1].c.split(',')[0])} → <b>${flag(cc(x.c))} ${esc(x.c.split(',')[0])}</b></span><span class="vsel">${Object.entries(VEH).map(([k,[e,l]])=>`<button data-a="stV" data-i="${i}" data-v="${k}" class="${vehOf(t,i)===k?'on':''}" aria-label="${l}" style="${vehOf(t,i)===k?`background:${col};border-color:${col}`:''}">${e}</button>`).join('')}</span></div>`).join('');
   const jour=`<div class="jr"><form class="row" data-f="frSet" style="flex-wrap:nowrap"><label class="f" style="margin:0;flex:1"><span>Nereden yola çıkıyorsun?</span><input name="c" list="stDL" value="${esc(fromOf(t))}" placeholder="İstanbul, Türkiye"></label><button style="align-self:flex-end">Kaydet</button></form>
   ${legs}<div class="row" style="align-items:center;margin-top:8px"><span class="sm">Renk</span>${TCOL.map(c=>`<button class="sw${c===col?' on':''}" data-a="tCol" data-v="${c}" style="background:${c}" aria-label="Renk"></button>`).join('')}</div>${journeyMap(t)}</div>`;
-  return `<details class="card rt" open><summary class="chd">${CH('🗺️','Rota',`${esc(fromOf(t).split(',')[0])} ${VEH[vehOf(t,0)][0]} ${SO.length>1?SO.map(x=>esc(x.c.split(',')[0])+' '+x.n+'g').join(' → '):esc(t.name.split(',')[0])} · ${tot} gün`)}</summary>${t.sample?'':jour}<div class="sm" style="font-weight:700;margin-top:12px">Şehirler</div>
+  return `<details class="card rt" open><summary class="chd">${CH('🗺️','Rota',`${esc(fromOf(t).split(',')[0])} ${VEH[vehOf(t,0)][0]} ${SO.length>1?SO.map(x=>esc(x.c.split(',')[0])+' '+x.n+'g').join(' → '):esc(t.name.split(',')[0])} · ${tot} gün`)}</summary>${t.sample?'':`<button type="button" class="rtBtn" data-a="rtOpen"><span class="e">🧭</span><span style="flex:1"><b>Rota öner</b><span class="sm">Şehirleri ve günleri öner, gezilecek yerleri günlere dağıt</span></span><span style="font-size:24px;opacity:.6">›</span></button>`+jour}<div class="sm" style="font-weight:700;margin-top:12px">Şehirler</div>
   ${st.length?st.map((x,i)=>`<div class="it"><span class="tm" style="min-width:22px">${i+1}.</span><span class="tx"><b>${flag(cc(x.c))} ${esc(x.c)}</b></span><button class="ib" data-a="stN" data-i="${esc(x.id)}" data-v="-1" aria-label="Bir gün azalt">−</button><b style="min-width:42px;text-align:center">${x.n} gün</b><button class="ib" data-a="stN" data-i="${esc(x.id)}" data-v="1" aria-label="Bir gün artır">+</button><button class="x" data-a="stDel" data-i="${esc(x.id)}" aria-label="Şehri çıkar">×</button></div>`).join(''):'<p class="sm" style="margin:6px 0">Birden fazla şehir gezeceksen sırayla ekle.</p>'}
   <form class="row" data-f="stAdd" style="margin-top:8px"><input name="c" list="stDL" required placeholder="Şehir, ülke (ör. Floransa, İtalya)" aria-label="Şehir"><input name="n" type="number" min="1" value="2" style="flex:0 0 76px" aria-label="Gün"><button>Ekle</button></form><datalist id="stDL">${Object.entries(CITYD).flatMap(([c,v])=>v.split(',').map(x=>`<option value="${esc(x+', '+cname(c))}">`)).join('')}</datalist>
   ${t.start&&st.length&&st.reduce((a,x)=>a+(+x.n||0),0)!==tot?`<p class="sm" style="margin:8px 0 0">Gezi ${tot} gün; şehir günlerinin toplamı ${st.reduce((a,x)=>a+(+x.n||0),0)}. Fazla ya da eksik günler son şehre sayılır.</p>`:''}</details>`}
@@ -656,8 +666,8 @@ function vPlan(t){const days=dayList(t);t.notes=t.notes||{};t.dayph=t.dayph||{};
   if(S.ps==='food')return top+vTripFood(t);
   if(S.ps==='bugun')return top+vBugun(t);
   if(S.ps==='para'){setTimeout(()=>vParaKick(t),0);return top+vPara(t)}
-  if(S.ps==='bilgi')return top+`<div class="lay"><div class="mc">${vStops(t)}${vStay(t)}${airCard(t,false)}</div><div class="sc">${wxSummary(t)}${ciCard(cc(stopsOf(t)[0].c))}${vBilgi(t)}</div></div>`;
-  return top+alerts(t)+offNote(t)+`<div class="row" style="margin-bottom:${S.mm?8:12}px">${offLine(t)}<button class="g" data-a="share">${ic('share')} Paylaş</button><button class="g" data-a="journal">${ic('gez')} Anı defteri</button><button class="g${S.mm?' on':''}" data-a="mm" aria-expanded="${!!S.mm}">⋯ ${S.mm?'Kapat':'Daha fazla'}</button></div>${S.mm?`<div class="mmb">${CL?'':'<button class="g" data-a="sharePdf">🖨 PDF / Yazdır</button>'}<button class="g" data-a="cal">${ic('plan')} Hatırlatmaları takvime ekle</button><button class="g" data-a="igGo">📷 Instagram'a hazırla</button></div>`:''}<div class="sh"><h2>Gün gün plan</h2>${t.sample?'<span class="badge">örnek</span>':''}</div><div class="dgrid">`+days.map((k,i)=>{const L=(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99')),NUM=CL?{}:dayNums(t,k);
+  if(S.ps==='bilgi')return top+`<div class="lay"><div class="mc">${vStops(t)}${vStay(t)}${airCard(t,false)}</div><div class="sc">${wxSummary(t)}${seasonCard(t)}${ciCard(cc(stopsOf(t)[0].c))}${vBilgi(t)}</div></div>`;
+  return top+alerts(t)+offNote(t)+`<div class="row" style="margin-bottom:${S.mm?8:12}px">${offLine(t)}<button class="g" data-a="share">${ic('share')} Paylaş</button><button class="g" data-a="journal">${ic('gez')} Anı defteri</button><button class="g${S.mm?' on':''}" data-a="mm" aria-expanded="${!!S.mm}">⋯ ${S.mm?'Kapat':'Daha fazla'}</button></div>${S.mm?`<div class="mmb">${CL?'':'<button class="g" data-a="sharePdf">🖨 PDF / Yazdır</button>'}<button class="g" data-a="cal">${ic('plan')} Hatırlatmaları takvime ekle</button><button class="g" data-a="igGo">📷 Instagram'a hazırla</button></div>`:''}<div class="sh"><h2>Gün gün plan</h2>${t.sample?'<span class="badge">örnek</span>':`<button class="g" data-a="rtOpen" style="min-height:34px;height:auto;padding:4px 12px;font-size:14px">🧭 Rota öner</button>`}</div><div class="dgrid">`+days.map((k,i)=>{const L=(t.days[k]||[]).slice().sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99')),NUM=CL?{}:dayNums(t,k);
     const city=dayCity(t,i),multi=(t.stops||[]).length>1;
     return `<div class="card"${k===today()?' style="border-color:var(--ac);border-width:2px"':''}><h3>${i+1}. gün${t.start?` <span class="sm" style="font-weight:500">· ${esc(dayLbl(k))}</span>`:''}${multi?` <span class="cty">${flag(cc(city))} ${esc(city.split(',')[0])}</span>`:''}${wxChip(t,k,i)}</h3>`+
     (L.length?L.map(x=>`<div class="it${x.d?' done':''}"><input type="checkbox" data-a="pTog" data-k="${k}" data-i="${esc(x.id)}"${x.d?' checked':''} aria-label="Yapıldı"><span class="tm">${esc(x.tm||'')}</span><span class="tx" data-a="pEdit" data-k="${k}" data-i="${esc(x.id)}" style="cursor:pointer">${NUM[x.id]?`<span class="mn">${NUM[x.id]}</span>`:''}${esc(x.t)}</span><button class="x" data-a="pDel" data-k="${k}" data-i="${esc(x.id)}" aria-label="Sil">×</button></div>`).join(''):'<div class="empty">Henüz plan yok.</div>')+
@@ -1143,6 +1153,163 @@ function nqRun(){if(nqBusy||!NQ.length)return;nqBusy=true;const [tid,pid]=NQ.shi
   const done=()=>{setTimeout(()=>{nqBusy=false;nqRun()},1100)};if(!p){done();return}
   nomi(p.n+', '+cityOfPlace(t,p)).then(g=>{p.gq=1;if(g){p.la=g.la;p.lo=g.lo}saveTrip(t);if(g&&!document.querySelector('dialog[open]')&&(S.tab==='yer'&&S.ys==='liste'||S.tab==='plan'))render()}).finally(done)}
 
+
+/* --- ideal mevsim: ay ay hava (Open-Meteo son 10 yıl) + kalabalık/fiyat (tahmini) --- */
+const AYK=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],AYU=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const CROWD_CC={IT:'112333333212',ES:'112333333212',PT:'112333333211',FR:'112333333212',GR:'111233333211',HR:'111233333211',MT:'111233333211',CY:'111233333211',ME:'111123333211',AL:'111123333211',MC:'112333333212',VA:'112333333212',
+ DE:'111223333213',AT:'111223333213',CZ:'111223333213',HU:'111223333213',PL:'111223333212',NL:'112333333212',BE:'111223333213',CH:'211223333212',LU:'111223333212',SK:'111223333212',SI:'111223333212',
+ GB:'111223333212','GB-ENG':'111223333212','GB-SCT':'111223333211','GB-WLS':'111223333211','GB-NIR':'111223333211',IE:'111223333212',DK:'111223333212',SE:'111123333212',NO:'111123333211',FI:'211123333212',IS:'111123333211',EE:'111123333212',LV:'111123333212',LT:'111123333212',
+ TR:'112233333221',GE:'111223333211',AZ:'111223333211',AM:'111223333211',RU:'111223333212',UA:'111223333211',RS:'111223333211',BA:'111223333211',MK:'111123333211',BG:'111123333211',RO:'111223333212',
+ US:'112223333212',CA:'111223333211',MX:'333321122233',EG:'333321111233',MA:'333321111233',TN:'111123333211',JO:'333321111233',AE:'333321111233',QA:'333321111233',
+ JP:'112332223321',KR:'112332223321',CN:'112223333321',TH:'333211111233',ID:'222222333222',MY:'222222222222',SG:'222222222222',IN:'333211111233',MV:'333322111233',
+ AU:'332211112233',BR:'333211111123',AR:'333211111223',UZ:'111333212331',KZ:'111223333211'};
+const CROWD_CT={antalya:'111123333211',bodrum:'111123333211',fethiye:'111123333211',kapadokya:'112333333321',ankara:'111222222211',bursa:'111222222211',trabzon:'111122333211',mardin:'112333222321',
+ santorini:'111123333211',mikonos:'111112333211',rodos:'111123333211',girit:'111123333211',kos:'111123333211',mallorca:'111123333211',ibiza:'111112333211',amalfi:'111123333211',algarve:'111123333211',
+ dubrovnik:'111233333211',split:'111123333211',budva:'111123333211',saranda:'111123333211',kotor:'111233333211',hammamet:'111123333211',madeira:'222222333222',venedik:'223333333211',
+ amsterdam:'112333333212',rovaniemi:'332111111123',interlaken:'211123333212',hallstatt:'111123333212',innsbruck:'332112233213',hurgada:'222322233322',sarmelseyh:'222322233322',
+ phuket:'333322111233',bali:'222222333222',goa:'333211111233',cancun:'333321122233',miami:'333321122223',lasvegas:'222322222222',rio:'333211111123',riodejaneiro:'333211111123',sidney:'332211112233',melbourne:'332211112233',
+ kyoto:'112333223331',luksor:'333321111233',petra:'223331112321',semerkant:'111333212331',buhara:'111333212331',dubai:'333321111233',singapur:'222222222222',reykjavik:'111122333211',batum:'111122333211'};
+const BEACH=new Set('antalya,bodrum,fethiye,santorini,mikonos,rodos,girit,kos,mallorca,ibiza,amalfi,algarve,budva,saranda,hurgada,sarmelseyh,phuket,bali,male,cancun,goa,hammamet,malaga,nice,cannes,dubrovnik,split,madeira,miami,kotor,batum,valensiya'.split(','));
+const ckey0=city=>norm(String(city||'').split(',')[0]).replace(/[^a-z0-9]/g,'');
+function crowdOf(city){const s=CROWD_CT[ckey0(city)]||CROWD_CC[cc(city)]||CROWD_CC[base2(cc(city))]||'111223333212';return [...s].map(Number)}
+const CLK='gezi-clim-v1';let CLM={};try{CLM=JSON.parse(localStorage.getItem(CLK)||'{}')}catch(_){}
+const clinf={};
+function climCached(city){const c=CLM[ckey0(city)];return c&&Date.now()-c.at<180*864e5?c:null}
+function climOf(city){const k=ckey0(city),c=climCached(city);if(c)return Promise.resolve(c);if(clinf[k])return clinf[k];
+  return clinf[k]=geo(city).then(g=>{if(!g)throw 0;
+    return fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${g.la}&longitude=${g.lo}&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=GMT`).then(r=>{if(!r.ok)throw 0;return r.json()})
+    .then(j=>{const d=j.daily,A=Array.from({length:12},()=>({mx:0,mn:0,n:0,rd:0,pr:0})),Y=new Set();
+      d.time.forEach((tm,i)=>{const mx=d.temperature_2m_max[i];if(mx==null)return;const a=A[+tm.slice(5,7)-1],p=d.precipitation_sum[i]||0;a.mx+=mx;a.mn+=d.temperature_2m_min[i];a.n++;a.pr+=p;if(p>=1)a.rd++;Y.add(tm.slice(0,4))});
+      const yn=Y.size||1,v={at:Date.now(),la:g.la,M:A.map(a=>({mx:+(a.mx/(a.n||1)).toFixed(1),mn:+(a.mn/(a.n||1)).toFixed(1),rd:Math.round(a.rd/yn),pr:Math.round(a.pr/yn)}))};
+      CLM[k]=v;try{localStorage.setItem(CLK,JSON.stringify(CLM))}catch(_){}return v})}).finally(()=>{delete clinf[k]})}
+function dayLen(lat,m){const doy=15+m*30.4,dec=23.44*Math.sin(2*Math.PI*(284+doy)/365)*Math.PI/180,x=-Math.tan(lat*Math.PI/180)*Math.tan(dec);return x<=-1?24:x>=1?0:2*Math.acos(x)*180/Math.PI/15}
+function seaScore(city,c){const beach=BEACH.has(ckey0(city)),lo=beach?25:20,hi=beach?31:26,cr=crowdOf(city);
+  return c.M.map((x,m)=>{const t=x.mx;let h=t>=lo&&t<=hi?100:t<lo?100-(lo-t)*(beach?7:5.5):100-(t-hi)*8;h-=Math.max(0,x.rd-3)*3;const dl=dayLen(c.la,m);if(dl<9)h-=(9-dl)*6;
+    h=Math.max(0,Math.min(100,Math.round(h)));const k=[0,100,70,40][cr[m]];return{h,k,cr:cr[m],tot:Math.round(h*.7+k*.3),dl,...x}})}
+function bestMonths(S){const mx=Math.max(...S.map(x=>x.tot)),ok=S.map(x=>x.tot>=mx-7);const R=[];let i=0;
+  while(i<12){if(!ok[i]){i++;continue}let j=i;while(j<11&&ok[j+1])j++;R.push(i===j?AYK[i]:AYK[i]+'–'+AYK[j]);i=j+1}
+  if(ok[0]&&ok[11]&&R.length>1){const f=R.shift(),l=R.pop();R.push(l.split('–')[0]+'–'+f.split('–').pop())}return R.join(', ')}
+const SEAM={};
+function seaTripMonths(t){if(!t.start)return[];const s=new Set();for(let d=pd(t.start);d<=pd(t.end||t.start);d.setDate(d.getDate()+1))s.add(d.getMonth());return[...s]}
+function seaBody(t,city){const c=climCached(city);if(!c)return`<p class="sm nbw"><i class="nbsp"></i> Son 10 yılın hava verisi yükleniyor…</p>`;
+  const S=seaScore(city,c),tm=seaTripMonths(t),sel=SEAM[city]??(tm[0]??S.reduce((b,x,i)=>x.tot>S[b].tot?i:b,0)),x=S[sel],col=v=>v>=75?'#2f9e5b':v>=60?'#d6a21e':v>=45?'#e07b39':'#c44a4a';
+  const CRT=['','sakin','orta','yoğun ve pahalı'];
+  return`<div class="seaG">${S.map((y,i)=>`<button type="button" class="seaC${i===sel?' on':''}${tm.includes(i)?' tr':''}" data-a="seaM" data-c="${esc(city)}" data-k="${i}" aria-label="${AYU[i]} %${y.tot}"><span class="seaV">${y.tot}</span><span class="seaBar"><i style="height:${Math.max(6,y.tot)}%;background:${col(y.tot)}"></i></span><span class="seaL">${AYK[i].slice(0,3)}</span></button>`).join('')}</div>
+  <div class="seaD"><b>${AYU[sel]} · %${x.tot}</b>${tm.includes(sel)?' <span class="nbb ok">senin tarihin</span>':''}
+   <div class="sm">🌤️ Hava %${x.h}: ${Math.round(x.mx)}° / ${Math.round(x.mn)}°, ${x.rd} yağmurlu gün, gün ${x.dl.toFixed(1).replace('.',',')} saat</div>
+   <div class="sm">👥 Kalabalık ve fiyat: ${CRT[x.cr]}</div></div>
+  <p class="sm" style="margin:8px 0 0;opacity:.75">Puan: %70 hava + %30 kalabalık. Hava son 10 yılın ortalaması (Open-Meteo); kalabalık ve fiyat tahminidir.${tm.length?' Çerçeveli aylar senin gezi tarihin.':''}</p>`}
+function seasonCard(t){if(t.sample)return'';const cities=[...new Set(stopsOf(t).map(x=>x.c))].filter(c=>!isCountryOnly(c));
+  return cities.map(city=>{const c=climCached(city),sub=c?'En iyi: '+bestMonths(seaScore(city,c)):'Ay ay hava ve kalabalık puanı';
+    return`<details class="card" data-sea="${esc(city)}"><summary class="chd">${CH('📅','Ne zaman gidilir'+(cities.length>1?' · '+esc(city.split(',')[0]):''),sub)}</summary><div data-seab="${esc(city)}">${seaBody(t,city)}</div></details>`}).join('')}
+function seaDraw(city){const el=document.querySelector(`[data-seab="${CSS.escape(city)}"]`);if(el)el.innerHTML=seaBody(trip(),city);const c=climCached(city),d=document.querySelector(`details[data-sea="${CSS.escape(city)}"] .cht span`);if(c&&d)d.textContent='En iyi: '+bestMonths(seaScore(city,c))}
+addEventListener('toggle',e=>{const d=e.target;if(d?.dataset?.sea&&d.open){const city=d.dataset.sea;if(!climCached(city))climOf(city).then(()=>seaDraw(city)).catch(()=>{const el=document.querySelector(`[data-seab="${CSS.escape(city)}"]`);if(el)el.innerHTML='<p class="sm">Hava verisi alınamadı. İnternet gelince tekrar aç.</p>'})}},true);
+const CTRYN=new Set();CTRY.split(';').forEach(r=>{const[c,n,k]=r.split(':');[n,...(k||'').split(',')].filter(Boolean).forEach(x=>CTRYN.add(norm(x)))});
+function isCountryOnly(name){const p=norm(String(name||'').split(',')[0].trim());if(!p||!CTRYN.has(p))return false;const code=cc(name);return!(CITYD[code]||'').split(',').some(x=>norm(x)===p)}
+let seaT=0;function seaHint(){clearTimeout(seaT);const el=$('fSea');if(!el)return;const v=$('fName').value.trim();
+  if(!v||!cc(v)||isCountryOnly(v)){el.textContent='';return}
+  const show=c=>{if($('fName').value.trim()!==v)return;const S=seaScore(v,c),s=$('fStart')?.value;el.innerHTML='📅 <b>En iyi zaman:</b> '+bestMonths(S)+(s?` · Seçtiğin ay: ${AYU[pd(s).getMonth()]} %${S[pd(s).getMonth()].tot}`:'')};
+  const c=climCached(v);if(c){show(c);return}seaT=setTimeout(()=>climOf(v).then(show).catch(()=>{el.textContent=''}),900)}
+
+/* --- rota önerisi: şehir ve günleri öner, gezilecek yerleri günlere dağıt --- */
+const RTS={roma:[['Floransa, İtalya','c','tren ~1 sa 30 dk'],['Napoli, İtalya','c','tren ~1 sa 10 dk'],['Pompei','g','tren ~2 sa']],
+ floransa:[['Venedik, İtalya','c','tren ~2 sa 15 dk'],['Roma, İtalya','c','tren ~1 sa 30 dk'],['Pisa','g','tren ~1 sa'],['Siena','g','otobüs ~1 sa 15 dk']],
+ milano:[['Venedik, İtalya','c','tren ~2 sa 25 dk'],['Floransa, İtalya','c','tren ~1 sa 55 dk'],['Como','g','tren ~1 sa'],['Verona','g','tren ~1 sa 15 dk']],
+ venedik:[['Floransa, İtalya','c','tren ~2 sa 15 dk'],['Milano, İtalya','c','tren ~2 sa 25 dk'],['Verona','g','tren ~1 sa 10 dk']],
+ napoli:[['Amalfi, İtalya','c','otobüs/feribot ~1 sa 30 dk–2 sa'],['Roma, İtalya','c','tren ~1 sa 10 dk'],['Pompei','g','tren ~40 dk']],
+ bologna:[['Floransa, İtalya','c','tren ~40 dk'],['Venedik, İtalya','c','tren ~1 sa 30 dk']],verona:[['Venedik, İtalya','c','tren ~1 sa 10 dk'],['Milano, İtalya','c','tren ~1 sa 15 dk']],
+ pisa:[['Floransa, İtalya','c','tren ~1 sa']],torino:[['Milano, İtalya','c','tren ~1 sa']],
+ paris:[['Brüksel, Belçika','c','tren ~1 sa 25 dk'],['Londra, Birleşik Krallık','c','Eurostar ~2 sa 20 dk'],['Lyon, Fransa','c','tren ~2 sa'],['Versay','g','RER treni ~45 dk']],
+ nice:[['Monako','g','tren ~25 dk'],['Cannes','g','tren ~30 dk']],lyon:[['Paris, Fransa','c','tren ~2 sa'],['Annecy','g','tren ~2 sa']],
+ barselona:[['Madrid, İspanya','c','hızlı tren ~2 sa 30 dk'],['Valensiya, İspanya','c','tren ~2 sa 40 dk'],['Montserrat','g','tren ~1 sa 15 dk']],
+ madrid:[['Sevilla, İspanya','c','hızlı tren ~2 sa 30 dk'],['Barselona, İspanya','c','hızlı tren ~2 sa 30 dk'],['Toledo','g','tren ~35 dk'],['Segovia','g','hızlı tren ~30 dk']],
+ sevilla:[['Granada, İspanya','c','otobüs ~3 sa'],['Malaga, İspanya','c','tren ~2 sa'],['Kurtuba (Córdoba)','g','hızlı tren ~45 dk']],granada:[['Malaga, İspanya','c','otobüs ~1 sa 45 dk'],['Sevilla, İspanya','c','otobüs ~3 sa']],
+ malaga:[['Granada, İspanya','c','otobüs ~1 sa 45 dk'],['Ronda','g','tren ~2 sa']],
+ lizbon:[['Porto, Portekiz','c','tren ~3 sa'],['Sintra','g','tren ~40 dk'],['Cascais','g','tren ~40 dk']],porto:[['Lizbon, Portekiz','c','tren ~3 sa']],
+ londra:[['Edinburgh, Birleşik Krallık','c','tren ~4 sa 30 dk'],['Paris, Fransa','c','Eurostar ~2 sa 20 dk'],['Oxford','g','tren ~1 sa'],['Cambridge','g','tren ~50 dk'],['Bath','g','tren ~1 sa 30 dk']],
+ edinburgh:[['Inverness, Birleşik Krallık','c','tren ~3 sa 30 dk'],['Glasgow','g','tren ~50 dk']],
+ amsterdam:[['Brüksel, Belçika','c','tren ~1 sa 50 dk'],['Zaanse Schans','g','tren ~20 dk'],['Utrecht','g','tren ~30 dk'],['Lahey','g','tren ~50 dk']],
+ bruksel:[['Amsterdam, Hollanda','c','tren ~1 sa 50 dk'],['Paris, Fransa','c','tren ~1 sa 25 dk'],['Brugge','g','tren ~1 sa'],['Gent','g','tren ~35 dk']],
+ zurih:[['Luzern, İsviçre','c','tren ~45 dk'],['Interlaken, İsviçre','c','tren ~2 sa'],['Bern','g','tren ~1 sa']],luzern:[['Interlaken, İsviçre','c','tren ~1 sa 50 dk'],['Zürih, İsviçre','c','tren ~45 dk']],
+ cenevre:[['Annecy','g','otobüs ~1 sa'],['Lozan','g','tren ~40 dk']],
+ viyana:[['Budapeşte, Macaristan','c','tren ~2 sa 40 dk'],['Salzburg, Avusturya','c','tren ~2 sa 30 dk'],['Prag, Çekya','c','tren ~4 sa'],['Bratislava','g','tren ~1 sa']],
+ salzburg:[['Münih, Almanya','c','tren ~1 sa 30 dk'],['Viyana, Avusturya','c','tren ~2 sa 30 dk'],['Hallstatt','g','tren+otobüs ~2 sa']],innsbruck:[['Münih, Almanya','c','tren ~1 sa 45 dk'],['Salzburg, Avusturya','c','tren ~1 sa 50 dk']],
+ prag:[['Viyana, Avusturya','c','tren ~4 sa'],['Dresden, Almanya','c','tren ~2 sa 15 dk'],['Český Krumlov','g','otobüs ~3 sa']],
+ budapeste:[['Viyana, Avusturya','c','tren ~2 sa 40 dk'],['Szentendre','g','banliyö treni ~40 dk']],
+ krakov:[['Varşova, Polonya','c','tren ~2 sa 30 dk'],['Auschwitz-Birkenau Müzesi','g','otobüs ~1 sa 30 dk'],['Wieliczka Tuz Madeni','g','tren ~30 dk']],varsova:[['Krakov, Polonya','c','tren ~2 sa 30 dk']],
+ dubrovnik:[['Split, Hırvatistan','c','otobüs ~4 sa'],['Kotor','g','otobüs ~2 sa 30 dk'],['Mostar','g','otobüs ~3 sa']],split:[['Dubrovnik, Hırvatistan','c','otobüs ~4 sa'],['Krka Ulusal Parkı','g','otobüs ~1 sa 30 dk']],
+ zagreb:[['Ljubljana, Slovenya','c','otobüs ~2 sa 20 dk'],['Plitvice Gölleri','g','otobüs ~2 sa']],ljubljana:[['Zagreb, Hırvatistan','c','otobüs ~2 sa 20 dk'],['Bled','g','otobüs ~1 sa']],
+ berlin:[['Dresden, Almanya','c','tren ~2 sa'],['Hamburg, Almanya','c','tren ~1 sa 50 dk'],['Potsdam','g','tren ~40 dk']],
+ munih:[['Salzburg, Avusturya','c','tren ~1 sa 30 dk'],['Innsbruck, Avusturya','c','tren ~1 sa 45 dk'],['Neuschwanstein Şatosu','g','tren+otobüs ~2 sa']],
+ frankfurt:[['Köln, Almanya','c','hızlı tren ~1 sa 5 dk'],['Heidelberg','g','tren ~1 sa']],dresden:[['Prag, Çekya','c','tren ~2 sa 15 dk'],['Berlin, Almanya','c','tren ~2 sa']],
+ atina:[['Santorini, Yunanistan','c','uçak ~45 dk / feribot 5-8 sa'],['Mikonos, Yunanistan','c','feribot ~2 sa 30 dk-5 sa'],['Delfi','g','otobüs ~2 sa 30 dk']],santorini:[['Mikonos, Yunanistan','c','feribot ~2-3 sa']],mikonos:[['Santorini, Yunanistan','c','feribot ~2-3 sa']],
+ istanbul:[['Kapadokya, Türkiye','c','uçak ~1 sa 20 dk'],['Bursa, Türkiye','c','feribot+otobüs ~2 sa 30 dk'],['Prens Adaları','g','vapur ~1 sa 30 dk']],
+ izmir:[['Efes Antik Kenti','g','tren/araba ~1 sa'],['Çeşme','g','otobüs ~1 sa']],
+ kopenhag:[['Malmö','g','tren ~35 dk']],helsinki:[['Tallinn','g','feribot ~2 sa']],tallinn:[['Helsinki','g','feribot ~2 sa']],oslo:[['Bergen, Norveç','c','tren ~7 sa']],
+ tokyo:[['Kyoto, Japonya','c','Shinkansen ~2 sa 15 dk'],['Kamakura','g','tren ~1 sa'],['Nikko','g','tren ~2 sa']],kyoto:[['Osaka, Japonya','c','tren ~30 dk'],['Tokyo, Japonya','c','Shinkansen ~2 sa 15 dk'],['Nara','g','tren ~45 dk']],
+ osaka:[['Kyoto, Japonya','c','tren ~30 dk'],['Nara','g','tren ~45 dk']],kahire:[['Luksor, Mısır','c','uçak ~1 sa']],
+ newyork:[['Washington, ABD','c','tren ~3 sa'],['Boston, ABD','c','tren ~3 sa 45 dk']],bangkok:[['Chiang Mai, Tayland','c','uçak ~1 sa 15 dk'],['Phuket, Tayland','c','uçak ~1 sa 25 dk'],['Ayutthaya','g','tren ~1 sa 30 dk']],
+ dubai:[['Abu Dabi','g','otobüs ~2 sa']],semerkant:[['Buhara, Özbekistan','c','hızlı tren ~1 sa 40 dk'],['Taşkent, Özbekistan','c','hızlı tren ~2 sa 10 dk']],taskent:[['Semerkant, Özbekistan','c','hızlı tren ~2 sa 10 dk']],
+ tiflis:[['Kutaisi, Gürcistan','c','tren ~3 sa'],['Mtskheta','g','minibüs ~30 dk']],kotor:[['Budva','g','otobüs ~30 dk'],['Dubrovnik','g','otobüs ~2 sa 30 dk']],saraybosna:[['Mostar, Bosna-Hersek','c','tren ~2 sa']]};
+function ekV(w){const m=String(w).toLocaleLowerCase('tr').match(/[aeıioöuü](?=[^aeıioöuü]*$)/);return m?m[0]:'e'}
+const ekBack=w=>'aıou'.includes(ekV(w)),ekHard=w=>/[çfhkpsşt]$/i.test(w.trim()),ekVow=w=>/[aeıioöuü]$/i.test(w.trim());
+const ekYa=w=>w+'’'+(ekVow(w)?'y':'')+(ekBack(w)?'a':'e'),ekDa=w=>w+'’'+(ekHard(w)?'t':'d')+(ekBack(w)?'a':'e'),ekDan=w=>ekDa(w)+'n';
+const RT={st:'',main:'',opts:[],sel:-1,prev:null,busy:false,err:''};
+function rtDist(a,b){return nbDist(a.la,a.lo,b.la,b.lo)}
+function rtSplit(P,d,start){P=P.filter(x=>x.la!=null);if(!d)return[];if(!P.length)return Array.from({length:d},()=>[]);
+  P=P.slice(0,Math.min(P.length,d*4));const per=Math.ceil(P.length/d);const seeds=[P[0]];
+  while(seeds.length<Math.min(d,P.length)){let b=null,bd=-1;for(const p of P){const m=Math.min(...seeds.map(s=>rtDist(s,p)));if(m>bd){bd=m;b=p}}seeds.push(b)}
+  let C=seeds.map(s=>({la:s.la,lo:s.lo})),G=[];
+  for(let it=0;it<6;it++){G=C.map(()=>[]);const O=P.map(p=>({p,ds:C.map(c=>rtDist(c,p))})).sort((a,b)=>Math.min(...a.ds)-Math.min(...b.ds));
+    for(const o of O){const ix=o.ds.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).find(i=>G[i].length<per)??0;G[ix].push(o.p)}
+    C=G.map((g,i)=>g.length?{la:g.reduce((a,p)=>a+p.la,0)/g.length,lo:g.reduce((a,p)=>a+p.lo,0)/g.length}:C[i])}
+  while(G.length<d)G.push([]);
+  const nn=g=>{const L=g.slice(),out=[];let cur=start&&start.la!=null?start:(L.sort((a,b)=>b.sz-a.sz)[0]);while(L.length){L.sort((a,b)=>rtDist(cur,a)-rtDist(cur,b));cur=L.shift();out.push(cur)}return out};
+  return G.sort((a,b)=>b.reduce((s,p)=>s+p.sz,0)-a.reduce((s,p)=>s+p.sz,0)).map(nn)}
+function rtOpts(main,N){const c0=main.split(',')[0].trim(),L=RTS[ckey0(main)]||[],O=[{t:`Sadece ${c0}`,d:`${N} günün hepsi ${ekDa(c0)}; yerler semtlere göre günlere dağılır.`,st:[[main,N]]}];
+  const C=L.filter(x=>x[1]==='c'),Gg=L.filter(x=>x[1]==='g');
+  if(N>=5)C.slice(0,3).forEach(([c,,tr])=>{let m=Math.max(3,Math.round(N*.6)),s=N-m;if(s<2){m=N-2;s=2}if(m<3)return;O.push({t:`${c0} ${m} gün + ${c.split(',')[0]} ${s} gün`,d:`${ekYa(c.split(',')[0])} geçiş: ${tr} (yaklaşık)`,st:[[main,m],[c,s]],tr})});
+  if(N>=7&&C.length>=2){const s2=N-5;O.push({t:`${c0} 3 + ${C[0][0].split(',')[0]} 2 + ${C[1][0].split(',')[0]} ${s2}`,d:'Üç şehir; geçişler yaklaşık süreleriyle.',st:[[main,3],[C[0][0],2],[C[1][0],s2]],tr:C[0][2],tr2:C[1][2]})}
+  if(N>=3)Gg.slice(0,2).forEach(([g,,tr])=>{O.push({t:`${c0} ${N} gün + günübirlik ${g}`,d:`${N>=4?3:2}. gün ${g}: ${tr} (yaklaşık)`,st:[[main,N]],g:{n:g,tr,i:N>=4?2:1}})});
+  return O}
+function rtOpen(){const t=trip();if(!t)return;RT.err='';RT.prev=null;RT.sel=-1;const main=stopsOf(t)[0].c;
+  if(isCountryOnly(main)){RT.st='city';RT.main=''}else{RT.main=main;RT.opts=rtOpts(main,tripLen(t));RT.st='opts'}
+  const d=$('rtDlg');if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}rtDraw()}
+function rtHead(x){return`<div class="dh"><h2>${x}</h2><button type="button" class="x" data-close="rtDlg" aria-label="Kapat">×</button></div>`}
+function rtDraw(){const t=trip(),B=$('rtBody');if(!t||!B)return;let h='';const N=tripLen(t);
+  if(RT.st==='city'){const code=cc(t.name),L=(CITYD[code]||'').split(',').filter(Boolean);
+    h=rtHead('🧭 Rota öner')+`<div class="db"><p style="margin-top:0">${flag(code)} ${esc(cname(code))} gezin ${N} gün. <b>Hangi şehirden başlıyorsun?</b></p>
+    <div class="chips">${L.map(c=>`<button type="button" data-a="rtCity" data-c="${esc(c+', '+cname(code))}">${esc(c)}</button>`).join('')}</div>
+    <form class="row" data-f="rtCity" style="margin-top:10px"><input name="c" required placeholder="Başka bir şehir yaz" aria-label="Şehir"><button>Seç</button></form></div>`}
+  else if(RT.st==='opts'){h=rtHead('🧭 Rota öner')+`<div class="db"><p class="sm" style="margin-top:0">${N} gün · ${esc(ekDan(RT.main.split(',')[0]))} başlıyor${isCountryOnly(t.name)?` <button class="g" data-a="rtBack" style="min-height:28px;height:auto;padding:2px 10px;font-size:12.5px">şehri değiştir</button>`:''}. Bir seçenek seç, günlere nasıl dağıldığını gör.</p>
+    ${RT.opts.map((o,i)=>`<button type="button" class="rtO" data-a="rtSel" data-k="${i}"><b>${esc(o.t)}</b><span class="sm">${esc(o.d)}</span></button>`).join('')}
+    ${N<5?`<p class="sm">İkinci bir şehir için en az 5 günlük gezi gerekir; ${N} günde tek şehir daha rahat olur.</p>`:''}</div>`}
+  else if(RT.st==='prev'){const o=RT.opts[RT.sel],P=RT.prev,D=dayList(t);
+    h=rtHead('🧭 '+esc(o.t))+`<div class="db">${RT.busy?`<p class="sm nbw"><i class="nbsp"></i> Gezilecek yerler hazırlanıyor…</p>`:RT.err?`<p>${esc(RT.err)}</p>`:
+      P.map((day,i)=>{const k=D[i],has=(t.days[k]||[]).some(x=>!x.auto);return`<div class="rtD${has?' kp':''}"><div class="rtH">${i+1}. gün${t.start?' · '+dayLbl(k):''} · ${flag(cc(day.city))} ${esc(day.city.split(',')[0])}</div>
+        ${has?`<div class="sm">Bu güne sen plan yazmışsın, dokunulmayacak.</div>`:day.items.length?`<ul>${day.items.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`:`<div class="sm">Serbest gün</div>`}</div>`}).join('')
+      +`<p class="sm" style="margin:8px 0 0">Yerler Wikipedia’daki en bilinen yerlerden, birbirine yakın olanlar aynı güne. Uyguladıktan sonra Program’da istediğini çıkarır, yenisini eklersin.</p>`}
+    <div class="row" style="margin-top:14px"><button type="button" class="g" data-a="rtBack">← Seçenekler</button><span style="flex:1"></span><button type="button" data-a="rtApply"${RT.busy||RT.err?' disabled':''}>Uygula</button></div></div>`}
+  B.innerHTML=h}
+async function rtPrev(i){const t=trip(),o=RT.opts[i];RT.sel=i;RT.st='prev';RT.busy=true;RT.err='';rtDraw();
+  try{const D=dayList(t),days=[];let di=0;
+    const used=new Set();for(let s=0;s<o.st.length;s++){const [city,n]=o.st[s];const P=(await sugCity(city).catch(()=>[])).filter(x=>!used.has(norm(x.n)));const h=stayOf(t,city);
+      const free=n-(o.g&&s===0?1:0),G=rtSplit(P,free,h&&h.la!=null?h:null);let gi=0;
+      for(let j=0;j<n;j++){const items=[];
+        if(s>0&&j===0)items.push({t:`🚆 ${ekYa(city.split(',')[0])} geçiş · ${(s===1?o.tr:o.tr2)||''} (yaklaşık)`,tr:1});
+        if(o.g&&s===0&&j===o.g.i){items.push({t:`🚆 Günübirlik: ${o.g.n} · ${o.g.tr} (yaklaşık)`,tr:1})}
+        else{let g=(G[gi++]||[]);const lim=(di===0||di===D.length-1||(s>0&&j===0))?3:4;g.slice(0,lim).forEach(p=>{used.add(norm(p.n));items.push({t:p.n,p,city})})}
+        days.push({city,items});di++}}
+    RT.prev=days;if(!days.some(d=>d.items.some(x=>x.p)))RT.err='Gezilecek yer listesi alınamadı. İnternet bağlantını kontrol edip tekrar dene.'}
+  catch(e){RT.err='Öneri hazırlanamadı, tekrar dener misin?'}
+  RT.busy=false;rtDraw()}
+function rtApply(){const t=trip(),o=RT.opts[RT.sel],D=dayList(t);if(!o||!RT.prev)return;
+  if(o.st.length>1||isCountryOnly(t.name)){t.stops=o.st.map(([c,n],i)=>({id:uid(),c,n,v:(t.stops||[])[i]?.v}))}else if((t.stops||[]).length>1){t.stops=[]}
+  let n=0;RT.prev.forEach((day,i)=>{const k=D[i];if(!k)return;if((t.days[k]||[]).some(x=>!x.auto))return;
+    t.days[k]=(t.days[k]||[]).filter(x=>!x.auto);
+    day.items.forEach(x=>{if(x.p){let pl=t.places.find(y=>norm(y.n)===norm(x.p.n));if(!pl){pl={id:uid(),n:x.p.n,c:x.p.c,no:'',ph:[],d:false,la:x.p.la,lo:x.p.lo,wt:x.p.wl+'|'+(x.p.wl==='en'?x.p.en:x.p.n),ct:x.city};t.places.push(pl)}
+      pl.day=k;t.days[k].push({id:uid(),tm:'',t:pl.n,d:false,pid:pl.id,auto:1});n++}else t.days[k].push({id:uid(),tm:'',t:x.t,d:false,auto:1})})});
+  saveTrip(t);$('rtDlg').close();S.ps='prog';render();toast(`Rota uygulandı: ${n} yer günlere eklendi`)}
 
 /* --- otelin yakınında: market, eczane, ATM, fırın (OpenStreetMap / Overpass) --- */
 const NBK=[['market','🛒','Market'],['eczane','💊','Eczane'],['atm','🏧','ATM'],['firin','🥐','Fırın']];
@@ -4613,6 +4780,12 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'lensCfg':LS.st='setup';lensDraw();return;
   case'lensSet':{const u=($('lensU').value||'').trim(),p=$('lensPw').value||'';if(!/^https:\/\/[^\s]+$/.test(u)){toast('Worker adresi https:// ile başlamalı');return}if(!p){toast('Şifreyi yaz');return}const c=lensCfg();c.url=u;c.pw=p;lensCfgSave(c);LS.st='start';lensDraw();toast('Lens hazır');return}
   case'lensSave':lensSave();return;
+  case'rtOpen':rtOpen();return;
+  case'rtCity':RT.main=b.dataset.c;RT.opts=rtOpts(RT.main,tripLen(t));RT.st='opts';rtDraw();return;
+  case'rtSel':rtPrev(+k);return;
+  case'rtBack':if(RT.st==='prev'){RT.st='opts';RT.prev=null}else{RT.st='city'}rtDraw();return;
+  case'rtApply':rtApply();return;
+  case'seaM':SEAM[b.dataset.c]=+k;seaDraw(b.dataset.c);return;
   case'nbK':nbLoad(b.dataset.c,k);return;
   case'nbLoad':{const st=NBS[b.dataset.c];if(st)st.err='';nbLoad(b.dataset.c,k);return}
   case'foX':{const d=b.closest('details');if(d){d.open=false;const r=d.getBoundingClientRect();if(r.top<0)d.scrollIntoView({block:'start'})}return}
@@ -4766,6 +4939,7 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
     S.cur=t.id;if(!editing){S.tab='plan';S.pv=t.id;S.ps='prog'}else if(S.tab==='plan')S.pv=t.id;saveTrip(t);$('tripDlg').close();render();return}
   if(!f.dataset.f)return;const t=trip(),d=Object.fromEntries(new FormData(f)),k=f.dataset.k;
   switch(f.dataset.f){
+    case'rtCity':{const c0=tcase(String(d.c||'').trim());if(!c0)return;RT.main=c0.includes(',')||!cc(t.name)?c0:c0+', '+cname(cc(t.name));RT.opts=rtOpts(RT.main,tripLen(t));RT.st='opts';rtDraw();return}
     case'pAdd':(t.days[k]=t.days[k]||[]).push({id:uid(),tm:d.tm,t:d.t.trim(),d:false});break;
     case'yAdd':t.places.push({id:uid(),n:d.n.trim(),c:d.c,no:d.no.trim(),ph:[],d:false,pr:d.pr||''});break;
     case'eAdd':{const dt=today(),cu=d.cu&&d.cu!==t.cur?d.cu:'',x={id:uid(),a:+String(d.a).replace(',','.'),c:d.c,no:d.no.trim(),by:d.by||'',dt:(dt>=t.start&&dt<=t.end)?dt:''};if(cu){x.cu=cu;x.r=rOf(t,cu)||0;if(!x.r)ensureRate(t,cu).then(r=>{if(r){x.r=r;saveTrip(t);render()}else toast(cu+' kuru alınamadı, bağlantı gelince hesaplanır')})}t.exp.push(x);break}
@@ -4792,7 +4966,7 @@ document.addEventListener('change',e=>{const el=e.target,t=trip();
   if(el.id==='passExp'){S.prefs.passExp=el.value;savePrefs();render();return}
   if(!t)return;if(el.dataset.dn){t.notes=t.notes||{};t.notes[el.dataset.dn]=el.value;saveTrip(t);toast('Not kaydedildi');return}
   if(el.dataset.i2){t.info[el.dataset.i2]=el.value;saveTrip(t);toast('Kaydedildi')}});
-function upFlags(){const a=cc($('fName').value);$('fFlag').textContent=a?flag(a)+' '+cname(a):''}
+function upFlags(){const a=cc($('fName').value);$('fFlag').textContent=a?flag(a)+' '+cname(a):'';seaHint()}
 function mCityDL(){const c=$('mCC').value;$('mCityDL').innerHTML=c?cityList(c).map(x=>`<option value="${esc(x)}">`).join(''):''}
 document.addEventListener('input',e=>{const el=e.target,t=trip();
   if(el.id==='fName'){upFlags();return}
