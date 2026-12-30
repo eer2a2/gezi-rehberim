@@ -342,6 +342,13 @@ details[data-fo="t"]{--sc:#a16207}details[data-fo="h"]{--sc:#7c4a2d}details[data
 .rtBtn .e{font-size:26px}.rtBtn b{display:block;font-size:15.5px}
 .rtO{display:block;width:100%;height:auto;min-height:0;text-align:left;margin:8px 0;padding:12px 14px;border-radius:14px;background:var(--card,#fff);color:var(--ink);border:1.5px solid var(--line);font-weight:400}.rtO b{display:block;font-size:15.5px;margin-bottom:2px}
 .rtD{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}.rtD.kp{opacity:.7}.rtH{font-weight:800;margin-bottom:4px}.rtD ul{margin:0;padding-left:20px}.rtD li{margin:2px 0}
+.tcw{position:relative;height:100%;display:flex}
+.tcm{position:absolute;top:8px;right:8px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;border:0;backdrop-filter:blur(4px)}
+.sbt{display:flex;gap:12px;align-items:center;width:100%;height:auto;min-height:0;text-align:left;margin:8px 0;padding:12px 14px;border-radius:14px;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);font-weight:400}
+.sbt .e{font-size:24px}.sbt b{display:block;font-size:15.5px}.sbt.del b{color:var(--bad,#b3261e)}
+.undoB{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.2s;z-index:95;display:flex;gap:14px;align-items:center;background:#1d2b33;color:#fff;padding:10px 12px 10px 16px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:92vw}
+.undoB.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.undoB button{background:#fff;color:#1d2b33;min-height:36px;height:auto;padding:4px 14px;border-radius:10px;font-weight:800}
+.impS{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:6px}
 dialog{border:0;border-radius:22px;padding:0;width:min(520px,94vw);max-height:90vh;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 6px 18px;position:sticky;top:0;background:var(--bg);z-index:2}
@@ -395,7 +402,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <dialog id="editDlg"><form id="editForm"><div class="dh"><h2 id="edT">Düzenle</h2><button type="button" class="x" data-close="editDlg" aria-label="Kapat">×</button></div><div class="db" id="edB"></div></form></dialog>
 <dialog id="viewDlg"><div id="viewBody"></div></dialog>
 <dialog id="lb"><div class="dh"><span id="lbN"></span><div class="row" style="flex:0 0 auto"><button class="g" id="lbDel" style="display:none">Fotoğrafı sil</button><button class="x" data-close="lb" style="color:#fff" aria-label="Kapat">×</button></div></div><div class="gal" id="lbG"></div></dialog>
-<input type="file" id="file" accept="image/*" multiple hidden><input type="file" id="lensCam" accept="image/*" capture="environment" hidden><input type="file" id="lensGal" accept="image/*" hidden><dialog id="lensDlg" class="lensD"><div id="lensBody"></div></dialog><dialog id="rtDlg" class="lensD"><div id="rtBody"></div></dialog>
+<input type="file" id="file" accept="image/*" multiple hidden><input type="file" id="lensCam" accept="image/*" capture="environment" hidden><input type="file" id="lensGal" accept="image/*" hidden><dialog id="lensDlg" class="lensD"><div id="lensBody"></div></dialog><dialog id="rtDlg" class="lensD"><div id="rtBody"></div></dialog><dialog id="tcDlg" class="lensD"><div id="tcBody"></div></dialog>
 <input type="file" id="bakFile" accept="application/json,.json" hidden>
 <div class="toast" id="toast"></div>
 
@@ -412,7 +419,7 @@ const today=()=>ymd(new Date());
 const money=(n,d=2)=>(+n||0).toLocaleString('tr-TR',{maximumFractionDigits:d});
 const dayLbl=s=>/^d\d+$/.test(s||'')?s.slice(1)+'. gün':s?pd(s).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'}):'';
 const dateLbl=s=>s?pd(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-const CL=!!(window.claude&&window.claude.use);const VER='30.12 · 1';
+const CL=!!(window.claude&&window.claude.use);const VER='30.12 · 2';
 const purl=new Map(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const IMG=id=>CL?'/_blob/'+encodeURIComponent(id):(purl.get(id)||BLANK);
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('gezi-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -641,7 +648,7 @@ const upcoming=t=>!t.start||t.end>=today();
 function tripCard(t){const c=cc(t.name),len=tripLen(t),stp=(t.stops||[]).length>1?t.stops.map(x=>x.c.split(',')[0]).join(' → '):'';
   let badge='';if(!t.start)badge='<span class="badge">Fikir</span>';else{const d=Math.round((pd(t.start)-pd(today()))/864e5);badge=d>0?`<span class="badge o">${d} gün kaldı</span>`:t.end>=today()?'<span class="badge o">Şu an</span>':'<span class="badge">Bitti</span>'}
   const items=Object.values(t.days||{}).reduce((a,L)=>a+L.length,0);
-  return `<button class="tc" data-a="openTrip" data-i="${esc(t.id)}"><div class="tci" style="background-image:url('${t.cover?IMG(t.cover):HERO}')"${t.cover||CL?'':` data-cq="${esc(stopsOf(t)[0].c)}"`}><span class="fe">${flag(c)}</span>${badge}</div><div class="tcb"><b>${esc(t.name)}</b><span class="sm">${t.start?esc(dayLbl(t.start))+' – '+esc(dayLbl(t.end)):'Tarih belli değil'} · ${len} gün${items?' · '+items+' plan':''}</span>${stp?`<span class="sm" style="color:var(--ac);font-weight:600">${esc(stp)}</span>`:''}</div></button>`}
+  return `<div class="tcw"><button class="tc" data-a="openTrip" data-i="${esc(t.id)}"><div class="tci" style="background-image:url('${t.cover?IMG(t.cover):HERO}')"${t.cover||CL?'':` data-cq="${esc(stopsOf(t)[0].c)}"`}><span class="fe">${flag(c)}</span>${badge}</div><div class="tcb"><b>${esc(t.name)}</b><span class="sm">${t.start?esc(dayLbl(t.start))+' – '+esc(dayLbl(t.end)):'Tarih belli değil'} · ${len} gün${items?' · '+items+' plan':''}</span>${stp?`<span class="sm" style="color:var(--ac);font-weight:600">${esc(stp)}</span>`:''}</div></button>${t.sample?'':`<button type="button" class="tcm" data-a="tcMenu" data-i="${esc(t.id)}" aria-label="${esc(t.name.split(',')[0])} için seçenekler">⋯</button>`}</div>`}
 function vPlans(){const up=S.trips.filter(t=>t.start&&t.end>=today()).sort((a,b)=>a.start.localeCompare(b.start)),idea=S.trips.filter(t=>!t.start),past=S.trips.filter(t=>t.start&&t.end<today()).sort((a,b)=>b.start.localeCompare(a.start));
   const sec=(h,L)=>L.length?`<div class="sh"><h2>${h}</h2><span class="sm">${L.length}</span></div><div class="tg">${L.map(tripCard).join('')}</div>`:'';
   const act=activeTrip();
@@ -1310,6 +1317,56 @@ function rtApply(){const t=trip(),o=RT.opts[RT.sel],D=dayList(t);if(!o||!RT.prev
     day.items.forEach(x=>{if(x.p){let pl=t.places.find(y=>norm(y.n)===norm(x.p.n));if(!pl){pl={id:uid(),n:x.p.n,c:x.p.c,no:'',ph:[],d:false,la:x.p.la,lo:x.p.lo,wt:x.p.wl+'|'+(x.p.wl==='en'?x.p.en:x.p.n),ct:x.city};t.places.push(pl)}
       pl.day=k;t.days[k].push({id:uid(),tm:'',t:pl.n,d:false,pid:pl.id,auto:1});n++}else t.days[k].push({id:uid(),tm:'',t:x.t,d:false,auto:1})})});
   saveTrip(t);$('rtDlg').close();S.ps='prog';render();toast(`Rota uygulandı: ${n} yer günlere eklendi`)}
+
+/* --- plan kartı menüsü: sil (geri al), kopya, plan bağlantısı --- */
+const PLINK='https://eer2a2.github.io/gezi-rehberim/';let UNDO=null;
+function sheet(title,html){$('tcBody').innerHTML=`<div class="dh"><h2>${title}</h2><button type="button" class="x" data-close="tcDlg" aria-label="Kapat">×</button></div><div class="db">${html}</div>`;const d=$('tcDlg');if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
+const sbtn=(a,id,e,b,s,cls='')=>`<button type="button" class="sbt ${cls}" data-a="${a}" data-i="${esc(id)}"><span class="e">${e}</span><span><b>${b}</b><span class="sm">${s}</span></span></button>`;
+function tcMenu(id){const t=S.trips.find(x=>x.id===id);if(!t)return;
+  sheet(`${flag(cc(t.name))} ${esc(t.name.split(',')[0])}`,sbtn('tcShare',id,'🔗','Plan bağlantısı gönder','Arkadaşın uygulamada açar, isterse kendi planlarına ekler')+sbtn('tcCopy',id,'📄','Kopyasını oluştur','Aynı planı başka bir tarih için kullan')+sbtn('tcDel',id,'🗑','Sil','5 saniye içinde geri alabilirsin','del'))}
+function shareSheet(t){sheet('Planı paylaş',sbtn('tcShare',t.id,'🔗','Plan bağlantısı','Arkadaşın uygulamada açar, isterse kendi planlarına ekler. Bütçe, harcama ve fotoğraflar gitmez.')+sbtn('shTxt',t.id,'📝','Yazı olarak','Gün gün planı düz yazı olarak gönder')+(CL?'':sbtn('shPdf',t.id,'🖨','PDF / Yazdır','Planın yazdırılabilir hali')))}
+function tripDelUndo(id){const ix=S.trips.findIndex(x=>x.id===id);if(ix<0)return;if(UNDO){clearTimeout(UNDO.tm);UNDO.commit()}const t=S.trips[ix];
+  S.trips.splice(ix,1);if(S.cur===id)S.cur=S.trips[0]?.id||null;S.pv='list';saveLocal();render();
+  const u={t,ix,commit:()=>{cols.trips?.doc(id).delete().catch(()=>{})}};u.tm=setTimeout(()=>{u.commit();if(UNDO===u){UNDO=null;hideUndo()}},6000);UNDO=u;
+  let e=$('undoBar');if(!e){e=document.createElement('div');e.id='undoBar';e.className='undoB';document.body.appendChild(e)}
+  e.innerHTML=`<span>🗑 ${esc(t.name.split(',')[0])} silindi</span><button type="button" data-a="undo">Geri al</button>`;e.classList.add('on');$('toast')?.classList.remove('on')}
+function hideUndo(){$('undoBar')?.classList.remove('on')}
+function undoDo(){const u=UNDO;if(!u)return;clearTimeout(u.tm);UNDO=null;S.trips.splice(Math.min(u.ix,S.trips.length),0,u.t);S.cur=u.t.id;saveTrip(u.t);hideUndo();render();toast('Geri alındı')}
+function tripCopy(id){const t=S.trips.find(x=>x.id===id);if(!t)return;const n=clone(t),map={};n.id=uid();n.sample=false;n.cover='';n.exp=[];n.dayph={};delete n.shared;
+  n.places=(n.places||[]).map(p=>{const q={...p,id:uid(),ph:[],d:false};map[p.id]=q.id;return q});
+  Object.keys(n.days||{}).forEach(k=>{n.days[k]=n.days[k].map(x=>({...x,id:uid(),d:false,pid:x.pid?map[x.pid]:undefined}))});
+  (n.pack||[]).forEach(x=>x.d=false);S.trips.push(n);S.cur=n.id;saveTrip(n);$('tcDlg').close();render();toast('Kopya oluşturuldu. Tarihleri Bilgi → Geziyi düzenle’den değiştirebilirsin')}
+async function planPack(t){const D=dayList(t),P={v:1,n:t.name,s:t.start||'',e:t.end||'',nd:t.start?0:D.length,fr:t.from||'',v0:t.v0||'',st:(t.stops||[]).map(x=>[x.c,x.n,x.v||'']),
+    p:(t.places||[]).map(x=>[x.id,x.n,x.c||'',x.no||'',x.la??null,x.lo??null,x.day?D.indexOf(x.day):-1,x.ct||'',x.wt||'']),d:{},h:{}};
+  D.forEach((k,i)=>{const L=(t.days[k]||[]).map(x=>[x.tm||'',x.t||'',x.pid||'',x.no||'']);if(L.length)P.d[i]=L});
+  Object.entries(t.stays||{}).forEach(([k,h])=>{if(h)P.h[k]={n:h.n||'',a:h.a||'',ar:h.ar||'',la:h.la??null,lo:h.lo??null}});
+  const raw=new TextEncoder().encode(JSON.stringify(P));let buf=raw,z='j';
+  try{if('CompressionStream' in window){buf=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());z='z'}}catch(_){buf=raw;z='j'}
+  let b='';for(let i=0;i<buf.length;i+=8192)b+=String.fromCharCode(...buf.subarray(i,i+8192));
+  return z+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function planUnpack(s){const z=s[0],b=atob(s.slice(1).replace(/-/g,'+').replace(/_/g,'/')),u=Uint8Array.from(b,c=>c.charCodeAt(0));
+  const txt=z==='z'?await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(u);return JSON.parse(txt)}
+async function planShare(id){const t=S.trips.find(x=>x.id===id);if(!t)return;let url;try{url=PLINK+'#plan='+await planPack(t)}catch(e){toast('Bağlantı oluşturulamadı');return}
+  const c0=t.name.split(',')[0],txt=`${flag(cc(t.name))} ${c0} planım${t.start?' ('+dayLbl(t.start)+' – '+dayLbl(t.end)+')':''}. Gezi Rehberim’de aç:`;$('tcDlg').close();
+  if(!CL&&navigator.share){navigator.share({title:c0+' planı',text:txt,url}).catch(()=>{})}
+  else navigator.clipboard?.writeText(txt+' '+url).then(()=>toast('Bağlantı kopyalandı; WhatsApp’a yapıştırabilirsin'),()=>toast('Kopyalanamadı'))}
+let IMP=null;
+function planFromPack(P){const code=cc(P.n),ci=code&&typeof ciOf==='function'?ciOf(code):null,t=mkTrip(P.n,P.s,P.e,ci?.cu||'EUR',0,0);
+  if(!P.s&&P.nd)t.ndays=P.nd;if(P.fr)t.from=P.fr;if(P.v0)t.v0=P.v0;t.stops=(P.st||[]).map(([c,n,v])=>({id:uid(),c,n,...(v?{v}:{})}));
+  const D=dayList(t),map={};t.places=(P.p||[]).map(([oid,n,c,no,la,lo,di,ct,wt])=>{const id=uid();map[oid]=id;const q={id,n,c,no,ph:[],d:false,la,lo,ct,wt};if(di>=0&&D[di])q.day=D[di];return q});
+  Object.entries(P.d||{}).forEach(([i,L])=>{const k=D[+i];if(!k)return;t.days[k]=L.map(([tm,tt,pid,no])=>({id:uid(),tm,t:tt,d:false,...(pid&&map[pid]?{pid:map[pid]}:{}),...(no?{no}:{})}))});
+  if(P.h&&Object.keys(P.h).length)t.stays=P.h;return t}
+function impShow(){const P=IMP;if(!P)return;const t=planFromPack(P),D=dayList(t),n=Object.values(t.days).reduce((a,L)=>a+L.length,0);
+  sheet(`${flag(cc(P.n))} ${esc(P.n.split(',')[0])} planı`,`<p style="margin-top:0">Sana bir gezi planı gönderildi.</p>
+    <div class="impS"><b>${esc(P.n)}</b><div class="sm">${P.s?esc(dayLbl(P.s))+' – '+esc(dayLbl(P.e))+' · ':''}${D.length} gün · ${n} plan${(t.stops||[]).length>1?' · '+t.stops.map(x=>esc(x.c.split(',')[0])).join(' → '):''}</div></div>
+    ${D.slice(0,8).map((k,i)=>{const L=t.days[k]||[];return L.length?`<div class="rtD"><div class="rtH">${i+1}. gün${t.start?' · '+dayLbl(k):''}</div><ul>${L.slice(0,5).map(x=>`<li>${esc((x.tm?x.tm+' ':'')+x.t)}</li>`).join('')}${L.length>5?`<li class="sm">+${L.length-5} plan daha</li>`:''}</ul></div>`:''}).join('')}
+    <p class="sm">Planlarına eklenince senin kopyan olur; değiştirdiklerin gönderene gitmez.</p>
+    <div class="row" style="margin-top:12px"><button type="button" class="g" data-close="tcDlg">Vazgeç</button><span style="flex:1"></span><button type="button" data-a="impAdd">Planlarıma ekle</button></div>`)}
+function impAdd(){if(!IMP)return;const t=planFromPack(IMP);IMP=null;S.trips.filter(x=>x.sample).forEach(x=>saveTrip(x));S.trips.push(t);S.cur=t.id;S.tab='plan';S.pv=t.id;S.ps='prog';saveTrip(t);$('tcDlg').close();render();toast('Plan eklendi')}
+async function planHashCheck(){const m=/[#&]plan=([A-Za-z0-9_-]+)/.exec(location.hash||'');if(!m)return;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
+  try{IMP=await planUnpack(m[1]);if(!IMP||!IMP.n)throw 0;impShow()}catch(e){toast('Bu plan bağlantısı açılamadı')}}
+addEventListener('hashchange',planHashCheck);setTimeout(planHashCheck,400);
 
 /* --- otelin yakınında: market, eczane, ATM, fırın (OpenStreetMap / Overpass) --- */
 const NBK=[['market','🛒','Market'],['eczane','💊','Eczane'],['atm','🏧','ATM'],['firin','🥐','Fırın']];
@@ -4780,6 +4837,12 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'lensCfg':LS.st='setup';lensDraw();return;
   case'lensSet':{const u=($('lensU').value||'').trim(),p=$('lensPw').value||'';if(!/^https:\/\/[^\s]+$/.test(u)){toast('Worker adresi https:// ile başlamalı');return}if(!p){toast('Şifreyi yaz');return}const c=lensCfg();c.url=u;c.pw=p;lensCfgSave(c);LS.st='start';lensDraw();toast('Lens hazır');return}
   case'lensSave':lensSave();return;
+  case'tcMenu':tcMenu(i);return;
+  case'tcShare':planShare(i);return;
+  case'tcCopy':tripCopy(i);return;
+  case'tcDel':$('tcDlg').close();tripDelUndo(i);return;
+  case'undo':undoDo();return;
+  case'impAdd':impAdd();return;
   case'rtOpen':rtOpen();return;
   case'rtCity':RT.main=b.dataset.c;RT.opts=rtOpts(RT.main,tripLen(t));RT.st='opts';rtDraw();return;
   case'rtSel':rtPrev(+k);return;
@@ -4847,7 +4910,9 @@ document.addEventListener('click',async e=>{const cl=e.target.closest('[data-clo
   case'igCap':IG.capN++;IG.cap=capLocal(t,IG.capN);$('igC').value=IG.cap;return;
   case'igAI':igAI();return;
   case'ys':S.ys=b.dataset.c;render();return;
-  case'share':{const txt=planText(t);if(!CL&&navigator.share){navigator.share({title:t.name,text:txt}).catch(()=>{})}else{navigator.clipboard?.writeText(txt).then(()=>toast('Plan metni kopyalandı; WhatsApp’a yapıştırabilirsin'),()=>toast('Kopyalanamadı'))}
+  case'share':shareSheet(t);return;
+  case'shPdf':$('tcDlg').close();planPrint(t);return;
+  case'shTxt':{$('tcDlg').close();const txt=planText(t);if(!CL&&navigator.share){navigator.share({title:t.name,text:txt}).catch(()=>{})}else{navigator.clipboard?.writeText(txt).then(()=>toast('Plan metni kopyalandı; WhatsApp’a yapıştırabilirsin'),()=>toast('Kopyalanamadı'))}
     if(!CL){setTimeout(()=>{},0)}return}
   case'sharePdf':planPrint(t);return;
   case'wxPack':{b.dataset.v.split('|').forEach(x=>{if(!t.pack.some(p=>norm(p.t)===norm(x)))t.pack.push({id:uid(),t:x,d:false})});toast('Valize eklendi');break}
