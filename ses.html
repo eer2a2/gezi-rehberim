@@ -50,7 +50,7 @@ input{font:inherit;width:100%;min-height:44px;border:1px solid var(--line);borde
 
 <div class="card">
   <b>2. Hazırla</b>
-  <p class="sm" style="margin:4px 0 8px">9 bölüm 3 parça halinde hazırlanır, yani sadece 3 istek. Birkaç dakika sürebilir, sayfayı kapatma.</p>
+  <p class="sm" style="margin:4px 0 8px">Videoya eklenecek 3 yeni bölüm tek parça halinde hazırlanır, yani sadece 1 istek. Bir iki dakika sürebilir, sayfayı kapatma.</p>
   <div class="row"><button id="go">Hazırla</button><span class="sm" id="prog"></span></div>
   <div id="msg"></div>
   <div id="secs" style="margin-top:8px"></div>
@@ -137,26 +137,20 @@ window.ARES_SES={al,hak,MODELS};
 </script>
 <script>
 const SECTIONS=[
-['Açılış',"Gezi Rehberim'e hoş geldin. Gezini planlamak, gezerken yolunu bulmak ve anılarını saklamak artık tek bir uygulamada."],
-['Yeni plan',"Başlamak için yeni bir plan oluştur. Şehri yaz, takvimden gidiş ve dönüş tarihlerini seç. Hava durumu ve şehir rehberi kendiliğinden gelir."],
-['Bugün ve Program',"Bugün sekmesi, o günün planını, havasını ve rotasını tek ekranda gösterir. Program'da her güne Ekle düğmesiyle gezmek istediğin yerleri eklersin."],
-['Şehir',"Şehir sekmesi, mutfaktan gece hayatına kadar her şeyi renkli başlıklar altında toplar. Neyi nerede yiyeceğini, hikâyesi olan mekânları ve outletleri tek dokunuşla açarsın."],
-['Bilgi',"Bilgi'de konaklama semtlerini karşılaştırır, otelini kaydedersin. Kaldığın yerin yakınındaki market, eczane ve ATM'ler yürüme süreleriyle listelenir."],
-['Keşfet ve Lens',"Keşfet'te şehrin en bilinen yerlerini fotoğraflarıyla görürsün. Lens ile bir tabloya, heykele ya da binaya kameranı tut; adını, hikâyesini ve nelere dikkat etmen gerektiğini anlatsın. Beğendiğini tek dokunuşla gezi defterine kaydet."],
-['Gezdiklerim',"Gezdiklerim, senin gezi defterin. Gittiğin yerleri fotoğraf, puan ve notlarla saklar; ülke ülke, haritada gösterir."],
-['Cümleler ve Bütçe',"Cümleler'de yolculukta işine yarayacak İngilizce ifadeleri dinleyip tekrar edersin. Bütçe'de harcamalarını farklı para birimlerinde tutar, kur çeviriciyle anında hesaplarsın."],
-['Kapanış',"Planın telefonunda kayıtlı, internetsiz de çalışır. Hadi, yola çık!"]];
+['Ne zaman gidilir',"Nereye ne zaman gidileceğini bilmiyor musun? Ne zaman gidilir bölümü her ayı hava ve kalabalığa göre puanlar."],
+['Rota öner',"Rota öner ise gün sayına göre şehirleri ve gezilecek yerleri senin için dağıtır; istediğini değiştirirsin."],
+['Grup gezisi',"Arkadaşlarınla mı gidiyorsun? Grup gezisiyle herkes aynı planı görür, ekler, ortak harcamaları birlikte tutar ve gezinin sonunda kim kime ne borçlu, uygulama hesaplar."]];
 const VOICES=[['Leda','Genç ve sıcak'],['Zephyr','Parlak ve enerjik'],['Aoede','Ferah ve doğal'],['Laomedeia','Neşeli ve canlı']];
 const SAMPLE="Gezi Rehberim ile gezini tek yerde planla. Hadi, yola çık!";
 const STYLE="Aşağıdaki Türkçe metni yirmili yaşlarının sonunda, güler yüzlü, dinamik ve profesyonel bir kadın sunucu olarak oku. Modern bir seyahat uygulamasının tanıtım videosu üslubunda: genç, enerjik, sıcak, net ve kendinden emin bir ton. Sesin hafif ve canlı olsun; ağır, tok ya da belgesel anlatıcısı gibi okuma. İstanbul Türkçesiyle, doğal vurguyla ve normalden biraz daha hızlı, akıcı bir tempoyla oku; heceleme, abartma, laubali olma. Metne hiçbir şey ekleme.";
 const MODELS=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'];
-// 9 bölüm 3 istekte: günlük hak yetsin, ton bölümler arasında değişmesin
-const GROUPS=[[0,3],[3,6],[6,9]];
+// 3 yeni bölüm tek istekte
+const GROUPS=[[0,3]];
 const REQ=GROUPS.map(([a,b])=>({a,b,t:SECTIONS.slice(a,b).map(x=>x[1]).join(' <long pause> '),n:SECTIONS.slice(a,b).map(x=>x[0]).join(', ')}));
-const PK='gezi-ses-pref',CN='gezi-rehber-ses-v1';
+const PK='gezi-ses-pref',CN='gezi-rehber-ses-v2';
 const $=id=>document.getElementById(id);
 let pref={};try{pref=JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){}
-if(!pref.voice)pref.voice='Leda';
+if(!pref.voice||!pref.v2){pref.voice='Laomedeia';pref.v2=1}
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify(pref))}catch(e){}};
 function getKey(){try{return (localStorage.getItem('gezi_gemini_key')||localStorage.getItem('ing_defter_api_key')||'').trim()}catch(e){return''}}
 function drawKey(){const k=getKey();$('keyInfo').textContent=k?'ARES English\'te kayıtlı anahtarın bulundu, onu kullanıyorum. Anahtar bu cihazdan dışarı çıkmaz, sadece Google\'a gider.':'Bu cihazda kayıtlı anahtar bulunamadı. ARES English\'te Canlı Sohbet için kullandığın Gemini anahtarını gir. Sadece bu cihazda saklanır.';$('keyBox').hidden=!!k}
@@ -198,7 +192,7 @@ $('dl').onclick=async()=>{const parts=[];for(const r of REQ){const u=await cget(
   const gap=new Uint8Array(24000*2*1.2),lead=new Uint8Array(24000*2*.3);const chunks=[lead];parts.forEach((u,i)=>{chunks.push(u);if(i<parts.length-1)chunks.push(gap)});
   const len=chunks.reduce((a,c)=>a+c.length,0),h=new DataView(new ArrayBuffer(44)),w=(o,s)=>{for(let i=0;i<4;i++)h.setUint8(o+i,s.charCodeAt(i))};
   w(0,'RIFF');h.setUint32(4,36+len,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,24000,true);h.setUint32(28,48000,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,len,true);
-  const blob=new Blob([h.buffer,...chunks],{type:'audio/wav'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Gezi-Rehber-Ses-'+pref.voice+'.wav';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+  const blob=new Blob([h.buffer,...chunks],{type:'audio/wav'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Gezi-Rehber-Ek-Ses-'+pref.voice+'.wav';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
 drawVoices();drawSecs();
 </script>
 </body>
